@@ -539,9 +539,10 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
    <div class="actions" style="align-items:center;margin:10px 0">
     <label for="divCalendarYear">Année</label>
     <select id="divCalendarYear" onchange="renderDividendCalendar()"></select>
+    <button class="btn" type="button" onclick="document.getElementById('divCalendarYear').value='2027';renderDividendCalendar()">Calendrier 2027</button>
    </div>
    <p class="small" id="divCalendarYearSummary" aria-live="polite"></p>
-   <div class="tablewrap"><table><thead><tr><th>Société</th><th>Détachement</th><th>Paiement</th><th>Brut / action</th><th>Source</th></tr></thead><tbody id="divCalendarYearRows"></tbody></table></div>
+   <div class="tablewrap"><table><thead><tr><th>Société</th><th>Détachement</th><th>Paiement</th><th>Brut / action</th><th>Brut estimé PEA</th><th>Statut</th><th>Source</th></tr></thead><tbody id="divCalendarYearRows"></tbody></table></div>
   </details>
   <div class="tablewrap"><table><thead><tr><th>Société</th><th>Détachement</th><th>Paiement</th><th>Type</th><th>Brut / action</th><th>Source</th></tr></thead><tbody id="marketDividendRows"><tr><td colspan="6" class="empty">Chargement…</td></tr></tbody></table></div>
  </div>
@@ -2332,6 +2333,7 @@ async function refreshMarketOpportunities(){
   console.warn('Opportunités du marché',error);
  }
  renderMarketOpportunities();
+ renderDividendCalendar();
 }
 function marketPercentile(value,values){
  const lower=values.filter(other=>other<value).length;
@@ -2804,7 +2806,11 @@ function selectDividendCalendarDay(day){
 function dividendCalendarEvents(){
  const held=new Set(dividendEligiblePositions().map(position=>quoteKey(position.name)));
  const announcements=new Map([...(state.officialDividendHistory||[]),...(state.marketDividends||[])]
-  .filter(item=>dividendCalendar.scope==='market'||held.has(quoteKey(item.company)))
+  .filter(item=>dividendCalendar.scope==='market'||held.has(quoteKey(item.company))||
+   (marketScan?.rows||[]).some(row=>{
+    const names=[quoteKey(row.name),row.symbol,...(marketPositionNames[row.symbol]||[])];
+    return names.includes(quoteKey(item.company))&&names.some(name=>held.has(name));
+   }))
   .map(item=>[marketEventKey(item),item]));
  const events=new Map();
  for(const item of announcements.values()){
@@ -2930,7 +2936,7 @@ function renderDividendCalendarYear(events){
  if(!picker||!host)return;
  const selectedYear=picker.value;
  const calendarYear=dividendCalendar.day.slice(0,4);
- const years=[...new Set([calendarYear,...[...events.keys()].map(day=>day.slice(0,4))])].sort().reverse();
+ const years=[...new Set(['2026','2027',calendarYear,...[...events.keys()].map(day=>day.slice(0,4))])].sort().reverse();
  picker.innerHTML=years.map(year=>'<option value="'+year+'">'+year+'</option>').join('');
  picker.value=years.includes(selectedYear)?selectedYear:calendarYear;
  const announcements=new Map();
@@ -2938,20 +2944,47 @@ function renderDividendCalendarYear(events){
   if(!day.startsWith(picker.value+'-'))continue;
   for(const {item} of entries)announcements.set(marketEventKey(item),item);
  }
- const rows=[...announcements.values()].sort((a,b)=>a.company.localeCompare(b.company,'fr')||
+ const rows=[...announcements.values()];
+ const positions=dividendEligiblePositions();
+ const marketRows=marketScan?.rows||[];
+ const issuerKey=name=>{
+  const key=quoteKey(name);
+  const market=marketRows.find(row=>[quoteKey(row.name),row.symbol,...(marketPositionNames[row.symbol]||[])].includes(key));
+  return market?.symbol||key;
+ };
+ const announced=new Set(rows.map(item=>issuerKey(item.company)));
+ if(picker.value==='2027'){
+  const companies=dividendCalendar.scope==='pea'?positions.map(position=>position.name):marketRows.map(row=>row.name);
+  for(const company of companies){
+   const key=issuerKey(company);
+   if(announced.has(key))continue;
+   rows.push({company,pending:true});
+   announced.add(key);
+  }
+ }
+ rows.sort((a,b)=>Number(Boolean(a.pending))-Number(Boolean(b.pending))||
+  a.company.localeCompare(b.company,'fr')||
   marketIsoDate(a.exDate||a.paymentDate).localeCompare(marketIsoDate(b.exDate||b.paymentDate)));
- const companyCount=new Set(rows.map(item=>quoteKey(item.company))).size;
- document.getElementById('divCalendarYearSummary').textContent=rows.length+' annonce(s) · '+companyCount+' société(s) · '+(dividendCalendar.scope==='pea'?'Mon PEA':'Tout le marché');
+ document.getElementById('divCalendarYearSummary').textContent=announcements.size+' annonce(s) · '+
+  rows.filter(item=>item.pending).length+' en attente · '+(dividendCalendar.scope==='pea'?'Mon PEA':'Tout le marché')+
+  (picker.value==='2027'&&dividendCalendar.scope==='market'&&!marketRows.length?' · Liste des sociétés indisponible.':'');
  const linkedDate=value=>{
   const day=marketIsoDate(value);
   if(!events.has(day))return '—';
   return '<button class="btn" type="button" onclick="selectDividendCalendarDay(\''+day+'\')">'+
    day.split('-').reverse().join('/')+'</button>';
  };
- host.innerHTML=rows.length?rows.map(item=>'<tr><td><div class="div-calendar-company">'+dividendCalendarCompanyLogo(item.company)+'<strong>'+esc(item.company)+'</strong></div></td>'+
-  '<td>'+linkedDate(item.exDate)+'</td><td>'+linkedDate(item.paymentDate)+'</td><td>'+esc(item.amount||'—')+'</td>'+
-  '<td><a href="'+esc(safeMarketUrl(item.source||DIVIDEND_BVC_CALENDAR_URL))+'" target="_blank" rel="noopener noreferrer">Source</a></td></tr>').join(''):
-  '<tr><td colspan="5" class="empty">Aucune annonce disponible pour cette année et ce filtre.</td></tr>';
+ host.innerHTML=rows.length?rows.map(item=>{
+  const quantity=positions.filter(position=>issuerKey(position.name)===issuerKey(item.company))
+   .reduce((total,position)=>total+Number(position.qty),0);
+  const amount=Number(marketAmountKey(item.amount));
+  const estimate=quantity>0&&amount>0?fmt(quantity*amount)+' DH':'—';
+  const status=item.pending?'En attente d’annonce':item.verified?'Confirmé':'Annoncé';
+  const source=item.pending?'—':'<a href="'+esc(safeMarketUrl(item.source||DIVIDEND_BVC_CALENDAR_URL))+'" target="_blank" rel="noopener noreferrer">Source</a>';
+  return '<tr><td><div class="div-calendar-company">'+dividendCalendarCompanyLogo(item.company)+'<strong>'+esc(item.company)+'</strong></div></td>'+
+   '<td>'+linkedDate(item.exDate)+'</td><td>'+linkedDate(item.paymentDate)+'</td><td>'+esc(item.amount||'—')+'</td>'+
+   '<td>'+estimate+'</td><td>'+status+'</td><td>'+source+'</td></tr>';
+ }).join(''):'<tr><td colspan="7" class="empty">Aucune annonce disponible pour cette année et ce filtre.</td></tr>';
 }
 function renderDividendCalendar(){
  const grid=document.getElementById('divCalendarDays');
@@ -3080,6 +3113,7 @@ async function fetchBvcDividendAnnouncements(){
   exceptionalAmount:String(x.verifiedDistribution?.exceptional||''),
   source:x.verifiedDistribution?.notice||x.source||payload.source||DIVIDEND_BVC_CALENDAR_URL,
   sourceName:'Bourse de Casablanca',
+  verified:Boolean(x.verifiedDistribution?.notice),
   url:x.url||''
  })).filter(x=>x.company&&(x.exDate||x.paymentDate));
  return {announcements:convert(payload.announcements,'current'),history:convert(payload.history,'history'),updatedAt:payload.updatedAt||null};
@@ -3115,14 +3149,19 @@ async function refreshMarketDividends(){
     if(initialized.has(source))events.forEach(x=>alertable.add(marketEventKey(x)));
     initialized.add(source);
    }
-   const fresh=items.filter(x=>alertable.has(marketEventKey(x))&&!seen.has(marketEventKey(x)));
+   const old=Array.isArray(state.marketNotifications)?state.marketNotifications:[];
+   const identity=x=>x.eventId?'bvc:'+x.eventId:/\/issues\/\d+$/.test(x.url||'')?'github:'+x.url:'';
+   const knownIds=new Set([...previous,...old].map(identity).filter(Boolean));
+   const fresh=items.filter(x=>alertable.has(marketEventKey(x))&&!seen.has(marketEventKey(x))&&
+    !(identity(x)&&knownIds.has(identity(x))));
    state.marketInitializedSources=[...initialized];
    items.forEach(x=>seen.add(marketEventKey(x)));
    state.marketSeenKeys=[...seen];
    state.marketDividends=items;
    // Notifications remain a separate, deduplicated ledger of NEW observed events.
-   const old=Array.isArray(state.marketNotifications)?state.marketNotifications:[];
-   state.marketNotifications=[...new Map([...old,...fresh].map(x=>[marketEventKey(x),x])).values()];
+   const currentById=new Map(items.filter(identity).map(x=>[identity(x),x]));
+   const corrected=old.map(x=>currentById.get(identity(x))||x);
+   state.marketNotifications=[...new Map([...corrected,...fresh].map(x=>[marketEventKey(x),x])).values()];
   }
   if(bvc.status==='fulfilled'){
    const archive=new Map();
