@@ -236,6 +236,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .market-review-slider{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;display:flex;align-items:center;gap:12px;padding:6px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .market-review-slider input[type=range]{flex:1;min-width:0;width:auto;min-height:28px;margin:0;padding:0;accent-color:var(--mint)}
 #diagnosticTable:not(.show-diagnostic-causes) .analysis-cause{display:none}
+#marketReviewTable .market-review-checks{text-align:center;vertical-align:middle;white-space:normal;min-width:16rem;width:23rem;max-width:23rem;overflow-wrap:anywhere}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="date">Version de travail · 16/11/2026 · PEA</span><span class="pill">PEA</span></div></header>
@@ -447,7 +448,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
    <label class="market-review-slider small">Défilement horizontal
     <input type="range" min="0" max="1000" value="0" id="marketReviewScroll" aria-controls="marketReviewTable" oninput="const table=document.getElementById('marketReviewTable');table.scrollLeft=(table.scrollWidth-table.clientWidth)*this.value/1000">
    </label>
-   <div class="tablewrap" id="marketReviewTable" onscroll="const width=this.scrollWidth-this.clientWidth;document.getElementById('marketReviewScroll').value=width>0?Math.round(1000*this.scrollLeft/width):0"><table><thead><tr><th>Action / Cours</th><th>Évaluation</th><th>Point favorable</th><th>À vérifier</th><th>Impact PEA</th><th>Statut</th></tr></thead><tbody id="marketReviewRows"></tbody></table></div>
+   <div class="tablewrap" id="marketReviewTable" onscroll="const width=this.scrollWidth-this.clientWidth;document.getElementById('marketReviewScroll').value=width>0?Math.round(1000*this.scrollLeft/width):0"><table><thead><tr><th>Action / Cours</th><th>Évaluation</th><th>Point favorable</th><th scope="col" class="market-review-checks">À vérifier</th><th>Impact PEA</th><th>Statut</th></tr></thead><tbody id="marketReviewRows"></tbody></table></div>
   </div>
   <h3>Détail du marché</h3>
   <p class="small">Le score du tableau détaillé sert au repérage. Le statut de la synthèse tient compte des vérifications encore nécessaires avant un achat.</p>
@@ -2405,7 +2406,7 @@ function renderMarketReview(rows,date,query,stale,metrics){
   const cash=row.price>0&&Number.isFinite(metrics.cash)?(row.price<=metrics.cash?'Dans les espèces disponibles':'Au-dessus des espèces disponibles'):'Budget à vérifier';
   return `<tr><th scope="row">${esc(row.name)}<br><small>${row.price>0?fmt(row.price)+' DH · '+formatPositionDate(date):'Cours indisponible'}</small></th>
    <td>${row.per>0?'PER '+esc(String(row.year??''))+' : '+fmt(row.per,1)+'×'+(marketScan.ratios_available?'':' (cache)'):'PER indisponible'}<br><small>Estimation prudente à établir</small></td>
-   <td>${source}</td><td>${checks.join(' · ')}</td>
+   <td>${source}</td><td class="market-review-checks">${checks.join(" · ")}</td>
    <td>${cash}<br><small>Poids après +1 : ${weight===null?'—':fmt(weight,1)+' %'}<br>Éligibilité et limite de poids à vérifier</small></td>
    <td>${signal?'À approfondir':'Données à compléter'}</td></tr>`;
  }).join('')||'<tr><td colspan="6" class="empty">Aucune action pour ce filtre.</td></tr>';
