@@ -233,6 +233,8 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .analysis-bvc-link,.analysis-bvc-link:visited,#analyse a[href^="https://www.ammc.ma/"],#analyse a[href^="https://www.ammc.ma/"]:visited{color:#69e2cd}
 #analysisDecisions p{text-align:left;hyphens:none}
 #analysisMarketRows td:last-child{text-align:left;white-space:normal;width:16rem;min-width:12rem;max-width:16rem;overflow-wrap:break-word}
+.market-review-slider{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;display:flex;align-items:center;gap:12px;padding:6px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.market-review-slider input[type=range]{flex:1;min-width:0;width:auto;min-height:28px;margin:0;padding:0;accent-color:var(--mint)}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="date">Version de travail · 16/11/2026 · PEA</span><span class="pill">PEA</span></div></header>
@@ -443,7 +445,12 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
    <option value="review">À approfondir</option>
    <option value="missing">Données à compléter</option>
   </select></div>
-  <div class="tablewrap"><table><thead><tr><th>Action / Cours</th><th>Évaluation</th><th>Point favorable</th><th>À vérifier</th><th>Impact PEA</th><th>Statut</th></tr></thead><tbody id="marketReviewRows"></tbody></table></div>
+  <div class="market-review-scroll-area">
+   <label class="market-review-slider small">Défilement horizontal
+    <input type="range" min="0" max="1000" value="0" id="marketReviewScroll" aria-controls="marketReviewTable" oninput="const table=document.getElementById('marketReviewTable');table.scrollLeft=(table.scrollWidth-table.clientWidth)*this.value/1000">
+   </label>
+   <div class="tablewrap" id="marketReviewTable" onscroll="const width=this.scrollWidth-this.clientWidth;document.getElementById('marketReviewScroll').value=width>0?Math.round(1000*this.scrollLeft/width):0"><table><thead><tr><th>Action / Cours</th><th>Évaluation</th><th>Point favorable</th><th>À vérifier</th><th>Impact PEA</th><th>Statut</th></tr></thead><tbody id="marketReviewRows"></tbody></table></div>
+  </div>
   <h3>Détail du marché</h3>
   <p class="small">Le score du tableau détaillé sert au repérage. Le statut de la synthèse tient compte des vérifications encore nécessaires avant un achat.</p>
   <div class="tablewrap"><table><thead><tr><th>Valeur / Secteur</th><th>Cours / Séance</th><th>Var. 1M</th><th>Résultats annuels / PER</th><th>Liquidité</th><th>Dette nette</th><th>Var. dette nette</th><th>Poids après +1</th><th>Score</th><th>Motif / Source</th></tr></thead><tbody id="analysisMarketRows"></tbody></table></div>
