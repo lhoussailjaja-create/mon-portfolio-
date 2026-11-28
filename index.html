@@ -414,26 +414,6 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <p class="small">G/P = gains / pertes latents · ATT = attendre · REV = revoir · SURV = surveiller.</p>
  </details>
  <details class="card div-disclosure analysis-disclosure">
-  <summary>Décision à prendre</summary>
-  <p class="small" id="analysisFeedStatus" role="status"></p><div id="analysisDecisions"></div>
- </details>
- <details class="card div-disclosure analysis-disclosure">
-  <summary>Résumé</summary><div class="tablewrap"><table class="analysis-summary-table"><thead><tr><th scope="col">Action</th><th scope="col">Perte / gain latent</th><th scope="col">Décision</th></tr></thead><tbody id="analysisSummaryRows"></tbody></table></div></details>
- <details class="card div-disclosure analysis-disclosure" id="peaWatchlist">
-  <summary>Priorités de suivi</summary>
-  <div class="tablewrap"><table class="analysis-summary-table">
-   <caption class="small">Ordre de suivi retenu le 28/11/2026</caption>
-   <thead><tr><th scope="col">Priorité</th><th scope="col">Action</th><th scope="col">À vérifier aux prochains résultats</th></tr></thead>
-   <tbody>
-    <tr><td>1</td><th scope="row">Marsa Maroc</th><td>Croissance du bénéfice par action et du trafic</td></tr>
-    <tr><td>2</td><th scope="row">Akdital</th><td>Bénéfice par action et endettement pendant l’expansion</td></tr>
-    <tr><td>3</td><th scope="row">Maroc Telecom</th><td>Bénéfice par action hors éléments exceptionnels et PER</td></tr>
-    <tr><td>4</td><th scope="row">BCP</th><td>Produit net bancaire et coût du risque</td></tr>
-    <tr><td>5</td><th scope="row">LabelVie</th><td>Rentabilité des ouvertures, trésorerie et dette</td></tr>
-   </tbody>
-  </table></div>
- </details>
- <details class="card div-disclosure analysis-disclosure">
   <summary>Opportunités du marché</summary>
   <p class="small" id="marketScanStatus" role="status">Chargement des actions cotées…</p>
   <div class="actions"><button class="btn" id="marketPublicationsRefresh" type="button" onclick="refreshAnalysisPublications()">Actualiser les publications officielles</button></div>
@@ -459,6 +439,12 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <p class="small">Le score du tableau détaillé sert au repérage. Le statut de la synthèse tient compte des vérifications encore nécessaires avant un achat.</p>
   <div class="tablewrap"><table><thead><tr><th>Valeur / Secteur</th><th>Cours / Séance</th><th>Var. 1M</th><th>Résultats annuels / PER</th><th>Liquidité</th><th>Dette nette</th><th>Var. dette nette</th><th>Poids après +1</th><th>Score</th><th>Motif / Source</th></tr></thead><tbody id="analysisMarketRows"></tbody></table></div>
   <p class="small">Score sur 100 · 50 points pour le PER sectoriel, 30 pour les publications positives des 30 derniers jours, 10 pour le bénéfice annuel et 10 pour la liquidité. Les titres au PER inférieur à la médiane du secteur et avec un signal officiel récent passent en tête. Vérifier l’éligibilité PEA et la dette avant un achat. <a href="https://www.casablanca-bourse.com/en/marches-produits/actions" target="_blank" rel="noopener noreferrer" class="analysis-bvc-link">Bourse de Casablanca ↗</a></p>
+ </details>
+ <details class="card div-disclosure analysis-disclosure">
+  <summary>Décision à prendre</summary>
+  <p class="small" id="analysisFeedStatus" role="status"></p><div id="analysisDecisions"></div>
+  <h3>Résumé</h3>
+  <div class="tablewrap"><table class="analysis-summary-table"><thead><tr><th scope="col">Action</th><th scope="col">Perte / gain latent</th><th scope="col">Décision</th></tr></thead><tbody id="analysisSummaryRows"></tbody></table></div>
  </details>
 </section>
 <section class="page" id="journal"><div class="pagehead"><div><h2>Journal des opérations</h2><p>Historique des achats, ventes, frais et mouvements.</p></div></div><form class="card hidden" id="portfolioTradeForm" oninput="clearPortfolioTradePreview()" onsubmit="previewPortfolioTrade(event)">
