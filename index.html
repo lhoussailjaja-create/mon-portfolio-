@@ -405,7 +405,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details></section>
 <section class="page" id="analyse">
  <div class="pagehead"><div><h2>Analyse</h2><p id="analysisDate"></p></div></div>
- <details class="card div-disclosure analysis-disclosure" open>
+ <details class="card div-disclosure analysis-disclosure" id="analysisDiagnostic">
   <summary>Diagnostic</summary>
   <div class="actions">
    <button type="button" class="btn" aria-controls="diagnosticTable" aria-expanded="false" onclick="const table=document.getElementById('diagnosticTable');const shown=table.classList.toggle('show-diagnostic-causes');this.setAttribute('aria-expanded',String(shown));this.textContent=shown?'Masquer les causes':'Afficher les causes'">Afficher les causes</button>
@@ -680,7 +680,7 @@ window.addEventListener('storage',event=>{
  renderOfficialDividendHistory();
 });
 const fmt=(n,d=2)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
+function go(id){if(id==='analyse')document.getElementById('analysisDiagnostic').open=false;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function parseWafaNumber(v){if(v===null||v===undefined||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;let x=String(v).trim().replace(/\u00a0/g,' ').replace(/\s/g,'').replace(/DH|MAD|%/gi,'');if(!x)return null;if(x.includes(',')&&x.includes('.')){if(x.lastIndexOf(',')>x.lastIndexOf('.'))x=x.replace(/\./g,'').replace(',','.');else x=x.replace(/,/g,'')}else if(x.includes(','))x=x.replace(',','.');const n=Number(x);return Number.isFinite(n)?n:null}
 let pendingWafaCsvPositions=[];
