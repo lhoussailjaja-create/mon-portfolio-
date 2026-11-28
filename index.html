@@ -436,6 +436,16 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
    <div class="field"><label for="marketSearch">Rechercher une action</label><input id="marketSearch" type="search" placeholder="Nom, mnémonique ou secteur" oninput="renderMarketOpportunities()"></div>
    <div class="field"><label for="marketView">Afficher</label><select id="marketView" onchange="renderMarketOpportunities()"><option value="all">Toutes les actions</option><option value="ranked">Valeurs classées</option><option value="priority">Priorités à court terme</option><option value="cash">Dans mes espèces disponibles</option></select></div>
   </div>
+  <h3>Synthèse des opportunités</h3>
+  <p class="small" id="marketReviewStatus" role="status"></p>
+  <div class="field"><label for="marketReviewFilter">Statut de la synthèse</label><select id="marketReviewFilter" onchange="renderMarketOpportunities()">
+   <option value="all">Toutes les actions</option>
+   <option value="review">À approfondir</option>
+   <option value="missing">Données à compléter</option>
+  </select></div>
+  <div class="tablewrap"><table><thead><tr><th>Action / Cours</th><th>Évaluation</th><th>Point favorable</th><th>À vérifier</th><th>Impact PEA</th><th>Statut</th></tr></thead><tbody id="marketReviewRows"></tbody></table></div>
+  <h3>Détail du marché</h3>
+  <p class="small">Le score du tableau détaillé sert au repérage. Le statut de la synthèse tient compte des vérifications encore nécessaires avant un achat.</p>
   <div class="tablewrap"><table><thead><tr><th>Valeur / Secteur</th><th>Cours / Séance</th><th>Var. 1M</th><th>Résultats annuels / PER</th><th>Liquidité</th><th>Dette nette</th><th>Var. dette nette</th><th>Poids après +1</th><th>Score</th><th>Motif / Source</th></tr></thead><tbody id="analysisMarketRows"></tbody></table></div>
   <p class="small">Score sur 100 · 50 points pour le PER sectoriel, 30 pour les publications positives des 30 derniers jours, 10 pour le bénéfice annuel et 10 pour la liquidité. Les titres au PER inférieur à la médiane du secteur et avec un signal officiel récent passent en tête. Vérifier l’éligibilité PEA et la dette avant un achat. <a href="https://www.casablanca-bourse.com/en/marches-produits/actions" target="_blank" rel="noopener noreferrer" class="analysis-bvc-link">Bourse de Casablanca ↗</a></p>
  </details>
@@ -2354,11 +2364,41 @@ function marketScores(rows,date){
 function marketLinkedText(url,pattern,label){
  return pattern.test(url||'')?`<a class="analysis-bvc-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:esc(label);
 }
+function marketHoldingInfo(row,metrics){
+ const key=quoteKey(row.name);
+ const aliases=new Set([key,quoteKey(row.symbol),...(marketPositionNames[row.symbol]||[])]);
+ const holdings=state.positions.filter(position=>position.type==='Action'&&aliases.has(quoteKey(position.name)));
+ const holdingValue=holdings.reduce((sum,position)=>sum+portfolioPositionValue(position),0);
+ const weight=row.price>0&&metrics.titles>0?100*(holdingValue+row.price)/(metrics.titles+row.price):null;
+ return {holdings,weight};
+}
+function renderMarketReview(rows,date,query,stale,metrics){
+ const filter=document.getElementById('marketReviewFilter').value;
+ const candidates=rows.filter(row=>!query||quoteKey([row.name,row.symbol,row.sector].join(' ')).includes(query))
+  .map(row=>({row,signal:stale?null:marketRecentSignal(row.name)}))
+  .sort((a,b)=>Number(Boolean(b.signal))-Number(Boolean(a.signal))||a.row.name.localeCompare(b.row.name,'fr'));
+ const shown=candidates.filter(({signal})=>filter==='all'||filter===(signal?'review':'missing'));
+ document.getElementById('marketReviewStatus').textContent='Aucune priorité confirmée · '+shown.length+' sur '+rows.length+' actions affichées. Une estimation prudente, la liquidité sur plusieurs séances et les limites du PEA restent à valider.';
+ document.getElementById('marketReviewRows').innerHTML=shown.map(({row,signal})=>{
+  const {weight}=marketHoldingInfo(row,metrics);
+  const label=signal?(signal.kind==='earnings'?'Bénéfice':'Chiffre d’affaires')+' : +'+fmt(signal.percent,1)+' % · '+formatPositionDate(signal.published_on):'Publication récente à vérifier';
+  const source=signal?marketLinkedText(signal.url,/^https:\/\/www\.ammc\.ma\/sites\/default\/files\//,label):label;
+  const checks=['Bénéfice par action hors éléments exceptionnels','Prix d’entrée prudent','Liquidité sur plusieurs séances',/banqu/i.test(row.sector||'')?'Coût du risque et solvabilité':'Dette et capacité de remboursement'];
+  if(stale)checks.unshift('Séance à actualiser');
+  const cash=row.price>0&&Number.isFinite(metrics.cash)?(row.price<=metrics.cash?'Dans les espèces disponibles':'Au-dessus des espèces disponibles'):'Budget à vérifier';
+  return `<tr><th scope="row">${esc(row.name)}<br><small>${row.price>0?fmt(row.price)+' DH · '+formatPositionDate(date):'Cours indisponible'}</small></th>
+   <td>${row.per>0?'PER '+esc(String(row.year??''))+' : '+fmt(row.per,1)+'×'+(marketScan.ratios_available?'':' (cache)'):'PER indisponible'}<br><small>Estimation prudente à établir</small></td>
+   <td>${source}</td><td>${checks.join(' · ')}</td>
+   <td>${cash}<br><small>Poids après +1 : ${weight===null?'—':fmt(weight,1)+' %'}<br>Éligibilité et limite de poids à vérifier</small></td>
+   <td>${signal?'À approfondir':'Données à compléter'}</td></tr>`;
+ }).join('')||'<tr><td colspan="6" class="empty">Aucune action pour ce filtre.</td></tr>';
+}
 function renderMarketOpportunities(metrics=portfolioMetrics()){
  const status=document.getElementById('marketScanStatus');
  const tbody=document.getElementById('analysisMarketRows');
  if(!marketScan){
   status.textContent=marketScanError?'Données du marché momentanément indisponibles.':'Chargement des actions cotées…';
+  document.getElementById('marketReviewStatus').textContent=status.textContent;
   return;
  }
  const {rows,date}=marketScan;
@@ -2366,6 +2406,7 @@ function renderMarketOpportunities(metrics=portfolioMetrics()){
  const stale=sessionAge>7;
  const scores=stale?new Map():marketScores(rows,date);
  const query=quoteKey(document.getElementById('marketSearch').value);
+ renderMarketReview(rows,date,query,stale,metrics);
  const view=document.getElementById('marketView').value;
  const format=value=>Number.isFinite(value)?fmt(value,1)+' %':'—';
  const displayed=rows.filter(row=>{
@@ -2379,10 +2420,7 @@ function renderMarketOpportunities(metrics=portfolioMetrics()){
   (displayed.length===rows.length?'':' · '+displayed.length+' affichées');
  tbody.innerHTML=displayed.map(row=>{
   const key=quoteKey(row.name);
-  const aliases=new Set([key,quoteKey(row.symbol),...(marketPositionNames[row.symbol]||[])]);
-  const holdings=state.positions.filter(position=>position.type==='Action'&&aliases.has(quoteKey(position.name)));
-  const holdingValue=holdings.reduce((sum,position)=>sum+portfolioPositionValue(position),0);
-  const weight=row.price>0&&metrics.titles>0?100*(holdingValue+row.price)/(metrics.titles+row.price):null;
+  const {holdings,weight}=marketHoldingInfo(row,metrics);
   const debt=analysisDebtFor(key);
   const evaluation=scores.get(row.symbol);
   const score=evaluation?.score;
