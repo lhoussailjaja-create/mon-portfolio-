@@ -2398,16 +2398,18 @@ function renderMarketReview(rows,date,query,stale,metrics){
   const label=signal?(signal.kind==='earnings'?'Bénéfice':'Chiffre d’affaires')+' : +'+fmt(signal.percent,1)+' % · '+formatPositionDate(signal.published_on):'Publication récente à vérifier';
   const source=signal?marketLinkedText(signal.url,/^https:\/\/www\.ammc\.ma\/sites\/default\/files\//,label):label;
   const checks=['Bénéfice par action hors éléments exceptionnels','Prix d’entrée prudent','Liquidité sur plusieurs séances',/banqu/i.test(row.sector||'')?'Coût du risque et solvabilité':'Dette et capacité de remboursement'];
-  if(row.symbol==='AKT')checks.splice(0,checks.length,
-   'Comparer le bénéfice par action à celui de la même période en 2025',
-   'Vérifier si les nouvelles cliniques améliorent la marge et la trésorerie',
-   'Comparer la dette nette aux 4,97 Md DH de fin septembre 2026',
-   'Recalculer le PER au cours affiché et vérifier la liquidité sur plusieurs séances');
+  const debt=analysisDebtFor(quoteKey(row.name));
+  if(debt){
+   checks[3]='Dette nette publiée : '+debt.label+' au '+debt.date+
+    (debt.variation?' · '+debt.variation+' '+debt.comparison:'')+' · Capacité de remboursement à vérifier';
+  }
+  if(signal?.kind==='earnings')checks[0]='Bénéfice du groupe publié · Bénéfice par action hors éléments exceptionnels à vérifier';
+  if(row.symbol==='AKT')checks.splice(1,0,'Vérifier si les nouvelles cliniques améliorent la marge et la trésorerie');
   if(stale)checks.unshift('Séance à actualiser');
   const cash=row.price>0&&Number.isFinite(metrics.cash)?(row.price<=metrics.cash?'Dans les espèces disponibles':'Au-dessus des espèces disponibles'):'Budget à vérifier';
   return `<tr><th scope="row">${esc(row.name)}<br><small>${row.price>0?fmt(row.price)+' DH · '+formatPositionDate(date):'Cours indisponible'}</small></th>
    <td>${row.per>0?'PER '+esc(String(row.year??''))+' : '+fmt(row.per,1)+'×'+(marketScan.ratios_available?'':' (cache)'):'PER indisponible'}<br><small>Estimation prudente à établir</small></td>
-   <td>${source}</td><td class="market-review-checks">${checks.join(" · ")}</td>
+   <td>${source}</td><td class="market-review-checks">${esc(checks.join(" · "))}</td>
    <td>${cash}<br><small>Poids après +1 : ${weight===null?'—':fmt(weight,1)+' %'}<br>Éligibilité et limite de poids à vérifier</small></td>
    <td>${signal?'À approfondir':'Données à compléter'}</td></tr>`;
  }).join('')||'<tr><td colspan="6" class="empty">Aucune action pour ce filtre.</td></tr>';
@@ -3300,6 +3302,14 @@ renderDividendAnalytics();
 refreshAnalysisPublications();
 refreshAnalysisMarketBulletin();
 refreshMarketOpportunities();
+function refreshVisibleAnalysis(){
+ if(!document.hidden&&document.getElementById('analyse').classList.contains('active')){
+  refreshAnalysisPublications();
+ }
+}
+document.querySelector('.nav[data-page="analyse"]')?.addEventListener('click',refreshVisibleAnalysis);
+document.addEventListener('visibilitychange',refreshVisibleAnalysis);
+setInterval(refreshVisibleAnalysis,5*60*1000);
 refreshMarketDividends().catch(e=>{console.error(e);const el=document.getElementById('marketDividendStatus');if(el)el.textContent='Actualisation interrompue : '+e.message});
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
