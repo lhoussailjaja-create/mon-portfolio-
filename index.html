@@ -421,6 +421,12 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small" id="manualQuoteStatus" role="status"></p>
  <div id="manualQuotePreview" class="tablewrap"></div>
 </details></div><div class="card hidden" id="positionForm"><h3>Nouvelle position</h3><div class="formrow"><div class="field"><label>Valeur</label><input id="pName" placeholder="Nom de l'action ou OPCVM"></div><div class="field"><label>Catégorie</label><select id="pType"><option>Action</option><option>OPCVM</option><option>À classifier</option></select></div><div class="field"><label>Quantité</label><input id="pQty" type="number" min="0" step="0.001"></div><div class="field"><label>Cours / VL (DH)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>PRMP (DH)</label><input id="pCmp" type="number" min="0" step="0.01"></div><div class="field"><label>Frais d'achat (DH)</label><input id="pBuyFees" type="number" min="0" step="0.01" placeholder="Optionnel"></div><div class="field"><label>Date de mise à jour</label><input id="pUpdated" type="date"></div></div><button class="btn primary" onclick="addPosition()">Enregistrer la ligne</button></div></details><div class="card positions-total-card"><span>Total des titres</span><strong id="positionsTotalValue">—</strong><small class="small" id="positionsTotalUpdatedAt"></small></div>
+<div class="card">
+ <h3>Résultat par titre</h3>
+ <label class="small"><input type="checkbox" id="showSoldPositions" onchange="renderPositionResults()"> Afficher les titres vendus</label>
+ <div class="tablewrap"><table><thead><tr><th>Titre</th><th>Quantité restante</th><th>Coût d’acquisition restant</th><th>Valeur actuelle</th><th>Gain / perte latente</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionResultRows"></tbody></table></div>
+ <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés enregistrés. Un tiret signale une donnée indisponible ou sans objet.</p>
+</div>
 <details class="card" id="positionsRegister">
  <summary class="btn"><span class="positions-show">Afficher les positions</span><span class="positions-hide">Masquer les positions</span></summary>
  <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Performance</th><th>+/- latent</th><th>Frais achat</th><th>Poids</th><th>Action</th></tr></thead><tbody id="positionRows"><tr><td colspan="11" class="empty">Les positions détaillées seront chargées depuis le relevé Titres après validation de l’importateur.</td></tr></tbody></table></div><p class="small">Les données absentes restent vides. Les OPCVM sont identifiés séparément des actions. Les lignes synchronisées conservent la valorisation et le +/- latent du relevé source.</p>
@@ -2889,7 +2895,65 @@ function renderAnalysis(){
  }
  document.getElementById('analysisDecisions').innerHTML=decisions.join('')||'<p>Aucune décision à afficher pour les positions renseignées.</p>';
 }
+function renderPositionResults(){
+ const rows=new Map();
+ const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
+ const amount=(value,signed=false)=>value===null?'—':(signed&&value>0?'+':'')+fmt(value)+' DH';
+ const resultCell=value=>`<td class="${value===null||value===0?'':value>0?'positive':'negative'}">${amount(value,true)}</td>`;
+ const keyFor=name=>{
+  const key=quoteKey(name||'');
+  return isBcpName(key)?'BCP':({
+   'AKT':'AKDITAL','ITTISSALAT AL MAGH':'ITISSALAT AL MAGHRIB',
+   'SODEP MARSA':'MARSA MAROC','SOCIETE D EXPLOITATION DES PORTS MARSA MAROC':'MARSA MAROC',
+   'TOTALENERGIES MARKETING MAROC':'TOTALENERGIES MAROC'
+  })[key]||key;
+ };
+ const entry=name=>{
+  const key=keyFor(name);
+  if(!rows.has(key))rows.set(key,{name,qty:0,cost:0,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
+  return rows.get(key);
+ };
+ const sum=(total,value)=>total===null||value===null?null:total+value;
+
+ for(const position of state.positions){
+  const qty=number(position.qty);
+  if(qty===null||qty<=0)continue;
+  const row=entry(position.name);
+  const quote=number(position.price),prmp=number(position.cmp);
+  const value=number(position.importedValue)??(quote===null?null:qty*quote);
+  const cost=prmp===null?null:qty*prmp+(number(position.buyFees)??0);
+  const latent=number(position.sourcePl)??(value===null||cost===null?null:value-cost);
+  row.qty+=qty;
+  row.cost=sum(row.cost,cost);
+  row.value=sum(row.value,value);
+  row.latent=sum(row.latent,latent);
+ }
+ for(const operation of reconcileWafaJournalRows(state.operations||[])){
+  if(!operation?.name||!/^vente(?: opcvm)?$/i.test(String(operation.type||'').trim()))continue;
+  const row=entry(operation.name);
+  row.sale=true;
+  row.appliedSale||=!!operation.recordedAt&&number(operation.realized)!==null;
+  row.realized=sum(row.realized,number(operation.realized));
+ }
+ for(const dividend of state.dividends){
+  if(dividend.status!=='Perçu'||!dividendIsConfirmed(dividend))continue;
+  const position=state.positions.find(p=>String(p.id)===String(dividend.positionId));
+  entry(position?.name||dividend.name).dividends+=Number(dividend.amount);
+ }
+
+ const includeSold=document.getElementById('showSoldPositions').checked;
+ const visible=[...rows.values()].filter(row=>row.qty>0||(includeSold&&row.sale));
+ document.getElementById('positionResultRows').innerHTML=visible.map(row=>{
+  const held=row.qty>0;
+  const latent=held?row.latent:null;
+  const realized=row.sale?row.realized:null;
+  const total=sum(sum(held?latent:0,row.sale?realized:0),row.dividends);
+  const status=held?'':row.appliedSale?' <small class="tag">Vendu</small>':' <small class="tag">Vente au journal</small>';
+  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${resultCell(total)}</tr>`;
+ }).join('')||'<tr><td colspan="8" class="empty">Aucun titre à afficher.</td></tr>';
+}
 function render(){
+ renderPositionResults();
  renderAnalysis();
  renderDividendCalendar();
  renderSnapshotManager();
