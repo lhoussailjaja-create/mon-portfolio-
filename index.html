@@ -281,7 +281,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="metric-label">Résultat global estimé</div>
   <div class="metric-value neutral" id="dashTotalProfit">—</div>
   <div class="metric-sub">Plus ou moins-value latente <strong id="dashTotalProfitLatent">—</strong></div>
-  <div class="metric-sub">Résultat réalisé selon le relevé <strong id="dashTotalProfitRealized">—</strong><br><span id="dashRealizedSource">Relevé du 01/01 au 15/11/2026</span></div>
+  <div class="metric-sub">Résultat réalisé selon le relevé <strong id="dashTotalProfitRealized">—</strong><br><span id="dashRealizedSource">Source Wafa Bourse</span></div>
   <div class="metric-sub hidden" id="dashManualSales">Gains / pertes sur ventes enregistrées <strong id="dashManualSalesResult"></strong></div>
   <div class="metric-sub">Dividendes nets perçus <strong id="dashTotalProfitReceived">—</strong><br>Tous les paiements enregistrés</div>
  </div>
@@ -1924,7 +1924,18 @@ function renderDailyPerformance(){
  return v;
 }
 // Résultat des cessions du relevé fiscal PEA du 01/01 au 15/11/2026.
-const PEA_FISCAL_REALIZED_REFERENCE = -33.25;
+const PEA_FISCAL_REALIZED_REFERENCE = {value:-33.25,date:'2026-11-15',label:'Relevé fiscal arrêté au'};
+function latestWafaRealized(state){
+ const summary=state.wafaAccountSummary;
+ const accounting=state.wafaAccountingSummary;
+ const sources=[
+  {value:summary?.realized,date:summary?.realizedSourceDate,label:'Synthèse Wafa Bourse lue le'},
+  {value:accounting?.realized,date:accounting?.sourceDate,label:'Synthèse comptable Wafa Bourse du'},
+  PEA_FISCAL_REALIZED_REFERENCE
+ ];
+ return sources.filter(source=>Number.isFinite(source.value)&&validMasiDate(source.date))
+  .sort((a,b)=>b.date.localeCompare(a.date))[0];
+}
 function refreshMasiWidgets(){
  const refreshId=String(Date.now());
  for(const frame of document.querySelectorAll('#portfolioMasiPanel iframe')){
@@ -1977,8 +1988,9 @@ function renderDashboardMetrics(received){
  if(holdingsMeta)holdingsMeta.textContent=`Espèces : ${fmt(display.cash)} DH`;
  const profit=document.getElementById('dashProfit');
  if(profit){profit.textContent=(display.latent<0?'−':display.latent>0?'+':'')+fmt(Math.abs(display.latent))+' DH';profit.classList.toggle('negative',display.latent<0);profit.classList.toggle('positive',display.latent>0);}
- const realized=useAccounting?accounting.realized:PEA_FISCAL_REALIZED_REFERENCE;
- const sales=recordedPortfolioSales().filter(sale=>!useAccounting||sale.date>accounting.sourceDate);
+ const realizedSource=latestWafaRealized(state);
+ const realized=realizedSource.value;
+ const sales=recordedPortfolioSales().filter(sale=>sale.date>realizedSource.date);
  const salesResult=sales.reduce((sum,sale)=>sum+sale.realized,0);
  const total=Math.round((display.latent+realized+salesResult+received)*100)/100;
  const signedAmount=value=>(value<0?'−':value>0?'+':'')+fmt(Math.abs(value))+' DH';
@@ -1989,7 +2001,7 @@ function renderDashboardMetrics(received){
  totalProfit.classList.toggle('neutral',total===0);
  document.getElementById('dashTotalProfitLatent').textContent=signedAmount(display.latent);
  document.getElementById('dashTotalProfitRealized').textContent=signedAmount(realized);
- document.getElementById('dashRealizedSource').textContent=useAccounting?displayDate:'Relevé du 01/01 au 15/11/2026';
+ document.getElementById('dashRealizedSource').textContent=realizedSource.label+' '+formatPositionDate(realizedSource.date);
  document.getElementById('dashManualSales').classList.toggle('hidden',!sales.length);
  document.getElementById('dashManualSalesResult').textContent=signedAmount(salesResult);
  document.getElementById('dashTotalProfitReceived').textContent=fmt(received)+' DH';
@@ -3690,6 +3702,7 @@ function validateWafaBridge(data){
  if(new Set(rows.map(p=>key(p.name))).size!==rows.length)throw Error('Positions dupliquées.');
  for(const p of rows){if(typeof p.name!=='string'||!p.name.trim()||p.name.length>150||!['Action','OPCVM'].includes(p.type)||!['qty','price','cmp','importedValue','sourcePerf','sourcePl','sourceWeight'].every(k=>num(p[k]))||p.qty<=0||p.price<=0||p.cmp<0||Math.abs(p.qty*p.price-p.importedValue)>Math.max(.05,p.importedValue*.0001))throw Error('Position Wafa incohérente.');}
  const s=data.summary;if(!s||!['total','actions','opcvm','available','latent'].every(k=>num(s[k])))throw Error('Synthèse incomplète.');
+ if(s.realized!==undefined&&!num(s.realized))throw Error('Résultat réalisé Wafa invalide.');
  const sum=type=>rows.filter(p=>p.type===type).reduce((a,p)=>a+p.importedValue,0);
  if(Math.abs(sum('Action')-s.actions)>.05||Math.abs(sum('OPCVM')-s.opcvm)>.05||Math.abs(rows.reduce((a,p)=>a+p.sourcePl,0)-s.latent)>.05)throw Error('Titres et Synthèse ne correspondent pas.');
  const existing=state.wafaAccountSummary;if(existing&&existing.account!==data.account)throw Error('Compte PEA différent du compte déjà synchronisé.');
@@ -3705,6 +3718,7 @@ function showWafaBridge(data){
  document.getElementById('wafaBridgeSummary').textContent=`Lecture du ${data.sourceDate} · ${data.positions.length} positions · Total officiel : ${fmt(data.summary.total)} DH · +/- latent : ${fmt(data.summary.latent)} DH. `+(journal?
   'Journal : '+journal.added+' nouvelles opérations, '+journal.reconciled+' rapprochées, '+journal.skipped+' déjà présentes. ':
   'Historique indisponible : '+(data.historyError||'cette version de la liaison ne transmet pas le Journal.')+' ')+
+  (Number.isFinite(data.summary.realized)?'Résultat réalisé lu : '+fmt(data.summary.realized)+' DH. ':'')+
   'Aucun changement avant validation.';
  document.getElementById('wafaBridgeRows').innerHTML=data.positions.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.type)}</td><td>${fmt(p.qty,3)}</td><td>${fmt(p.price)}</td><td>${fmt(p.importedValue)}</td><td>${fmt(p.sourcePl)}</td></tr>`).join('');
  go('positions');
@@ -3738,7 +3752,10 @@ function commitWafaBridge(){
     sourceDate:d.sourceDate,updatedAt:null,marketQuoteDate:null,marketQuoteSource:null,marketUpdatedAt:null};
   });
   const historyEntry={capturedAt:d.capturedAt,date:d.sourceDate,total:d.summary.total,positions:positions.length};
-  const wafaAccountSummary={...d.summary,account:d.account,cash,sourceDate:d.sourceDate,capturedAt:d.capturedAt};
+  const latestRealized=Number.isFinite(d.summary.realized)?
+   {realized:d.summary.realized,realizedSourceDate:d.sourceDate}:
+   {realized:currentSummary?.realized,realizedSourceDate:currentSummary?.realizedSourceDate};
+  const wafaAccountSummary={...d.summary,...latestRealized,account:d.account,cash,sourceDate:d.sourceDate,capturedAt:d.capturedAt};
   const wafaJournalSyncDate=journal&&validMasiDate(d.sourceDate)?d.sourceDate:wafaJournalDisplayDate(state);
   persisted={...state,positions,wafaAccountSummary,wafaJournalSyncDate,operations:journal?.operations??state.operations,portfolioUpdatedAt:new Date().toISOString(),
    wafaSyncHistory:history.some(entry=>entry.capturedAt===d.capturedAt)?history:[...history,historyEntry]};
