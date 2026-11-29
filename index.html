@@ -286,7 +286,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="metric-sub">Dividendes nets perçus <strong id="dashTotalProfitReceived">—</strong><br>Tous les paiements enregistrés</div>
  </div>
  <div class="card dash-kpi" id="dashSnapshotVariationCard"><div class="kpi-top"><span class="metric-label" id="dashTodayLabel">Variation entre valorisations</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashToday">—</div><div class="metric-sub" id="dashTodayMeta">En attente de deux valorisations datées</div></div>
- <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label" id="dashDailyLabel">Performance du jour</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashDaily">—</div><div class="metric-sub" id="dashDailyMeta">Deux valorisations datées sont nécessaires</div></div>
+ <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label" id="dashDailyLabel">Performance du jour</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashDaily">—</div><div class="metric-sub" id="dashDailyMeta">Deux valorisations datées sont nécessaires</div><div class="metric-sub" id="dashDailyFlow"></div></div>
  <div class="card dash-kpi">
   <div class="metric-label">Revenus passifs</div>
   <div class="metric-value neutral" id="dashPassiveAnnual">—</div>
@@ -1850,18 +1850,44 @@ function dailySnapshotVariation(snapshots,today){
  if(latest&&previous)return {...compareSnapshots(previous,latest),daily:true};
  return rows.length<2?null:compareSnapshots(rows.at(-2),rows.at(-1));
 }
+function snapshotPeriodFlows(previous,latest){
+ const rows=datedSnapshotRows(state.snapshots).filter(row=>row.date>=previous.date&&row.date<=latest.date);
+ let deposits=0,net=0,complete=rows.length>=2;
+ for(let i=1;i<rows.length;i++){
+  const current=rows[i];
+  if(!snapshotFlowConfirmed(rows[i-1],current)){
+   complete=false;
+   continue;
+  }
+  deposits+=Math.max(0,current.netExternalFlow);
+  net+=current.netExternalFlow;
+ }
+ return {deposits,net,complete};
+}
 function renderDailyPerformance(){
  const el=document.getElementById('dashDaily'),meta=document.getElementById('dashDailyMeta');
- const label=document.getElementById('dashDailyLabel');
+ const label=document.getElementById('dashDailyLabel'),flowDetail=document.getElementById('dashDailyFlow');
  if(!el)return;
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const v=dailySnapshotVariation(state.snapshots,today);
  label.textContent=v&&!v.daily?'Dernière variation disponible':'Performance du jour';
  el.classList.toggle('positive',!!v&&v.delta>0);el.classList.toggle('negative',!!v&&v.delta<0);el.classList.toggle('neutral',!v||v.delta===0);
+ flowDetail.textContent='';
  if(!v){el.textContent='—';if(meta)meta.textContent='Deux valorisations datées sont nécessaires';return;}
  const sign=v.delta>0?'+':v.delta<0?'−':'';
  el.textContent=sign+fmt(Math.abs(v.delta))+' DH ('+sign+fmt(Math.abs(v.percent))+' %)';
- if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute, apports/retraits non neutralisés';
+ if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute';
+ const flows=snapshotPeriodFlows(v.previous,v.latest);
+ const details=[];
+ if(flows.deposits>0)details.push('Apport enregistré : +'+fmt(flows.deposits)+' DH');
+ if(!flows.complete)details.push('Apports à vérifier pour la période');
+ else if(flows.net!==0){
+  const adjusted=Math.round((v.delta-flows.net)*100)/100;
+  const adjustedSign=adjusted>0?'+':adjusted<0?'−':'';
+  const adjustedLabel=flows.net===flows.deposits?'Variation hors apport':'Variation hors flux externes';
+  details.push(adjustedLabel+' : '+adjustedSign+fmt(Math.abs(adjusted))+' DH');
+ }
+ flowDetail.textContent=details.join(' · ');
  return v;
 }
 // Résultat des cessions du relevé fiscal PEA du 01/01 au 15/11/2026.
