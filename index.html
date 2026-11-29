@@ -286,7 +286,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="metric-sub">Dividendes nets perçus <strong id="dashTotalProfitReceived">—</strong><br>Tous les paiements enregistrés</div>
  </div>
  <div class="card dash-kpi" id="dashSnapshotVariationCard"><div class="kpi-top"><span class="metric-label" id="dashTodayLabel">Variation entre valorisations</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashToday">—</div><div class="metric-sub" id="dashTodayMeta">En attente de deux valorisations datées</div></div>
- <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label">Performance du jour</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashDaily">—</div><div class="metric-sub" id="dashDailyMeta">Valorisations du jour et de la veille requises</div></div>
+ <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label" id="dashDailyLabel">Performance du jour</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashDaily">—</div><div class="metric-sub" id="dashDailyMeta">Deux valorisations datées sont nécessaires</div></div>
  <div class="card dash-kpi">
   <div class="metric-label">Revenus passifs</div>
   <div class="metric-value neutral" id="dashPassiveAnnual">—</div>
@@ -1814,19 +1814,24 @@ function portfolioMetrics(){
  const cash=Math.round(((hasBrokerCash?summary.cash:PEA_CASH_REFERENCE)+pendingCash)*100)/100;
  return {titles,cash,total:titles+cash,latent,titlesSource,cashSourceDate:formatDate(cashDate),allocation,invested:portfolioInvestedAmount(rows)};
 }
-function snapshotVariation(snapshots){
+function datedSnapshotRows(snapshots){
  const byDate=new Map();
  for(const x of snapshots||[]){if(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(Number(x.total))&&Number(x.total)>0)byDate.set(x.date,x);}
- const rows=[...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
- if(rows.length<2)return null;
- const previous=rows.at(-2),latest=rows.at(-1),delta=Number(latest.total)-Number(previous.total);
+ return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function compareSnapshots(previous,latest){
+ const delta=Number(latest.total)-Number(previous.total);
  return {previous,latest,delta,percent:delta/Number(previous.total)*100};
+}
+function snapshotVariation(snapshots){
+ const rows=datedSnapshotRows(snapshots);
+ return rows.length<2?null:compareSnapshots(rows.at(-2),rows.at(-1));
 }
 function renderSnapshotVariation(daily){
  const el=document.getElementById('dashToday'),meta=document.getElementById('dashTodayMeta');if(!el)return;
  const v=snapshotVariation(state.snapshots);
  document.getElementById("dashSnapshotVariationCard").classList.toggle("hidden",
-  !!(daily&&v&&v.previous.date===daily.yesterday&&v.latest.date===daily.today));
+  !!(daily&&v&&v.previous.date===daily.previous.date&&v.latest.date===daily.latest.date));
  el.classList.toggle('positive',!!v&&v.delta>0);el.classList.toggle('negative',!!v&&v.delta<0);el.classList.toggle('neutral',!v||v.delta===0);
  if(!v){el.textContent='—';if(meta)meta.textContent='En attente de deux valorisations datées';return;}
  const sign=v.delta>0?'+':v.delta<0?'−':'';
@@ -1835,25 +1840,28 @@ function renderSnapshotVariation(daily){
  if(meta)meta.textContent=date(v.previous.date)+' → '+date(v.latest.date)+' · Variation brute, apports/retraits non neutralisés';
 }
 function dailySnapshotVariation(snapshots,today){
- const previousDate=new Date(today+'T12:00:00Z');previousDate.setUTCDate(previousDate.getUTCDate()-1);
- const yesterday=previousDate.toISOString().slice(0,10),byDate=new Map();
- for(const x of snapshots||[]){if(x&&Number.isFinite(Number(x.total))&&Number(x.total)>0)byDate.set(x.date,x);}
- const current=byDate.get(today),previous=byDate.get(yesterday);
- if(!current||!previous)return {today,yesterday,missing:!current?today:yesterday};
- const delta=Number(current.total)-Number(previous.total);
- return {today,yesterday,delta,percent:delta/Number(previous.total)*100};
+ const session=masiSessionDate(today);
+ const priorDay=new Date(session+'T12:00:00Z');
+ priorDay.setUTCDate(priorDay.getUTCDate()-1);
+ const previousSession=masiSessionDate(priorDay.toISOString().slice(0,10));
+ const rows=datedSnapshotRows(snapshots).filter(row=>row.date<=today);
+ const latest=rows.find(row=>row.date===session);
+ const previous=rows.find(row=>row.date===previousSession);
+ if(latest&&previous)return {...compareSnapshots(previous,latest),daily:true};
+ return rows.length<2?null:compareSnapshots(rows.at(-2),rows.at(-1));
 }
 function renderDailyPerformance(){
- const el=document.getElementById('dashDaily'),meta=document.getElementById('dashDailyMeta');if(!el)return;
- const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
- const part=t=>parts.find(p=>p.type===t).value,today=part('year')+'-'+part('month')+'-'+part('day');
- const v=dailySnapshotVariation(state.snapshots,today),valid=v.delta!==undefined;
- el.classList.toggle('positive',valid&&v.delta>0);el.classList.toggle('negative',valid&&v.delta<0);el.classList.toggle('neutral',!valid||v.delta===0);
- const date=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
- if(!valid){el.textContent='—';if(meta)meta.textContent='Valorisation manquante : '+date(v.missing);return;}
+ const el=document.getElementById('dashDaily'),meta=document.getElementById('dashDailyMeta');
+ const label=document.getElementById('dashDailyLabel');
+ if(!el)return;
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const v=dailySnapshotVariation(state.snapshots,today);
+ label.textContent=v&&!v.daily?'Dernière variation disponible':'Performance du jour';
+ el.classList.toggle('positive',!!v&&v.delta>0);el.classList.toggle('negative',!!v&&v.delta<0);el.classList.toggle('neutral',!v||v.delta===0);
+ if(!v){el.textContent='—';if(meta)meta.textContent='Deux valorisations datées sont nécessaires';return;}
  const sign=v.delta>0?'+':v.delta<0?'−':'';
  el.textContent=sign+fmt(Math.abs(v.delta))+' DH ('+sign+fmt(Math.abs(v.percent))+' %)';
- if(meta)meta.textContent=date(v.yesterday)+' → '+date(v.today)+' · Variation brute, apports/retraits non neutralisés';
+ if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute, apports/retraits non neutralisés';
  return v;
 }
 // Résultat des cessions du relevé fiscal PEA du 01/01 au 15/11/2026.
