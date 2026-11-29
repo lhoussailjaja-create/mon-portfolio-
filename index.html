@@ -985,7 +985,7 @@ let pendingPdfOperations=[];
 function clearPdfPaste(){pendingWafaAccountingSummary=null;document.getElementById('pdfPaste').value='';const pf=document.getElementById('pdfFile');if(pf)pf.value='';document.getElementById('pdfPreviewCard').classList.add('hidden');document.getElementById('pdfImportMsg').textContent='Zone de texte effacée.';pendingPdfPositions=[];pendingPdfOperations=[]}
 function pdfNum(v){if(v===null||v===undefined)return null;let x=String(v).trim().replace(/[\u00a0\u202f]/g,' ').replace(/\s/g,'').replace(/%|DH|MAD/gi,'');if(!x)return null;if(x.includes(',')&&x.includes('.')){if(x.lastIndexOf(',')>x.lastIndexOf('.'))x=x.replace(/\./g,'').replace(',','.');else x=x.replace(/,/g,'')}else if(x.includes(','))x=x.replace(',','.');const n=Number(x);return Number.isFinite(n)?n:null}
 function isBcpName(name){
- return ['BCP','BANQUE CENTRALE','BANQUE CENTRALE POPULAIRE','PRIVATILSAB BANQUE CENTRALE','PRIVATISAB BANQUE CENTRALE'].includes(quoteKey(name||''));
+ return ['BCP','BANQUE CENTRALE','BANQUE CENTRALE PO','BANQUE CENTRALE POPULAIRE','PRIVATILSAB BANQUE CENTRALE','PRIVATISAB BANQUE CENTRALE'].includes(quoteKey(name||''));
 }
 function inferPdfType(name){
  const label=quoteKey(name||'');
@@ -1876,7 +1876,7 @@ function dailySnapshotVariation(snapshots,today){
 function snapshotPeriodFlows(previous,latest){
  const rows=datedSnapshotRows(state.snapshots).filter(row=>row.date>=previous.date&&row.date<=latest.date);
  let deposits=0,net=0,complete=rows.length>=2;
- const journalDeposits=(state.operations||[]).filter(row=>depositKey(row)&&!isPendingDeposit(row));
+ const journalDeposits=reconcileWafaJournalRows(state.operations||[]).filter(row=>depositKey(row)&&!isPendingDeposit(row));
  for(let i=1;i<rows.length;i++){
   const current=rows[i],prior=rows[i-1];
   const imported=journalDeposits.reduce((sum,row)=>sum+(row.date>prior.date&&row.date<=current.date?Number(row.net):0),0);
@@ -2030,16 +2030,54 @@ function journalSourceKey(operation){
 function isManualJournalTrade(operation){
  return typeof operation.id==='string'&&operation.id.startsWith('manual_trade_')&&!!tradeExecutionKey(operation);
 }
+function reconcileWafaJournalRows(operations){
+ const rows=operations.slice();
+ const groups=new Map();
+ for(const [index,row] of rows.entries()){
+  if(!row)continue;
+  const source=row.brokerRecord||row;
+  const key=String(journalSourceKey(source));
+  const channel=key.startsWith('wafa-dom-')?'edge':key.startsWith('wafa-pdf-')?'pdf':null;
+  if(!channel||row.journalAlternate)continue;
+  const deposit=depositKey(source);
+  const label=quoteKey(source.name||'');
+  const sender=deposit?label.match(/^VIR WEB RECU DE(?: (.*))?$/):null;
+  const matchKey=sender?'virement|'+deposit:operationFingerprint(source);
+  if(!groups.has(matchKey))groups.set(matchKey,{edge:[],pdf:[]});
+  groups.get(matchKey)[channel].push({index,sender:sender?.[1]??''});
+ }
+ const matched=new Set();
+ const pair=(pdf,edge)=>{
+  rows[pdf.index]={...rows[pdf.index],journalAlternate:rows[edge.index].brokerRecord||rows[edge.index]};
+  matched.add(pdf.index);
+  matched.add(edge.index);
+ };
+ const hidden=new Set();
+ for(const {pdf,edge} of groups.values()){
+  const match=(p,e)=>{pair(p,e);hidden.add(e.index);};
+  for(const p of pdf){
+   const e=edge.find(e=>!matched.has(e.index)&&e.sender===p.sender);
+   if(e)match(p,e);
+  }
+  const remainingPdf=pdf.filter(row=>!matched.has(row.index));
+  const remainingEdge=edge.filter(row=>!matched.has(row.index));
+  if(remainingPdf.length===1&&remainingEdge.length===1&&(!remainingPdf[0].sender||!remainingEdge[0].sender))
+   match(remainingPdf[0],remainingEdge[0]);
+ }
+ return rows.filter((_,index)=>!hidden.has(index));
+}
 function mergeJournalOperations(existing,incoming){
- const operations=existing.slice();
+ const operations=reconcileWafaJournalRows(existing);
+ const initialCount=operations.length;
  const exactKeys=new Set();
  const existingCounts=new Map(),incomingCounts=new Map();
  const unmatchedManual=new Map();
  const pendingDeposits=new Map();
- for(const [index,row] of existing.entries()){
+ for(const [index,row] of operations.entries()){
   if(!row)continue;
   const storedKey=journalSourceKey(row);
   if(storedKey)exactKeys.add(storedKey);
+  if(row.journalAlternate)exactKeys.add(journalSourceKey(row.journalAlternate));
   if(isPendingDeposit(row)){
    const key=depositKey(row);
    if(!pendingDeposits.has(key))pendingDeposits.set(key,[]);
@@ -2089,7 +2127,9 @@ function mergeJournalOperations(existing,incoming){
   }
   if(key)exactKeys.add(key);
  }
- return {operations,added,reconciled,skipped};
+ const combined=reconcileWafaJournalRows(operations);
+ const retainedAdded=combined.length-initialCount;
+ return {operations:combined,added:retainedAdded,reconciled,skipped:skipped+added-retainedAdded};
 }
 function depositKey(operation){
  const date=operation?.date,amount=Number(operation?.net);
@@ -2390,7 +2430,7 @@ function repairBcpJournalDuplicate(){
 function renderPortfolioJournal(){
  document.getElementById('journalBcpRepairAction').classList.toggle('hidden',!findBcpJournalDuplicate(state.operations));
  const host=document.getElementById('portfolioJournalRecords');
- const operations=(state.operations||[]).filter(Boolean).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const operations=reconcileWafaJournalRows(state.operations||[]).filter(Boolean).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const latestDate=operations.find(operation=>validMasiDate(operation.date))?.date;
  document.getElementById('portfolioJournalTitle').textContent=latestDate?
   'Journal des opérations du '+formatPositionDate(latestDate):'Journal des opérations';
@@ -2909,7 +2949,7 @@ function exportExcelAutomation(){
  state.positions.forEach((p,i)=>{const r=i+2;pos.push([p.id,p.name,p.type,p.qty,p.price,p.importedValue,{f:`D${r}*E${r}`},p.cmp,p.sourcePerf,p.sourcePl,p.sourceWeight,p.buyFees,p.source,p.sourceDate,{f:`IF(ABS(F${r}-G${r})<0.02,"OK","À VÉRIFIER")`}])});
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pos),'Positions_PEA');
  const op=[['ID_Operation','Date_Operation','Type_Operation','Valeur','Catégorie','Quantité','Prix_Unitaire_DH','Montant_Brut_DH','Frais_DH','Montant_Net_DH','Comm_Courtage_DH','Comm_RL_HT_DH','Comm_BVC_DH','TVA_DH','Clé_Anti_Doublon','Source_Fichier']];
- state.operations.forEach(o=>op.push([o.id||'',o.date||'',o.type||'',o.name||'',o.category||'',o.qty??'',o.price??'',o.gross??'',o.fees??'',o.net??'',o.commCourt??'',o.commRL??'',o.commBVC??'',o.tva??'',o.dedupeKey||'',o.source||'']));
+ reconcileWafaJournalRows(state.operations).forEach(o=>op.push([o.id||'',o.date||'',o.type||'',o.name||'',o.category||'',o.qty??'',o.price??'',o.gross??'',o.fees??'',o.net??'',o.commCourt??'',o.commRL??'',o.commBVC??'',o.tva??'',o.dedupeKey||'',o.source||'']));
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(op),'Journal_Operations');
  const dv=[['ID_Dividende','Valeur','Date','Montant_DH','Statut','Source_Confirmation','Clé_Anti_Doublon']];
  state.dividends.forEach(d=>dv.push([d.id||'',d.name||'',d.date||'',d.amount??'',d.status||'',d.confirmationSource||'',d.dedupeKey||'']));
