@@ -424,7 +424,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="card">
  <h3>Résultat par titre</h3>
  <label class="small"><input type="checkbox" id="showSoldPositions" onchange="renderPositionResults()"> Afficher les titres vendus</label>
- <div class="tablewrap"><table><thead><tr><th>Titre</th><th>Quantité restante</th><th>Coût d’acquisition restant</th><th>Valeur actuelle</th><th>Gain / perte latente</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionResultRows"></tbody></table></div>
+ <div class="tablewrap"><table><thead><tr><th>Titre</th><th>Quantité restante</th><th>Coût d’acquisition restant</th><th>Cours / VL</th><th>Valeur actuelle</th><th>Gain / perte latente</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionResultRows"></tbody></table></div>
  <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés enregistrés. Un tiret signale une donnée indisponible ou sans objet.</p>
 </div>
 <details class="card" id="positionsRegister">
@@ -2910,7 +2910,7 @@ function renderPositionResults(){
  };
  const entry=name=>{
   const key=keyFor(name);
-  if(!rows.has(key))rows.set(key,{name,qty:0,cost:0,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
+  if(!rows.has(key))rows.set(key,{name,qty:0,cost:0,quote:null,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
   return rows.get(key);
  };
  const sum=(total,value)=>total===null||value===null?null:total+value;
@@ -2923,6 +2923,7 @@ function renderPositionResults(){
   const value=number(position.importedValue)??(quote===null?null:qty*quote);
   const cost=prmp===null?null:qty*prmp+(number(position.buyFees)??0);
   const latent=number(position.sourcePl)??(value===null||cost===null?null:value-cost);
+  row.quote=row.qty===0||row.quote===quote?quote:null;
   row.qty+=qty;
   row.cost=sum(row.cost,cost);
   row.value=sum(row.value,value);
@@ -2949,8 +2950,8 @@ function renderPositionResults(){
   const realized=row.sale?row.realized:null;
   const total=sum(sum(held?latent:0,row.sale?realized:0),row.dividends);
   const status=held?'':row.appliedSale?' <small class="tag">Vendu</small>':' <small class="tag">Vente au journal</small>';
-  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${resultCell(total)}</tr>`;
- }).join('')||'<tr><td colspan="8" class="empty">Aucun titre à afficher.</td></tr>';
+  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.quote)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${resultCell(total)}</tr>`;
+ }).join('')||'<tr><td colspan="9" class="empty">Aucun titre à afficher.</td></tr>';
 }
 function render(){
  renderPositionResults();
