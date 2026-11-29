@@ -380,7 +380,10 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="portfolio-group">
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioHeatmapPanel" aria-expanded="false" onclick="togglePortfolioGroup(this)">Gains/pertes</button>
  <div class="portfolio-group-content" id="portfolioHeatmapPanel">
-<div class="card"><div class="card-title-row"><h3>Gains/pertes</h3><button class="btn" onclick="go('positions')">Voir les positions</button></div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><p class="small" style="margin:10px 0 0">Surface proportionnelle au montant du gain ou de la perte latente en DH.</p></div>
+<div class="card"><div class="card-title-row"><h3>Gains/pertes</h3><button class="btn" onclick="go('positions')">Voir les positions</button></div><div class="actions" role="group" aria-label="Période du résultat">
+ <button type="button" class="chart-mode" data-heatmap-mode="daily" aria-pressed="false" onclick="setHeatmapMode('daily')">Résultat du jour</button>
+ <button type="button" class="chart-mode active" data-heatmap-mode="total" aria-pressed="true" onclick="setHeatmapMode('total')">Résultat total</button>
+</div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p></div>
  </div>
 </div>
 <div class="portfolio-group">
@@ -1705,14 +1708,59 @@ function renderChart(){
  });
 
 }
-function renderHeatmap(){
+let heatmapMode='total';
+function setHeatmapMode(mode){
+ heatmapMode=mode;
+ document.querySelectorAll('[data-heatmap-mode]').forEach(button=>{
+  const active=button.dataset.heatmapMode===mode;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ renderHeatmap();
+}
+function dailyHeatmapResults(){
+ const bulletin=analysisMarketBulletin;
+ const history=analysisPriceHistory();
+ const active=state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0);
+ const dates=[bulletin?.date,...active.map(p=>positionDateIso(p.marketQuoteDate))].filter(validMasiDate).sort();
+ const session=dates.at(-1);
+ let previous=null;
+ if(session){
+  const date=new Date(session+'T00:00:00Z');
+  do{date.setUTCDate(date.getUTCDate()-1);}while(date.getUTCDay()===0||date.getUTCDay()===6);
+  previous=date.toISOString().slice(0,10);
+ }
+ const rows=new Map();
+ for(const p of state.positions){
+  if(!(Number(p.qty)>0))continue;
+  const key=quoteKey(p.name);
+  const officialClose=date=>{
+   const quote=date===bulletin?.date?bulletin?.values?.[key]:bulletin?.history?.[date]?.[key];
+   return quote&&(!quote.quote_date||quote.quote_date===date)?quote.price:null;
+  };
+  const localClose=date=>{
+   const record=history.findLast(x=>quoteKey(x.name||'')===key&&x.quote?.quote_date===date&&x.quote.source!=='Saisie manuelle');
+   if(p.marketQuoteDate===date&&p.marketQuoteSource!=='Saisie manuelle')return p.price;
+   return record?.quote?.price_mad;
+  };
+  const close=session&&(officialClose(session)??localClose(session));
+  const prior=previous&&(officialClose(previous)??localClose(previous));
+  const result=p.type==='Action'&&close>0&&prior>0?(close-prior)*Number(p.qty):null;
+  const row=rows.get(key)||{name:p.name,result:0};
+  row.result=row.result===null||result===null?null:row.result+result;
+  rows.set(key,row);
+ }
+ return {rows:[...rows.values()],session,previous};
+}
+function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
  if(!host)return;
- const rows=state.positions.map(({name,qty,price,cmp,buyFees,sourcePl})=>{
-  const reportedResult=sourcePl!=null&&Number.isFinite(Number(sourcePl));
-  const calculatedResult=[qty,price,cmp].every(value=>value!=null&&value!==''&&Number.isFinite(Number(value)));
-  const result=reportedResult?Number(sourcePl):calculatedResult?
-   (Number(price)-Number(cmp))*Number(qty)-(Number(buyFees)||0):null;
+ const daily=heatmapMode==='daily';
+ const data=daily?dailyHeatmapResults():null;
+ document.getElementById('portfolioHeatmapCaption').textContent=daily?
+  (data.session?'Séance du '+formatPositionDate(data.session)+' comparée à la clôture du '+formatPositionDate(data.previous)+'. Cours manquants indiqués par « Non calculé ».':'Cours de clôture indisponibles.'):
+  'Le résultat total inclut le latent, le réalisé et les dividendes encaissés. La surface est proportionnelle au montant en DH.';
+ const rows=(daily?data.rows:(results??positionResults()).filter(row=>row.qty>0).map(row=>({name:row.name,result:row.total}))).map(({name,result})=>{
   const pl=Number.isFinite(result)?Math.sign(result)*Math.round(Math.abs(result)*100)/100:null;
   return {name,pl,magnitude:Math.abs(pl??0)};
  }).sort((a,b)=>b.magnitude-a.magnitude||Number(a.pl===null)-Number(b.pl===null));
@@ -2705,6 +2753,7 @@ async function refreshAnalysisMarketBulletin(){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||!data.values||!/^https:\/\/www\.casablanca-bourse\.com\//.test(data.source))return;
   analysisMarketBulletin=data;
   renderAnalysis();
+  if(heatmapMode==='daily')renderHeatmap();
  }catch(error){console.warn('Bulletin de marché indisponible',error);}
 }
 let analysisPublications=[];
@@ -2895,11 +2944,9 @@ function renderAnalysis(){
  }
  document.getElementById('analysisDecisions').innerHTML=decisions.join('')||'<p>Aucune décision à afficher pour les positions renseignées.</p>';
 }
-function renderPositionResults(){
+function positionResults(){
  const rows=new Map();
  const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
- const amount=(value,signed=false)=>value===null?'—':(signed&&value>0?'+':'')+fmt(value)+' DH';
- const resultCell=value=>`<td class="${value===null||value===0?'':value>0?'positive':'negative'}">${amount(value,true)}</td>`;
  const keyFor=name=>{
   const key=quoteKey(name||'');
   return isBcpName(key)?'BCP':({
@@ -2942,19 +2989,26 @@ function renderPositionResults(){
   entry(position?.name||dividend.name).dividends+=Number(dividend.amount);
  }
 
+ return [...rows.values()].map(row=>({
+  ...row,total:sum(sum(row.qty>0?row.latent:0,row.sale?row.realized:0),row.dividends)
+ }));
+}
+function renderPositionResults(rows=positionResults()){
+ const amount=(value,signed=false)=>value===null?'—':(signed&&value>0?'+':'')+fmt(value)+' DH';
+ const resultCell=value=>`<td class="${value===null||value===0?'':value>0?'positive':'negative'}">${amount(value,true)}</td>`;
  const includeSold=document.getElementById('showSoldPositions').checked;
  const visible=[...rows.values()].filter(row=>row.qty>0||(includeSold&&row.sale));
  document.getElementById('positionResultRows').innerHTML=visible.map(row=>{
   const held=row.qty>0;
   const latent=held?row.latent:null;
   const realized=row.sale?row.realized:null;
-  const total=sum(sum(held?latent:0,row.sale?realized:0),row.dividends);
-  const status=held?'':row.appliedSale?' <small class="tag">Vendu</small>':' <small class="tag">Vente au journal</small>';
-  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.quote)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${resultCell(total)}</tr>`;
+   const status=held?'':row.appliedSale?' <small class="tag">Vendu</small>':' <small class="tag">Vente au journal</small>';
+  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.quote)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${resultCell(row.total)}</tr>`;
  }).join('')||'<tr><td colspan="9" class="empty">Aucun titre à afficher.</td></tr>';
 }
 function render(){
- renderPositionResults();
+ const results=positionResults();
+ renderPositionResults(results);
  renderAnalysis();
  renderDividendCalendar();
  renderSnapshotManager();
@@ -2971,7 +3025,7 @@ function render(){
  renderDashboardMetrics(received);
  document.getElementById('dReceived').textContent=fmt(received)+' DH';document.getElementById('dForecast').textContent=fmt(forecast)+' DH';document.getElementById('dCount').textContent=confirmedDividends.length;
  const dr=document.getElementById('divRows');dr.innerHTML=confirmedDividends.length?confirmedDividends.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.date||'—')}</td><td>${fmt(Number(d.amount)||0)} DH</td><td><span class="tag">${esc(d.status)}</span></td><td>${esc(d.confirmationSource||'—')}</td><td><button class="btn danger" onclick="deleteDividend('${d.id}')">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucun dividende confirmé enregistré.</td></tr>';
- const dashReceived=document.getElementById('dashDividends');if(dashReceived)dashReceived.textContent=fmt(received)+' DH';const passive=document.getElementById('dashPassive');if(passive)passive.textContent=fmt(received)+' DH';const dashForecast=document.getElementById('dashForecast');if(dashForecast)dashForecast.textContent=fmt(forecast)+' DH';const pc=document.getElementById('dashPositionCount');if(pc)pc.textContent=state.positions.length;const ls=document.getElementById('lastSnapshot');if(ls)ls.textContent=state.snapshots.length?state.snapshots[state.snapshots.length-1].date:'Non disponible';renderChart();renderHeatmap();renderDividendAnalytics();
+ const dashReceived=document.getElementById('dashDividends');if(dashReceived)dashReceived.textContent=fmt(received)+' DH';const passive=document.getElementById('dashPassive');if(passive)passive.textContent=fmt(received)+' DH';const dashForecast=document.getElementById('dashForecast');if(dashForecast)dashForecast.textContent=fmt(forecast)+' DH';const pc=document.getElementById('dashPositionCount');if(pc)pc.textContent=state.positions.length;const ls=document.getElementById('lastSnapshot');if(ls)ls.textContent=state.snapshots.length?state.snapshots[state.snapshots.length-1].date:'Non disponible';renderChart();renderHeatmap(results);renderDividendAnalytics();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function backup(){const blob=new Blob([JSON.stringify({app:'Mon Portfolio V2',account:'PEA',exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'});downloadBlob(blob,'Mon_Portfolio_V2_PEA_backup.json')}
