@@ -482,7 +482,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="tablewrap"><table class="analysis-summary-table"><thead><tr><th scope="col">Action</th><th scope="col">Perte / gain latent</th><th scope="col">Décision</th></tr></thead><tbody id="analysisSummaryRows"></tbody></table></div>
  </details>
 </section>
-<section class="page" id="journal"><div class="pagehead"><div><h2>Journal des opérations</h2><p>Historique des achats, ventes, frais et mouvements.</p></div></div><details class="card">
+<section class="page" id="journal"><div class="pagehead"><div><h2 id="portfolioJournalTitle">Journal des opérations</h2><p>Historique des achats, ventes, frais et mouvements.</p></div></div><details class="card">
  <summary>Enregistrer un apport</summary>
  <form onsubmit="recordPortfolioDeposit(event)">
   <div class="formrow">
@@ -2391,6 +2391,9 @@ function renderPortfolioJournal(){
  document.getElementById('journalBcpRepairAction').classList.toggle('hidden',!findBcpJournalDuplicate(state.operations));
  const host=document.getElementById('portfolioJournalRecords');
  const operations=(state.operations||[]).filter(Boolean).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const latestDate=operations.find(operation=>validMasiDate(operation.date))?.date;
+ document.getElementById('portfolioJournalTitle').textContent=latestDate?
+  'Journal des opérations du '+formatPositionDate(latestDate):'Journal des opérations';
  if(!operations.length){
   host.innerHTML='<p class="empty">Aucune opération enregistrée.</p>';
   return;
