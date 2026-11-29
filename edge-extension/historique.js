@@ -13,13 +13,14 @@ async function captureWafaHistory(tabId, expectedAccount) {
    const table=[...document.querySelectorAll('table')].find(t=>norm(t.tHead?.innerText||t.querySelector('tr')?.innerText).includes('montant net'));
    const next=button('suivant');
    const back=button('precedent');
-   if(!table||!next||!back)return null;
+   if(!table||Boolean(next)!==Boolean(back))return null;
    const header=[...table.querySelectorAll('tr')].find(row=>row.querySelector('th'));
+   if(!header)return null;
    const labels=[...header.children].map(c=>norm(c.innerText));
-   const cols=[/^date$/, /^operation$/, /^valeur$/, /^(qte|quantite)$/, /^cours$/, /^montant net$/, /^commissions?$/, /^tva$/]
+   const cols=[/^date(?: de l\u2019operation| operation)?$/, /^operation$/, /^valeur$/, /^(qte|quantite)$/, /^cours(?:\s*\/\s*vl)?$/, /^montant net$/, /^(?:frais|commissions?)$/, /^tva$/]
     .map(pattern=>labels.findIndex(label=>pattern.test(label)));
    if(cols.some(index=>index<0))throw Error('Colonnes Historique non reconnues.');
-   const disabled=element=>element.disabled||element.getAttribute('aria-disabled')==='true'||element.classList.contains('disabled');
+   const disabled=element=>!element||element.disabled||element.getAttribute('aria-disabled')==='true'||element.classList.contains('disabled');
    const rows=[];
    const indices=[];
    for(const row of table.querySelectorAll('tbody tr')){
@@ -31,7 +32,7 @@ async function captureWafaHistory(tabId, expectedAccount) {
     if(!/^\d+$/.test(index)||!/^\d{2}\/\d{2}\/\d{4}$/.test(date))return null;
     const normalized=norm(rawType);
     const type=normalized.startsWith('souscrip')?'SOUSCRIPTION':normalized==='credit'?'Credit':normalized==='debit'?'Debit':rawType;
-    rows.push([date+' '+type,name,qty,price,net,fees||'0','0','0',tax||'0'].join('  '));
+    rows.push({date,type,name,qty,price,net,fees,tax});
     indices.push(Number(index));
    }
    if(!rows.length)return null;
@@ -62,9 +63,8 @@ async function captureWafaHistory(tabId, expectedAccount) {
    history.push(page.rows[i]);
   }
   if(page.last){
-   const result=history.join('\n');
-   if(result.length>220000)throw Error('Historique trop volumineux pour cette lecture.');
-   return result;
+   if(JSON.stringify(history).length>700000)throw Error('Historique trop volumineux pour cette lecture.');
+   return history;
   }
   const transition=await read('next',page.signature);
   if(!transition?.clicked)throw Error('Impossible de passer à la page suivante.');
