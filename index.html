@@ -302,6 +302,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="actions">
  <button type="button" class="btn portfolio-shortcut-quotes" onclick="openPortfolioQuotes()">Actualiser les cours</button>
  <button type="button" class="btn portfolio-shortcut-journal" onclick="go('journal')">Historique des opérations</button>
+ <button type="button" class="btn" onclick="openPortfolioDeposit()">Enregistrer un apport</button>
  <button type="button" class="btn primary" onclick="openTradeEntry()">Enregistrer un achat / une vente</button>
 </div>
  </div>
@@ -481,7 +482,17 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="tablewrap"><table class="analysis-summary-table"><thead><tr><th scope="col">Action</th><th scope="col">Perte / gain latent</th><th scope="col">Décision</th></tr></thead><tbody id="analysisSummaryRows"></tbody></table></div>
  </details>
 </section>
-<section class="page" id="journal"><div class="pagehead"><div><h2>Journal des opérations</h2><p>Historique des achats, ventes, frais et mouvements.</p></div></div><form class="card hidden" id="portfolioTradeForm" oninput="clearPortfolioTradePreview()" onsubmit="previewPortfolioTrade(event)">
+<section class="page" id="journal"><div class="pagehead"><div><h2>Journal des opérations</h2><p>Historique des achats, ventes, frais et mouvements.</p></div></div><details class="card">
+ <summary>Enregistrer un apport</summary>
+ <form onsubmit="recordPortfolioDeposit(event)">
+  <div class="formrow">
+   <div class="field"><label for="portfolioDepositDate">Date du virement</label><input id="portfolioDepositDate" name="date" type="date" aria-describedby="portfolioDepositStatus"></div>
+   <div class="field"><label for="portfolioDepositAmount">Montant (DH)</label><input id="portfolioDepositAmount" name="amount" type="text" inputmode="decimal" required></div>
+  </div>
+  <button class="btn primary" type="submit">Enregistrer</button>
+  <p class="small" id="portfolioDepositStatus" role="status"></p>
+ </form>
+</details><form class="card hidden" id="portfolioTradeForm" oninput="clearPortfolioTradePreview()" onsubmit="previewPortfolioTrade(event)">
  <h3>Enregistrer un achat / une vente</h3>
  <p class="small">Saisissez une opération déjà exécutée chez votre courtier.</p>
  <div class="formrow">
@@ -617,7 +628,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </section>
 <section class="page" id="fiscalite"><div class="pagehead"><div><h2>Fiscalité</h2><p>Suivi distinct des plus/moins-values fiscales et des prélèvements.</p></div></div><div class="grid"><div class="card"><div class="metric-label">Résultat actions</div><div class="metric-value negative">−33,25 DH</div></div><div class="card"><div class="metric-label">TPCVM</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Restitution</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Période</div><div class="metric-value" style="font-size:17px">01/01–15/11/2026</div></div></div><div class="card"><h3>Détail du relevé fiscal</h3><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>+/- Value</th><th>TPCVM</th></tr></thead><tbody><tr><td>AKDITAL</td><td class="negative">−30,67 DH</td><td>0,00 DH</td></tr><tr><td>CIH</td><td class="negative">−2,58 DH</td><td>0,00 DH</td></tr></tbody></table></div><p class="small">Le résultat fiscal est conservé séparément des frais de courtage et des pertes latentes.</p></div></section>
 <section class="page" id="importation"><div class="pagehead"><div><h2>Importer un relevé PDF</h2><p>Le PDF Wafa Bourse est la source d’entrée. L’application met à jour le Portfolio, le Journal et le classeur Excel automatiquement.</p></div></div>
-<div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. Le relevé Historique du compte alimente le Journal uniquement. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
+<div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. L’Historique du compte alimente le Journal et renseigne les apports identifiés dans les cartes de performance. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
 <div class="card hidden" id="pdfPreviewCard"><h3>2. Vérifier les lignes détectées</h3><div class="tablewrap" id="pdfPreviewPositionsTable"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Montant</th><th>PRMP</th><th>+/- latent</th><th>Perf.</th><th>Poids</th></tr></thead><tbody id="pdfPreviewRows"></tbody></table></div><div class="tablewrap hidden" id="pdfPreviewOperationsTable"><table>
  <thead><tr><th>Date</th><th>Opération</th><th>Valeur</th><th>Quantité</th><th>Prix unitaire (DH)</th><th>Montant net (DH)</th></tr></thead>
  <tbody id="pdfPreviewOperationsRows"></tbody>
@@ -858,7 +869,7 @@ function parseWafaCompactHistoryRow(text,continuation){
 }
 function parseWafaHistoryText(raw,fileName){
  const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
- const dateRe=/^(\d{2}\/\d{2}\/\d{4})\s+(ACHAT OPCVM|Achat OPCVM|ACHAT|VENTE|SOUSCRIPTI(?:ON)?(?:\s+AUX)?|Credit|Debit)\b/i;
+ const dateRe=/^(\d{2}\/\d{2}\/\d{4})\s+(ACHAT OPCVM|Achat OPCVM|ACHAT|VENTE|SOUSCRIPTI(?:ON)?(?:\s+AUX)?|Cr[ée]dit|D[ée]bit|Virement(?:\s+re[çc]u|\s+entrant)?|Versement|Apport|Alimentation)\b/i;
  const out=[],occ=new Map();
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const typeCat=t=>/opcvm/i.test(t)?'OPCVM':/achat|vente|souscription/i.test(t)?'Action':/credit/i.test(t)?'Cash':'Frais';
@@ -884,7 +895,17 @@ function parseWafaHistoryText(raw,fileName){
    ?null
    :parseWafaCompactHistoryRow(rest,following&&!dateRe.test(following)?following:'');
   const nums=compact?compact.nums:structured;
-  if(nums.length<3)continue;
+  if(nums.length<3){
+   const simple=rest.match(/^(.*?)\s*((?:\+\s*)?\d+(?:[ \u00a0\u202f]\d{3})*[.,]\d{2})(?:\s*(?:DH|MAD))?$/i);
+   const net=simple&&pdfNum(simple[2]);
+   const name=simple?.[1].trim()||op;
+   if(!depositKey({date,type:op,name,net})||/\d/.test(name))continue;
+   const base=[date,op,norm(name),net].join('|');
+   const occurrence=(occ.get(base)||0)+1;occ.set(base,occurrence);
+   const dedupeKey='wafa-pdf-apport-'+base+'|'+occurrence;
+   out.push({id:dedupeKey,date,type:op,name,category:'Cash',net,dedupeKey,source:fileName||'Wafa Bourse PDF'});
+   continue;
+  }
   const [qty,price,net]=nums;
   if(qty===null||price===null||net===null)continue;
   const inlineName=compact?compact.name:cells.slice(0,firstNumeric).join(' ').trim();
@@ -897,7 +918,7 @@ function parseWafaHistoryText(raw,fileName){
   const commCourt=nums[3]??0,commRL=nums[4]??0,commBVC=nums[5]??0,tva=nums[6]??0;
   const gross=Math.round(Math.abs(qty*price)*100)/100;
   const fee=/vente/i.test(op)?Math.max(0,gross-net):(net<0?Math.max(0,Math.abs(net)-gross):0);
-  const category=typeCat(op),base=[date,op,norm(name),qty,price,net].join('|');
+  const category=depositKey({date,type:op,name,net})?'Cash':typeCat(op),base=[date,op,norm(name),qty,price,net].join('|');
   const occurrence=(occ.get(base)||0)+1;occ.set(base,occurrence);
   const dedupeKey='wafa-pdf-'+base+'|'+occurrence;
   out.push({id:'WFA-'+dedupeKey.slice(-12).replace(/[^a-z0-9]/gi,'').toUpperCase(),date,type:op,name,category,qty,price,gross,fees:Math.round(fee*100)/100,net,commCourt,commRL,commBVC,tva,dedupeKey,source:fileName||'Wafa Bourse PDF'});
@@ -1855,14 +1876,16 @@ function dailySnapshotVariation(snapshots,today){
 function snapshotPeriodFlows(previous,latest){
  const rows=datedSnapshotRows(state.snapshots).filter(row=>row.date>=previous.date&&row.date<=latest.date);
  let deposits=0,net=0,complete=rows.length>=2;
+ const journalDeposits=(state.operations||[]).filter(row=>depositKey(row)&&!isPendingDeposit(row));
  for(let i=1;i<rows.length;i++){
-  const current=rows[i];
-  if(!snapshotFlowConfirmed(rows[i-1],current)){
-   complete=false;
-   continue;
-  }
-  deposits+=Math.max(0,current.netExternalFlow);
-  net+=current.netExternalFlow;
+  const current=rows[i],prior=rows[i-1];
+  const imported=journalDeposits.reduce((sum,row)=>sum+(row.date>prior.date&&row.date<=current.date?Number(row.net):0),0);
+  const confirmed=snapshotFlowConfirmed(prior,current);
+  if(!confirmed&&imported===0)complete=false;
+  // A previously entered interval total can already include the imported payments.
+  const intervalNet=imported>0?Math.max(imported,confirmed?current.netExternalFlow:0):confirmed?current.netExternalFlow:0;
+  deposits+=Math.max(0,intervalNet);
+  net+=intervalNet;
  }
  return {deposits,net,complete};
 }
@@ -1879,6 +1902,10 @@ function snapshotFlowDetails(v){
  }
  return details.join(' · ');
 }
+function pendingDepositLabel(){
+ const total=(state.operations||[]).reduce((sum,row)=>sum+(isPendingDeposit(row)?Number(row.net):0),0);
+ return total>0?'Apport en attente du relevé : +'+fmt(total)+' DH':'';
+}
 function renderDailyPerformance(){
  const el=document.getElementById('dashDaily'),meta=document.getElementById('dashDailyMeta');
  const label=document.getElementById('dashDailyLabel'),flowDetail=document.getElementById('dashDailyFlow');
@@ -1887,12 +1914,13 @@ function renderDailyPerformance(){
  const v=dailySnapshotVariation(state.snapshots,today);
  label.textContent=v&&!v.daily?'Dernière variation disponible':'Performance du jour';
  el.classList.toggle('positive',!!v&&v.delta>0);el.classList.toggle('negative',!!v&&v.delta<0);el.classList.toggle('neutral',!v||v.delta===0);
- flowDetail.textContent='';
+ const pending=pendingDepositLabel();
+ flowDetail.textContent=pending;
  if(!v){el.textContent='—';if(meta)meta.textContent='Deux valorisations datées sont nécessaires';return;}
  const sign=v.delta>0?'+':v.delta<0?'−':'';
  el.textContent=sign+fmt(Math.abs(v.delta))+' DH ('+sign+fmt(Math.abs(v.percent))+' %)';
  if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute';
- flowDetail.textContent=snapshotFlowDetails(v);
+ flowDetail.textContent=[snapshotFlowDetails(v),pending].filter(Boolean).join(' · ');
  return v;
 }
 // Résultat des cessions du relevé fiscal PEA du 01/01 au 15/11/2026.
@@ -2007,10 +2035,17 @@ function mergeJournalOperations(existing,incoming){
  const exactKeys=new Set();
  const existingCounts=new Map(),incomingCounts=new Map();
  const unmatchedManual=new Map();
+ const pendingDeposits=new Map();
  for(const [index,row] of existing.entries()){
   if(!row)continue;
   const storedKey=journalSourceKey(row);
   if(storedKey)exactKeys.add(storedKey);
+  if(isPendingDeposit(row)){
+   const key=depositKey(row);
+   if(!pendingDeposits.has(key))pendingDeposits.set(key,[]);
+   pendingDeposits.get(key).push(index);
+   continue;
+  }
   if(isManualJournalTrade(row)&&!row.brokerRecord){
    const key=tradeExecutionKey(row);
    if(!unmatchedManual.has(key))unmatchedManual.set(key,new Set());
@@ -2034,7 +2069,16 @@ function mergeJournalOperations(existing,incoming){
    continue;
   }
   const candidates=unmatchedManual.get(tradeExecutionKey(row));
-  if(!isManualJournalTrade(row)&&candidates?.size===1){
+  const deposit=depositKey(row);
+  if(isPendingDeposit(row)&&operations.some(operation=>!isPendingDeposit(operation)&&depositKey(operation)===deposit)){
+   skipped++;
+   continue;
+  }
+  const depositMatches=pendingDeposits.get(deposit);
+  if(!isPendingDeposit(row)&&depositMatches?.length){
+   operations[depositMatches.shift()]=row;
+   reconciled++;
+  }else if(!isManualJournalTrade(row)&&candidates?.size===1){
    const index=candidates.values().next().value;
    operations[index]={...operations[index],brokerRecord:row};
    candidates.delete(index);
@@ -2046,6 +2090,53 @@ function mergeJournalOperations(existing,incoming){
   if(key)exactKeys.add(key);
  }
  return {operations,added,reconciled,skipped};
+}
+function depositKey(operation){
+ const date=operation?.date,amount=Number(operation?.net);
+ if(!validMasiDate(date)||!Number.isFinite(amount)||amount<=0)return '';
+ const type=String(operation.type||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const name=String(operation.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const deposit=/\b(?:apport|versement|alimentation|virement (?:recu|entrant))\b/;
+ if(!deposit.test(type)&&!(/^(?:credit|virement)$/.test(type)&&deposit.test(name)))return '';
+ if(/\b(?:dividende|coupon|vente|remboursement|restitution|sortant|retrait)\b/.test(type+' '+name))return '';
+ return date+'|'+Math.round(amount*100);
+}
+function isPendingDeposit(operation){
+ return !!(depositKey(operation)&&String(operation.id||'').startsWith('manual_deposit_'));
+}
+function openPortfolioDeposit(){
+ go('journal');
+ const date=document.getElementById('portfolioDepositDate');
+ date.closest('details').open=true;
+ date.max=tradeEntryToday();
+ if(!date.value)date.value=date.max;
+ document.getElementById('portfolioDepositAmount').focus();
+}
+function recordPortfolioDeposit(event){
+ event.preventDefault();
+ const form=event.currentTarget,fields=new FormData(form);
+ const status=document.getElementById('portfolioDepositStatus');
+ const date=String(fields.get('date')||tradeEntryToday());
+ const net=pdfNum(fields.get('amount'));
+ const type='Apport',name='Virement saisi manuellement',category='Cash';
+ const key=depositKey({date,net,type,name});
+ if(!key||date>tradeEntryToday()||Math.round(net*100)/100!==net){
+  status.textContent='Indiquez une date passée ou la date du jour et un montant positif à deux décimales maximum.';
+  return;
+ }
+ if(state.operations.some(row=>depositKey(row)===key)){
+  status.textContent='Un apport de même date et montant figure déjà au journal.';
+  return;
+ }
+ const id='manual_deposit_'+key;
+ const operations=[...state.operations,{id,dedupeKey:id,date,type,name,category,net,source:'Saisie manuelle'}];
+ try{localStorage.setItem(KEY,JSON.stringify({...state,operations}));}
+ catch(error){status.textContent='Enregistrement impossible. '+error.message;return;}
+ state.operations=operations;
+ form.reset();
+ form.elements.date.value=tradeEntryToday();
+ render();
+ status.textContent='Apport enregistré. En attente du relevé Wafa Bourse.';
 }
 function excelJournalOperation(row,file,index){
  const key=String(row.Clé_Anti_Doublon||row.ID_Operation||'').trim();
@@ -2316,7 +2407,8 @@ function renderPortfolioJournal(){
  host.innerHTML='<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Valeur</th><th>Quantité</th><th>Prix unitaire (DH)</th><th>Frais (DH)</th><th>Montant net (DH)</th><th>Gain / perte réalisé (DH)</th></tr></thead><tbody>'+
   operations.map(o=>{
    const detail=o.brokerRecord||o;
-   const provenance=o.brokerRecord?' <small class="tag" title="Montants du relevé rapproché">Relevé rapproché</small>':'';
+   const provenance=o.brokerRecord?' <small class="tag" title="Montants du relevé rapproché">Relevé rapproché</small>':
+   isPendingDeposit(o)?' <small class="tag">En attente du relevé</small>':'';
    return '<tr><td>'+esc(o.date||'—')+'</td><td>'+esc(o.type||'—')+'</td><td>'+esc(o.name||'—')+provenance+'</td><td>'+esc(o.qty??'—')+'</td><td>'+amount(o.price)+'</td><td>'+amount(detail.fees)+'</td><td>'+amount(cashMovement(detail))+'</td><td>'+amount(o.realized)+'</td></tr>';
   }).join('')+
   '</tbody></table></div>';
