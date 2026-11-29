@@ -3250,15 +3250,28 @@ function selectDividendCalendarDay(day){
  renderDividendCalendar();
  document.querySelector('#divCalendarDays [aria-pressed="true"]')?.focus();
 }
+function dividendCalendarIssuer(name){
+ const key=quoteKey(name||'');
+ const market=(marketScan?.rows||[]).find(row=>[quoteKey(row.name),row.symbol,...(marketPositionNames[row.symbol]||[])].includes(key));
+ return market?.symbol||(isBcpName(key)?'BCP':({
+  'CIH BANK':'CIH','LAPROPHAN S A':'LAPROPHAN',
+  'TOTALENERGIES MARKETING MAROC':'TOTALENERGIES MAROC','TOTAL ENERGIES MAROC':'TOTALENERGIES MAROC'
+ })[key]||key);
+}
+function dividendCalendarPayment(item,records,today){
+ const issuer=dividendCalendarIssuer(item.company);
+ const date=marketIsoDate(item.paymentDate);
+ const matching=records.filter(record=>record.date===date&&dividendCalendarIssuer(record.name)===issuer);
+ const received=matching.filter(record=>record.status==='Perçu');
+ if(received.length)return 'Encaissé PEA · '+fmt(received.reduce((total,record)=>total+Number(record.amount),0))+' DH nets';
+ if(matching.some(record=>record.status==='Prévisionnel')&&date>=today)return 'Prévu dans le PEA';
+ return date<today?'Date de paiement passée':'Paiement annoncé';
+}
 function dividendCalendarEvents(){
- const held=new Set(dividendEligiblePositions().map(position=>quoteKey(position.name)));
+ const held=new Set(dividendEligiblePositions().map(position=>dividendCalendarIssuer(position.name)));
  const announcements=new Map([...(state.officialDividendHistory||[]),...(state.marketDividends||[])]
-  .filter(item=>dividendCalendar.scope==='market'||held.has(quoteKey(item.company))||
-   (marketScan?.rows||[]).some(row=>{
-    const names=[quoteKey(row.name),row.symbol,...(marketPositionNames[row.symbol]||[])];
-    return names.includes(quoteKey(item.company))&&names.some(name=>held.has(name));
-   }))
-  .map(item=>[marketEventKey(item),item]));
+  .filter(item=>dividendCalendar.scope==='market'||held.has(dividendCalendarIssuer(item.company)))
+  .map(item=>[marketEventKey({...item,company:dividendCalendarIssuer(item.company)}),item]));
  const events=new Map();
  for(const item of announcements.values()){
   for(const [value,kind] of [[item.exDate,'Détachement'],[item.paymentDate,'Paiement']]){
@@ -3394,11 +3407,9 @@ function renderDividendCalendarYear(events){
  const rows=[...announcements.values()];
  const positions=dividendEligiblePositions();
  const marketRows=marketScan?.rows||[];
- const issuerKey=name=>{
-  const key=quoteKey(name);
-  const market=marketRows.find(row=>[quoteKey(row.name),row.symbol,...(marketPositionNames[row.symbol]||[])].includes(key));
-  return market?.symbol||key;
- };
+ const issuerKey=dividendCalendarIssuer;
+ const records=state.dividends.filter(dividendIsConfirmed);
+ const today=dividendCalendarToday();
  const announced=new Set(rows.map(item=>issuerKey(item.company)));
  if(picker.value==='2027'){
   const companies=dividendCalendar.scope==='pea'?positions.map(position=>position.name):marketRows.map(row=>row.name);
@@ -3426,11 +3437,11 @@ function renderDividendCalendarYear(events){
    .reduce((total,position)=>total+Number(position.qty),0);
   const amount=Number(marketAmountKey(item.amount));
   const estimate=quantity>0&&amount>0?fmt(quantity*amount)+' DH':'—';
-  const status=item.pending?'En attente d’annonce':item.verified?'Confirmé':'Annoncé';
+  const status=item.pending?'En attente d’annonce':marketIsoDate(item.paymentDate)?dividendCalendarPayment(item,records,today):item.verified?'Annonce confirmée':'Annoncé';
   const source=item.pending?'—':'<a href="'+esc(safeMarketUrl(item.source||DIVIDEND_BVC_CALENDAR_URL))+'" target="_blank" rel="noopener noreferrer">Source</a>';
   return '<tr><td><div class="div-calendar-company">'+dividendCalendarCompanyLogo(item.company)+'<strong>'+esc(item.company)+'</strong></div></td>'+
    '<td>'+linkedDate(item.exDate)+'</td><td>'+linkedDate(item.paymentDate)+'</td><td>'+esc(item.amount||'—')+'</td>'+
-   '<td>'+estimate+'</td><td>'+status+'</td><td>'+source+'</td></tr>';
+   '<td>'+estimate+'</td><td>'+esc(status)+'</td><td>'+source+'</td></tr>';
  }).join(''):'<tr><td colspan="7" class="empty">Aucune annonce disponible pour cette année et ce filtre.</td></tr>';
 }
 function renderDividendCalendar(){
@@ -3467,11 +3478,13 @@ function renderDividendCalendar(){
  grid.innerHTML=weekdays+emptyDays+monthDays;
  const selected=events.get(dividendCalendar.day)||[];
  const selectedLabel=dayLabel.format(new Date(dividendCalendar.day+'T00:00:00Z'));
+ const records=state.dividends.filter(dividendIsConfirmed);
  const details=selected.map(({item,kind})=>{
   const amount=item.amount?'<br><small>Brut par action · '+esc(item.amount)+'</small>':'';
   const breakdown=item.exceptionalAmount?'<br><small>Ordinaire · '+esc(item.ordinaryAmount)+' · Exceptionnel · '+esc(item.exceptionalAmount)+'</small>':'';
   const typeClass=kind==='Paiement'?'div-calendar-payment':'div-calendar-detachment';
-  return `<li><div class="div-calendar-company">${dividendCalendarCompanyLogo(item.company)}<strong>${esc(item.company)}</strong></div><span class="${typeClass}">${kind}</span>${amount}${breakdown} · <a href="${esc(safeMarketUrl(item.source||DIVIDEND_BVC_CALENDAR_URL))}" target="_blank" rel="noopener noreferrer">Source</a></li>`;
+  const status=kind==='Paiement'?'<br><small>'+esc(dividendCalendarPayment(item,records,today))+'</small>':'';
+  return `<li><div class="div-calendar-company">${dividendCalendarCompanyLogo(item.company)}<strong>${esc(item.company)}</strong></div><span class="${typeClass}">${kind}</span>${status}${amount}${breakdown} · <a href="${esc(safeMarketUrl(item.source||DIVIDEND_BVC_CALENDAR_URL))}" target="_blank" rel="noopener noreferrer">Source</a></li>`;
  }).join('');
  document.getElementById('divCalendarEvents').innerHTML=`<h4>${esc(selectedLabel)}</h4>`+(details?'<ul class="div-calendar-events">'+details+'</ul>':'<p class="small">Aucun événement disponible pour cette date.</p>');
 }
