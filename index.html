@@ -482,7 +482,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="tablewrap"><table class="analysis-summary-table"><thead><tr><th scope="col">Action</th><th scope="col">Perte / gain latent</th><th scope="col">Décision</th></tr></thead><tbody id="analysisSummaryRows"></tbody></table></div>
  </details>
 </section>
-<section class="page" id="journal"><div class="pagehead"><div><h2 id="portfolioJournalTitle">Journal des opérations</h2><p>Historique des achats, ventes, frais et mouvements.</p></div></div><details class="card">
+<section class="page" id="journal"><div class="pagehead"><div><h2 id="portfolioJournalTitle">Journal des opérations</h2><p id="portfolioJournalSubtitle">Historique des achats, ventes, frais et mouvements.</p></div></div><details class="card">
  <summary>Enregistrer un apport</summary>
  <form onsubmit="recordPortfolioDeposit(event)">
   <div class="formrow">
@@ -648,7 +648,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 'use strict';
 const KEY='monPortfolioV2PEA';
 const state=loadState();
-function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY))||{};const all=Array.isArray(x.positions)?x.positions:[];const archived=Array.isArray(x.importIssues)?x.importIssues:[];const bad=all.filter(p=>/^\d+(?:[.,]\d+)?$/.test(String(p.name||'').trim()));const good=all.filter(p=>!bad.includes(p));const issues=[...archived,...bad.map(p=>({...p,issue:'Ligne numérique sans nom de valeur, issue d’un ancien import PDF incorrect; archivée sans suppression.'}))];const result={positions:good,dividends:Array.isArray(x.dividends)?x.dividends:[],operations:Array.isArray(x.operations)?x.operations:[],snapshots:Array.isArray(x.snapshots)?x.snapshots:[],masiCloses:validateMasiCloses(x.masiCloses),marketDividends:Array.isArray(x.marketDividends)?x.marketDividends:[],marketNotifications:Array.isArray(x.marketNotifications)?x.marketNotifications:[],officialDividendHistory:Array.isArray(x.officialDividendHistory)?x.officialDividendHistory:[],marketSeenKeys:Array.isArray(x.marketSeenKeys)?x.marketSeenKeys:null,marketInitializedSources:Array.isArray(x.marketInitializedSources)?x.marketInitializedSources:[],importIssues:issues,portfolioUpdatedAt:x.portfolioUpdatedAt||null,wafaAccountSummary:x.wafaAccountSummary||null,wafaAccountingSummary:x.wafaAccountingSummary||null,wafaSyncHistory:Array.isArray(x.wafaSyncHistory)?x.wafaSyncHistory:null};if(bad.length){try{localStorage.setItem(KEY,JSON.stringify(result));}catch(e){}}return result}catch(e){return{positions:[],dividends:[],operations:[],snapshots:[],marketDividends:[],marketNotifications:[],officialDividendHistory:[],marketSeenKeys:null,importIssues:[]}}}
+function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY))||{};const all=Array.isArray(x.positions)?x.positions:[];const archived=Array.isArray(x.importIssues)?x.importIssues:[];const bad=all.filter(p=>/^\d+(?:[.,]\d+)?$/.test(String(p.name||'').trim()));const good=all.filter(p=>!bad.includes(p));const issues=[...archived,...bad.map(p=>({...p,issue:'Ligne numérique sans nom de valeur, issue d’un ancien import PDF incorrect; archivée sans suppression.'}))];const result={positions:good,dividends:Array.isArray(x.dividends)?x.dividends:[],operations:Array.isArray(x.operations)?x.operations:[],snapshots:Array.isArray(x.snapshots)?x.snapshots:[],masiCloses:validateMasiCloses(x.masiCloses),marketDividends:Array.isArray(x.marketDividends)?x.marketDividends:[],marketNotifications:Array.isArray(x.marketNotifications)?x.marketNotifications:[],officialDividendHistory:Array.isArray(x.officialDividendHistory)?x.officialDividendHistory:[],marketSeenKeys:Array.isArray(x.marketSeenKeys)?x.marketSeenKeys:null,marketInitializedSources:Array.isArray(x.marketInitializedSources)?x.marketInitializedSources:[],importIssues:issues,portfolioUpdatedAt:x.portfolioUpdatedAt||null,wafaAccountSummary:x.wafaAccountSummary||null,wafaAccountingSummary:x.wafaAccountingSummary||null,wafaJournalSyncDate:validMasiDate(x.wafaJournalSyncDate)?x.wafaJournalSyncDate:null,wafaSyncHistory:Array.isArray(x.wafaSyncHistory)?x.wafaSyncHistory:null};if(bad.length){try{localStorage.setItem(KEY,JSON.stringify(result));}catch(e){}}return result}catch(e){return{positions:[],dividends:[],operations:[],snapshots:[],marketDividends:[],marketNotifications:[],officialDividendHistory:[],marketSeenKeys:null,importIssues:[]}}}
 const PEA_BASELINE_DATE='2026-11-15';
 const PEA_BASELINE=[
  {id:'pea_20261115_attijari_al_moucharaka',name:'ATTIJARI AL MOUCHARAKA',type:'OPCVM',qty:0.565,price:1291.84,importedValue:729.89,cmp:1415.73,sourcePerf:-8.75,sourcePl:-70.00,sourceWeight:5.61,buyFees:null,source:'Wafa Bourse PDF',sourceDate:PEA_BASELINE_DATE},
@@ -2427,13 +2427,24 @@ function repairBcpJournalDuplicate(){
  render();
  status.textContent='Doublon retiré. La ligne BCP rapprochée est conservée.';
 }
+function wafaJournalDisplayDate(state){
+ if(validMasiDate(state.wafaJournalSyncDate))return state.wafaJournalSyncDate;
+ const sourceDate=state.wafaAccountSummary?.sourceDate;
+ const hasEdgeHistory=(state.operations||[]).some(row=>row&&[row,row.brokerRecord,row.journalAlternate]
+  .some(record=>record&&String(journalSourceKey(record)).startsWith('wafa-dom-')));
+ return hasEdgeHistory&&validMasiDate(sourceDate)?sourceDate:null;
+}
 function renderPortfolioJournal(){
  document.getElementById('journalBcpRepairAction').classList.toggle('hidden',!findBcpJournalDuplicate(state.operations));
  const host=document.getElementById('portfolioJournalRecords');
  const operations=reconcileWafaJournalRows(state.operations||[]).filter(Boolean).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
- const latestDate=operations.find(operation=>validMasiDate(operation.date))?.date;
+ const syncDate=wafaJournalDisplayDate(state);
+ const latestDate=syncDate||operations.find(operation=>validMasiDate(operation.date))?.date;
  document.getElementById('portfolioJournalTitle').textContent=latestDate?
   'Journal des opérations du '+formatPositionDate(latestDate):'Journal des opérations';
+ document.getElementById('portfolioJournalSubtitle').textContent=syncDate?
+  'Historique synchronisé avec Wafa Bourse. Le tableau indique la date de chaque opération.':
+  'Historique des achats, ventes, frais et mouvements.';
  if(!operations.length){
   host.innerHTML='<p class="empty">Aucune opération enregistrée.</p>';
   return;
@@ -2886,7 +2897,7 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function backup(){const blob=new Blob([JSON.stringify({app:'Mon Portfolio V2',account:'PEA',exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'});downloadBlob(blob,'Mon_Portfolio_V2_PEA_backup.json')}
-function restoreBackup(){const f=document.getElementById('restoreFile').files[0];if(!f){alert('Choisissez un fichier JSON.');return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!Array.isArray(d.positions)||!Array.isArray(d.dividends))throw Error('Format incompatible');state.positions=d.positions;state.dividends=d.dividends;state.operations=Array.isArray(d.operations)?d.operations:[];state.snapshots=Array.isArray(d.snapshots)?d.snapshots:[];state.masiCloses=validateMasiCloses(d.masiCloses);state.wafaAccountSummary=d.wafaAccountSummary||null;save();document.getElementById('backupMsg').textContent='Sauvegarde restaurée.'}catch(e){alert('Fichier invalide ou format non reconnu.')}};r.readAsText(f)}
+function restoreBackup(){const f=document.getElementById('restoreFile').files[0];if(!f){alert('Choisissez un fichier JSON.');return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!Array.isArray(d.positions)||!Array.isArray(d.dividends))throw Error('Format incompatible');state.positions=d.positions;state.dividends=d.dividends;state.operations=Array.isArray(d.operations)?d.operations:[];state.snapshots=Array.isArray(d.snapshots)?d.snapshots:[];state.masiCloses=validateMasiCloses(d.masiCloses);state.wafaAccountSummary=d.wafaAccountSummary||null;state.wafaJournalSyncDate=validMasiDate(d.wafaJournalSyncDate)?d.wafaJournalSyncDate:null;save();document.getElementById('backupMsg').textContent='Sauvegarde restaurée.'}catch(e){alert('Fichier invalide ou format non reconnu.')}};r.readAsText(f)}
 
 let pendingExcelSync=null;
 function excelNorm(v){return String(v??'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -3728,7 +3739,8 @@ function commitWafaBridge(){
   });
   const historyEntry={capturedAt:d.capturedAt,date:d.sourceDate,total:d.summary.total,positions:positions.length};
   const wafaAccountSummary={...d.summary,account:d.account,cash,sourceDate:d.sourceDate,capturedAt:d.capturedAt};
-  persisted={...state,positions,wafaAccountSummary,operations:journal?.operations??state.operations,portfolioUpdatedAt:new Date().toISOString(),
+  const wafaJournalSyncDate=journal&&validMasiDate(d.sourceDate)?d.sourceDate:wafaJournalDisplayDate(state);
+  persisted={...state,positions,wafaAccountSummary,wafaJournalSyncDate,operations:journal?.operations??state.operations,portfolioUpdatedAt:new Date().toISOString(),
    wafaSyncHistory:history.some(entry=>entry.capturedAt===d.capturedAt)?history:[...history,historyEntry]};
   localStorage.setItem(KEY+'_beforeLatestWafaBridge',JSON.stringify(state));
   journalStatus=journal?' Journal : '+journal.added+' ajoutées, '+journal.reconciled+' rapprochées.':' Journal : '+(d.historyError||'historique absent de la lecture.');
