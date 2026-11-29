@@ -354,7 +354,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <div id="chartSnapshotDetails" class="chart-snapshot-details hidden" role="status"></div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
  <details class="masi-comparison">
-  <summary>Comparer le PEA au MASI</summary>
+  <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
   <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les flux sont supposés intervenir en fin d’intervalle.</p>
   <div id="masiComparisonResult" aria-live="polite"></div>
   <details class="masi-import-disclosure">
@@ -1528,6 +1528,8 @@ function masiSessionDate(value){
  return date.toISOString().slice(0,10);
 }
 const PORTFOLIO_MASI_VERIFIED_CLOSES = {
+ '2026-11-26':{value:16570.52,source:'https://www.casablanca-bourse.com/sites/default/files/editionstatistique/2026-11/fr/resume_seance_20261126.pdf'},
+ '2026-11-27':{value:16634.29,source:'https://www.casablanca-bourse.com/sites/default/files/editionstatistique/2026-11/fr/resume_seance_20261127.pdf'},
  '2026-11-13':{value:17348.47,source:'https://medias24.com/2026/11/13/bourse-de-casablanca-le-masi-termine-la-semaine-en-baisse-de-046-a-17-34847-points-1791036'},
  '2026-11-17':{value:17234.80,source:'https://www.casablanca-bourse.com/sites/default/files/editionstatistique/2026-11/fr/resume_seance_20261117.pdf'},
  '2026-11-20':{value:16974.44,source:'https://mail.boursenews.ma/article/marches/bourse-de-casablanca-cloture-du-20-novembre-2026'},
@@ -1551,6 +1553,12 @@ function portfolioMasiSeries(rows,dividends,closes){
   return {date:row.date,pea,masi:100*close/base,session,close};
  });
  return {points,missing,needsFlows:false};
+}
+function openChartMasiComparison(){
+ const toggle=document.getElementById('masiComparisonToggle');
+ toggle.parentElement.open=true;
+ toggle.focus();
+ toggle.scrollIntoView({block:'start'});
 }
 function renderMasiComparison(rows){
  const host=document.getElementById('masiComparisonResult');
@@ -1613,7 +1621,10 @@ function renderMasiComparison(rows){
    '<circle cx="'+cx+'" cy="'+peaY+'" r="4" fill="#55e0bd"/><circle cx="'+cx+'" cy="'+masiY+'" r="4" fill="#83b5ff"/>'+
    '</g>';
  }).join('');
- host.innerHTML='<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+
+ const period='<p class="small">Du '+formatDate(points[0].date)+' au '+formatDate(last.date)+' · Base 100</p>';
+ const sameSession=points.every(point=>point.session===last.session)?
+  '<p class="small">Même clôture MASI pour toute la période ('+formatDate(last.session)+').</p>':'';
+ host.innerHTML=period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
   '<div class="chart-area"><svg class="masi-time-svg" viewBox="0 0 800 220" role="group" aria-label="Évolution du PEA et du MASI par date, base 100">'+
    grid+series('pea','#55e0bd')+series('masi','#83b5ff')+dateAxis+marks+'</svg></div>'+
   '<label for="masiComparisonDate">Date du détail</label><select id="masiComparisonDate" class="masi-date-select">'+
@@ -1682,7 +1693,7 @@ function renderChartDateRange(history){
  const signed=(amount,digits=2)=>(amount>0?'+':'')+fmt(amount,digits);
  result.innerHTML=`<div><span class="metric-label">Variation des avoirs</span><strong>${signed(variation.delta)} DH (${signed(variation.percent,2)} %)</strong></div>
  <div><span class="metric-label">Performance hors apports et retraits</span><strong>${missing?'—':signed(performance)+' DH'}</strong>
- ${missing?'<button type="button" class="btn" aria-controls="snapshotFlowsForm" onclick="toggleSnapshotFlows(true,chartDateRange)">Confirmer les apports / retraits</button>':''}</div>`;
+ ${missing?'<button type="button" class="btn" aria-controls="snapshotFlowsForm" onclick="toggleSnapshotFlows(true,chartDateRange)">Confirmer les apports / retraits</button>':''}</div><div><button type="button" class="btn" aria-controls="masiComparisonResult" onclick="openChartMasiComparison()">Voir PEA / MASI</button></div>`;
  return rows;
 }
 function renderChart(){
