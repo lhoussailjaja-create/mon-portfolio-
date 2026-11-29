@@ -2096,7 +2096,7 @@ function depositKey(operation){
  if(!validMasiDate(date)||!Number.isFinite(amount)||amount<=0)return '';
  const type=String(operation.type||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const name=String(operation.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const deposit=/\b(?:apport|versement|alimentation|virement (?:recu|entrant))\b/;
+ const deposit=/\b(?:apport|versement|alimentation|virement (?:recu|entrant)|vir[.\s]+web[.\s]+recu)\b/;
  if(!deposit.test(type)&&!(/^(?:credit|virement)$/.test(type)&&deposit.test(name)))return '';
  if(/\b(?:dividende|coupon|vente|remboursement|restitution|sortant|retrait)\b/.test(type+' '+name))return '';
  return date+'|'+Math.round(amount*100);
@@ -2404,12 +2404,13 @@ function renderPortfolioJournal(){
   if(type==='vente')return Math.abs(Number(net));
   return net;
  };
- host.innerHTML='<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Valeur</th><th>Quantité</th><th>Prix unitaire (DH)</th><th>Frais (DH)</th><th>Montant net (DH)</th><th>Gain / perte réalisé (DH)</th></tr></thead><tbody>'+
+ host.innerHTML='<div class="tablewrap"><table><thead><tr><th>Date de l’opération</th><th>Type</th><th>Valeur</th><th>Quantité</th><th>Prix unitaire (DH)</th><th>Frais (DH)</th><th>Montant net (DH)</th><th>Gain / perte réalisé (DH)</th></tr></thead><tbody>'+
   operations.map(o=>{
    const detail=o.brokerRecord||o;
    const provenance=o.brokerRecord?' <small class="tag" title="Montants du relevé rapproché">Relevé rapproché</small>':
    isPendingDeposit(o)?' <small class="tag">En attente du relevé</small>':'';
-   return '<tr><td>'+esc(o.date||'—')+'</td><td>'+esc(o.type||'—')+'</td><td>'+esc(o.name||'—')+provenance+'</td><td>'+esc(o.qty??'—')+'</td><td>'+amount(o.price)+'</td><td>'+amount(detail.fees)+'</td><td>'+amount(cashMovement(detail))+'</td><td>'+amount(o.realized)+'</td></tr>';
+   const date=validMasiDate(o.date)?formatPositionDate(o.date):o.date||'—';
+   return '<tr><td>'+esc(date)+'</td><td>'+esc(o.type||'—')+'</td><td>'+esc(o.name||'—')+provenance+'</td><td>'+esc(o.qty??'—')+'</td><td>'+amount(o.price)+'</td><td>'+amount(detail.fees)+'</td><td>'+amount(cashMovement(detail))+'</td><td>'+amount(o.realized)+'</td></tr>';
   }).join('')+
   '</tbody></table></div>';
 }
