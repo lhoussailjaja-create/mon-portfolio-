@@ -1768,27 +1768,29 @@ function renderHeatmap(results){
  const data=daily?dailyHeatmapResults():null;
  document.getElementById('portfolioHeatmapCaption').textContent=daily?
   (data.session?'Séance du '+formatPositionDate(data.session)+' comparée à la clôture du '+formatPositionDate(data.previous)+'. Les titres sans résultat figurent sous les carrés.':'Cours de clôture indisponibles.'):
-  'Le résultat total inclut le latent, le réalisé et les dividendes encaissés. La surface est proportionnelle au montant en DH.';
- const entries=(daily?data.rows:(results??positionResults()).filter(row=>row.qty>0).map(row=>({name:row.name,result:row.total}))).map(({name,result})=>{
+  'Le résultat total inclut le latent, le réalisé et les dividendes encaissés. La surface est proportionnelle au montant en DH. Un résultat partiel affiche les montants disponibles.';
+ const entries=(daily?data.rows:(results??positionResults()).filter(row=>row.qty>0).map(row=>({
+  name:row.name,result:row.total??row.partialTotal,partial:row.total===null
+ }))).map(({name,result,partial})=>{
   const pl=Number.isFinite(result)?Math.sign(result)*Math.round(Math.abs(result)*100)/100:null;
-  return {name,pl,magnitude:Math.abs(pl??0)};
+  return {name,pl,partial,magnitude:Math.abs(pl??0)};
  }).sort((a,b)=>b.magnitude-a.magnitude||Number(a.pl===null)-Number(b.pl===null));
- const unavailable=daily?entries.filter(row=>row.pl===null):[];
+ const unavailable=entries.filter(row=>row.pl===null);
  const missing=document.getElementById('portfolioHeatmapMissing');
  missing.classList.toggle('hidden',unavailable.length===0);
  missing.querySelector('summary').textContent='Résultat indisponible pour '+unavailable.length+' titre(s)';
  missing.querySelector('p').textContent=unavailable.map(row=>row.name).join(' · ');
- const rows=daily?entries.filter(row=>row.pl!==null):entries;
+ const rows=entries.filter(row=>row.pl!==null);
  if(!rows.length){
-  host.innerHTML=entries.length?'<div class="heat-empty">Cours ou VL insuffisants pour cette séance.</div>':'<div class="heat-empty">Aucune position enregistrée.</div>';
+  host.innerHTML=entries.length?'<div class="heat-empty">Données insuffisantes pour calculer les résultats.</div>':'<div class="heat-empty">Aucune position enregistrée.</div>';
   return;
  }
  const max=rows[0].magnitude;
- host.innerHTML=rows.map(({name,pl,magnitude})=>{
+ host.innerHTML=rows.map(({name,pl,partial,magnitude})=>{
   const scale=max?Math.sqrt(magnitude/max):0;
   const tone=pl===null||pl===0?'neutral':pl>0?'positive':'negative';
   const text=pl===null?'Non calculé':(pl<0?'−':pl>0?'+':'')+fmt(magnitude)+' DH';
-  return `<div class="heat-tile"><span class="heat-square ${tone}" style="width:calc(var(--heat-unit) * ${scale})" aria-hidden="true"></span><div class="heat-tile-label"><b>${esc(name)}</b><strong class="${tone}">${esc(text)}</strong></div></div>`;
+  return `<div class="heat-tile"><span class="heat-square ${tone}" style="width:calc(var(--heat-unit) * ${scale})" aria-hidden="true"></span><div class="heat-tile-label"><b>${esc(name)}</b><strong class="${tone}">${esc(text)}</strong>${partial?'<small class="small">Résultat partiel</small>':''}</div></div>`;
  }).join('');
 }
 
@@ -2997,7 +2999,9 @@ function positionResults(){
   const row=entry(operation.name);
   row.sale=true;
   row.appliedSale||=!!operation.recordedAt&&number(operation.realized)!==null;
-  row.realized=sum(row.realized,number(operation.realized));
+  const realized=number(operation.realized);
+  if(realized!==null)row.knownRealized=(row.knownRealized??0)+realized;
+  row.realized=sum(row.realized,realized);
  }
  for(const dividend of state.dividends){
   if(dividend.status!=='Perçu'||!dividendIsConfirmed(dividend))continue;
@@ -3006,7 +3010,10 @@ function positionResults(){
  }
 
  return [...rows.values()].map(row=>({
-  ...row,total:sum(sum(row.qty>0?row.latent:0,row.sale?row.realized:0),row.dividends)
+  ...row,
+  total:sum(sum(row.qty>0?row.latent:0,row.sale?row.realized:0),row.dividends),
+  partialTotal:(row.qty>0&&row.latent!==null)||row.knownRealized!=null||row.dividends!==0?
+   (row.latent??0)+(row.knownRealized??0)+row.dividends:null
  }));
 }
 function renderPositionResults(rows=positionResults()){
@@ -3019,7 +3026,7 @@ function renderPositionResults(rows=positionResults()){
   const latent=held?row.latent:null;
   const realized=row.sale?row.realized:null;
    const status=held?'':row.appliedSale?' <small class="tag">Vendu</small>':' <small class="tag">Vente au journal</small>';
-  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.quote)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${resultCell(row.total)}</tr>`;
+  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.quote)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${row.total===null&&row.partialTotal!==null?`<td>${amount(row.partialTotal,true)} <small class="small">Partiel</small></td>`:resultCell(row.total)}</tr>`;
  }).join('')||'<tr><td colspan="9" class="empty">Aucun titre à afficher.</td></tr>';
 }
 function render(){
