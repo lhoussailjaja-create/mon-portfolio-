@@ -1384,7 +1384,7 @@ function renderSnapshotFlowRows(){
     '" data-flow-to="'+current.date+'" data-original="'+value+'" aria-label="Flux net du '+esc(period)+'" placeholder="À renseigner" value="'+value+'"></td></tr>';
   }).join('');
 }
-function toggleSnapshotFlows(open){
+function toggleSnapshotFlows(open,range){
  const form=document.getElementById('snapshotFlowsForm'),button=document.getElementById('snapshotFlowsToggle');
  const show=open??form.classList.contains('hidden');
  form.classList.toggle('hidden',!show);
@@ -1392,7 +1392,10 @@ function toggleSnapshotFlows(open){
  if(show){
   renderSnapshotFlowRows();
   document.getElementById('snapshotFlowsStatus').textContent='';
-  (form.querySelector('input[data-original=""]')||form.querySelector('input'))?.focus();
+  const inputs=[...form.querySelectorAll('input[data-flow-from]')];
+  const pending=inputs.find(input=>input.dataset.original===''&&
+   (!range||(input.dataset.flowFrom>=range.start&&input.dataset.flowTo<=range.end)));
+  (pending||inputs[0])?.focus();
  }else button.focus();
 }
 function saveSnapshotFlows(event){
@@ -1679,7 +1682,7 @@ function renderChartDateRange(history){
  const signed=(amount,digits=2)=>(amount>0?'+':'')+fmt(amount,digits);
  result.innerHTML=`<div><span class="metric-label">Variation des avoirs</span><strong>${signed(variation.delta)} DH (${signed(variation.percent,2)} %)</strong></div>
  <div><span class="metric-label">Performance hors apports et retraits</span><strong>${missing?'—':signed(performance)+' DH'}</strong>
- ${missing?'<small class="small">Confirmez les flux manquants entre les valorisations.</small>':''}</div>`;
+ ${missing?'<button type="button" class="btn" aria-controls="snapshotFlowsForm" onclick="toggleSnapshotFlows(true,chartDateRange)">Confirmer les apports / retraits</button>':''}</div>`;
  return rows;
 }
 function renderChart(){
