@@ -282,7 +282,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .chart-summary-value{display:block;font-size:clamp(18px,3vw,28px);line-height:1.25}
 .chart-card .chart-controls{gap:8px;margin:12px 0}
 #portfolioChart.chart-curve{position:relative}
-.portfolio-chart-tooltip{position:absolute;z-index:2;top:8px;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
+.portfolio-chart-tooltip{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
 .portfolio-chart-tooltip span,.portfolio-chart-tooltip strong{display:block}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto}
 </style></head>
@@ -1982,16 +1982,22 @@ function renderChart(){
  details.classList.remove('hidden');
  details.textContent='Touchez le graphique pour voir le détail de la valorisation.';
  const tooltip=el.querySelector('.portfolio-chart-tooltip');
+ const svg=el.querySelector('svg');
  el.querySelectorAll('.chart-snapshot-bar').forEach((bar,index)=>{
   const row=rows[index],previous=history[historyIndex.get(row.date)-1];
   const showTooltip=()=>{
-   const position=pointX(index)/w*el.clientWidth;
+   const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
+   const x=plot.left-bounds.left+pointX(index)*plot.width/w;
+   const pointY=plot.top-bounds.top+y(plotted[index])*plot.height/h;
    const result=performance?.[index];
    tooltip.innerHTML='<strong>'+dateFormat.format(Date.parse(row.date))+'</strong><span>Valorisation : '+fmt(Number(row.total))+' DH</span>'+
     (Number.isFinite(result)?'<span>Gain / Perte : '+fmt(result)+' DH</span>':'');
    tooltip.hidden=false;
-   const preferred=position+10+tooltip.offsetWidth<=el.clientWidth?position+10:position-tooltip.offsetWidth-10;
-   tooltip.style.left=Math.max(0,preferred)+'px';
+   const gap=9;
+   const left=Math.max(0,Math.min(x-tooltip.offsetWidth/2,el.clientWidth-tooltip.offsetWidth));
+   const above=pointY-tooltip.offsetHeight-gap;
+   tooltip.style.left=left+'px';
+   tooltip.style.top=(above>=0?above:pointY+gap)+'px';
   };
   bar.addEventListener('pointerenter',showTooltip);
   bar.addEventListener('pointerleave',()=>{tooltip.hidden=true;});
