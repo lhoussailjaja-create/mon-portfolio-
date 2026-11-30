@@ -347,7 +347,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
 </div>
 <div class="portfolio-group">
- <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioEvolution" aria-expanded="true" onclick="togglePortfolioGroup(this)">Évolution et valorisations</button>
+ <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioEvolution" aria-expanded="false" onclick="togglePortfolioGroup(this)">Évolution et valorisations</button>
  <div class="portfolio-group-content" id="portfolioEvolution">
 <div class="card chart-card">
  <div class="chart-head"><div><h3>Évolution du portefeuille</h3><p class="small">Historique basé exclusivement sur les snapshots enregistrés</p></div><button class="btn" onclick="openSnapshotForm()">＋ Enregistrer un snapshot</button><button type="button" class="btn" id="snapshotManagerToggle" aria-controls="snapshotManager" aria-expanded="false" onclick="toggleSnapshotManager()">Gérer les snapshots</button><button type="button" class="btn" id="snapshotFlowsToggle" aria-controls="snapshotFlowsForm" aria-expanded="false" onclick="toggleSnapshotFlows()">Renseigner les apports / retraits</button></div>
@@ -414,7 +414,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
 </div>
 <div class="portfolio-group">
- <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioHeatmapPanel" aria-expanded="true" onclick="togglePortfolioGroup(this)">Gains/pertes</button>
+ <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioHeatmapPanel" aria-expanded="false" onclick="togglePortfolioGroup(this)">Gains/pertes</button>
  <div class="portfolio-group-content" id="portfolioHeatmapPanel">
 <div class="card"><div class="card-title-row"><h3>Gains/pertes</h3><button class="btn" onclick="go('positions')">Voir les positions</button></div><div class="actions" role="group" aria-label="Période du résultat">
  <button type="button" class="chart-mode" data-heatmap-mode="daily" aria-pressed="false" onclick="setHeatmapMode('daily')">Résultat du jour</button>
