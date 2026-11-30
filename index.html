@@ -1909,13 +1909,13 @@ function renderChart(){
   tooltip.style.left=left+'px';
   tooltip.style.top=(above>=0?above:anchorY+gap)+'px';
  };
- const updateRange=(first,last)=>{
+ const updateRange=(first,last,selection)=>{
   const start=Math.min(first,last),end=Math.max(first,last);
   const from=pointX(start),to=pointX(end);
   shade.setAttribute('x',String(from));
   shade.setAttribute('width',String(to-from));
   rangeShown=start!==end;
-  points.forEach((point,index)=>point.setAttribute('aria-pressed',String(index===start||index===end)));
+  points.forEach((point,index)=>point.setAttribute('aria-pressed',String(selection?selection.has(index):index===start||index===end)));
   if(!rangeShown){tooltip.hidden=true;return;}
   const change=plotted[end]-plotted[start];
   const percent=vals[start]>0?change/vals[start]*100:null;
@@ -1924,7 +1924,8 @@ function renderChart(){
   const tone=change>0?'positive':change<0?'negative':'neutral';
   tooltip.innerHTML='<strong>'+dateFormat.format(Date.parse(rows[start].date))+' – '+dateFormat.format(Date.parse(rows[end].date))+'</strong>'+
    '<span class="'+tone+'">'+signed(change)+' DH</span><span>'+
-   (percent===null?'':signed(percent)+' % · ')+days+' jour'+(days===1?'':'s')+'</span>';
+   (percent===null?'':signed(percent)+' % · ')+days+' jour'+(days===1?'':'s')+'</span>'+
+   (selection?.size>2?'<span>'+selection.size+' points sélectionnés</span>':'');
   const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
   placeTooltip(plot.left-bounds.left+(from+to)/2*plot.width/w,
    plot.top-bounds.top+top*plot.height/h);
@@ -1973,6 +1974,13 @@ function renderChart(){
   selectPoint[nearestIndex(x)]();
  });
  const showSelectedDates=index=>{
+  if(selectedDates.size>=2){
+   const chosen=[...selectedDates];
+   updateRange(Math.min(...chosen),Math.max(...chosen),selectedDates);
+   return;
+  }
+  rangeShown=false;
+  shade.setAttribute('width','0');
   points.forEach((point,i)=>{
    const pressed=String(selectedDates.has(i));
    point.setAttribute('aria-pressed',pressed);
