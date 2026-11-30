@@ -2881,14 +2881,19 @@ function renderJournalSaleReviews(){
    const signature=operationFingerprint(state.operations[index]);
    const details='<strong>'+esc(operation.name)+'</strong> · '+esc(date)+' · Quantité vendue : '+esc(operation.qty??'—')+
     (result===null?' · Résultat à compléter':' · Résultat réalisé : '+fmt(result)+' DH');
-   const automatic=!operation.saleReview&&operation.statementAcquisitionCost!=null&&result!==null;
-   if(automatic){
-    return '<details class="snapshot-flows"><summary>'+details+' · Calcul automatique</summary>'+
+   const statementCost=journalSaleAmount(operation.statementAcquisitionCost);
+   const enteredCost=journalSaleAmount(operation.saleReview?.acquisitionCost);
+   const automatic=statementCost!==null&&net!==null&&(enteredCost===null||
+    Math.round(enteredCost*100)===Math.round(statementCost*100));
+   if(automatic&&result!==null){
+    const label=enteredCost===null?'Calcul automatique':'Calcul automatique confirmé par le relevé';
+    return '<details class="snapshot-flows"><summary>'+details+' · '+label+'</summary>'+
      '<p class="small">Achat net : '+fmt(operation.statementAcquisitionCost)+' DH · Vente nette : '+fmt(net)+' DH</p></details>';
    }
    const saleNet=net!==null?'<p class="small">Vente nette : '+fmt(net)+' DH</p>':
     '<div class="field"><label>Montant net de la vente (DH)<input name="reviewNet" inputmode="decimal" required></label></div>';
-   return '<details class="snapshot-flows"><summary>'+details+'</summary>'+
+   const reviewLabel=enteredCost===null?'':statementCost===null?' · Saisie manuelle':' · Coût du relevé à vérifier';
+   return '<details class="snapshot-flows"><summary>'+details+reviewLabel+'</summary>'+
     '<form data-index="'+index+'" data-signature="'+esc(signature)+'" onsubmit="saveJournalSaleReview(event)">'+saleNet+
     '<div class="field"><label>Coût d’acquisition des titres vendus (DH)<input name="reviewCost" inputmode="decimal" value="'+
     esc(operation.saleReview?.acquisitionCost??'')+'" required></label></div>'+
