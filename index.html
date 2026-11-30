@@ -543,6 +543,11 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </form><div class="card">
  <div class="actions hidden" id="journalBcpRepairAction"><button type="button" class="btn" onclick="repairBcpJournalDuplicate()">Retirer le doublon BCP</button></div>
  <p class="small" id="journalBcpRepairStatus" role="status"></p>
+ <details class="card" id="journalSaleReviews">
+  <summary>Compléter les ventes anciennes</summary>
+  <div id="journalSaleReviewRows"></div>
+  <p class="small" id="journalSaleReviewStatus" role="status"></p>
+ </details>
  <div id="portfolioJournalRecords"></div>
 </div></section>
 <section class="page" id="dividendes">
@@ -2328,7 +2333,11 @@ function reconcileWafaJournalRows(operations){
  }
  const matched=new Set();
  const pair=(pdf,edge)=>{
-  rows[pdf.index]={...rows[pdf.index],journalAlternate:rows[edge.index].brokerRecord||rows[edge.index]};
+  rows[pdf.index]={
+   ...rows[pdf.index],
+   saleReview:rows[pdf.index].saleReview??rows[edge.index].saleReview,
+   journalAlternate:rows[edge.index].brokerRecord||rows[edge.index]
+  };
   matched.add(pdf.index);
   matched.add(edge.index);
  };
@@ -2714,7 +2723,88 @@ function wafaJournalDisplayDate(state){
   .some(record=>record&&String(journalSourceKey(record)).startsWith('wafa-dom-')));
  return hasEdgeHistory&&validMasiDate(sourceDate)?sourceDate:null;
 }
+function journalSale(operation){
+ return !!operation?.name&&/^vente(?: opcvm)?$/i.test(String(operation.type||'').trim());
+}
+function journalSaleAmount(value){
+ if(value==null||value==='')return null;
+ const amount=Number(value);
+ return Number.isFinite(amount)?amount:null;
+}
+function journalSaleNet(operation){
+ const details=[operation.brokerRecord,operation,operation.journalAlternate];
+ const net=details.map(row=>journalSaleAmount(row?.net)).find(amount=>amount!==null);
+ return net===undefined?operation.saleReview?.net??null:Math.abs(net);
+}
+function journalSaleRealized(operation){
+ const realized=journalSaleAmount(operation.realized)??journalSaleAmount(operation.brokerRecord?.realized);
+ if(realized!==null)return realized;
+ const cost=journalSaleAmount(operation.saleReview?.acquisitionCost);
+ const net=journalSaleNet(operation);
+ if(cost===null||cost<=0||net===null||net<0)return null;
+ return (Math.round(net*100)-Math.round(cost*100))/100;
+}
+function renderJournalSaleReviews(){
+ const host=document.getElementById('journalSaleReviewRows');
+ const operations=reconcileWafaJournalRows(state.operations.map((operation,index)=>
+  operation?{...operation,reviewIndex:index}:operation));
+ const reviews=operations.filter(operation=>journalSale(operation)&&
+  (operation.saleReview||journalSaleRealized(operation)===null));
+ if(!reviews.length){
+  host.innerHTML='<p class="small">Aucune vente ancienne à compléter.</p>';
+  return;
+ }
+ host.innerHTML='<p class="small">Saisissez le coût d’acquisition des titres vendus, frais d’achat compris, d’après le relevé. Le montant net de la vente tient déjà compte des frais de vente.</p>'+
+  reviews.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(operation=>{
+   const net=journalSaleNet(operation),result=journalSaleRealized(operation);
+   const date=validMasiDate(operation.date)?formatPositionDate(operation.date):String(operation.date||'—');
+   const index=operation.reviewIndex;
+   const signature=operationFingerprint(state.operations[index]);
+   const details='<strong>'+esc(operation.name)+'</strong> · '+esc(date)+' · Quantité vendue : '+esc(operation.qty??'—')+
+    (result===null?' · Résultat à compléter':' · Résultat réalisé : '+fmt(result)+' DH');
+   const saleNet=net!==null?'<p class="small">Vente nette : '+fmt(net)+' DH</p>':
+    '<div class="field"><label>Montant net de la vente (DH)<input name="reviewNet" inputmode="decimal" required></label></div>';
+   return '<details class="snapshot-flows"><summary>'+details+'</summary>'+
+    '<form data-index="'+index+'" data-signature="'+esc(signature)+'" onsubmit="saveJournalSaleReview(event)">'+saleNet+
+    '<div class="field"><label>Coût d’acquisition des titres vendus (DH)<input name="reviewCost" inputmode="decimal" value="'+
+    esc(operation.saleReview?.acquisitionCost??'')+'" required></label></div>'+
+    '<button class="btn primary" type="submit">Enregistrer le résultat</button></form></details>';
+  }).join('');
+}
+function saveJournalSaleReview(event){
+ event.preventDefault();
+ const form=event.currentTarget,status=document.getElementById('journalSaleReviewStatus');
+ const index=Number(form.dataset.index),operation=state.operations[index];
+ if(!journalSale(operation)||operationFingerprint(operation)!==form.dataset.signature){
+  status.textContent='Le journal a changé. Rouvrez la vente avant de saisir son résultat.';
+  return;
+ }
+ const parse=input=>{
+  const raw=String(input?.value??'').trim().replace(/[\s\u00a0\u202f]/g,'').replace(',','.');
+  if(!/^\d+(?:\.\d{1,2})?$/.test(raw))return null;
+  const value=Number(raw);
+  return Number.isSafeInteger(Math.round(value*100))?value:null;
+ };
+ const acquisitionCost=parse(form.elements.reviewCost);
+ const net=journalSaleNet(operation)??parse(form.elements.reviewNet);
+ if(acquisitionCost===null||acquisitionCost<=0||net===null||net<0){
+  status.textContent='Vérifiez le coût d’acquisition et le montant net de la vente.';
+  return;
+ }
+ const reviewed={...operation,saleReview:{acquisitionCost,net}};
+ const operations=state.operations.map((row,i)=>i===index?reviewed:row);
+ try{
+  localStorage.setItem(KEY,JSON.stringify({...state,operations}));
+ }catch(error){
+  status.textContent='Enregistrement du résultat impossible.';
+  return;
+ }
+ state.operations=operations;
+ render();
+ status.textContent=operation.name+' · Résultat réalisé enregistré : '+fmt(journalSaleRealized(reviewed))+' DH.';
+}
 function renderPortfolioJournal(){
+ renderJournalSaleReviews();
  document.getElementById('journalBcpRepairAction').classList.toggle('hidden',!findBcpJournalDuplicate(state.operations));
  const host=document.getElementById('portfolioJournalRecords');
  const operations=reconcileWafaJournalRows(state.operations||[]).filter(Boolean).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
@@ -3191,11 +3281,11 @@ function positionResults(){
   row.latent=sum(row.latent,latent);
  }
  for(const operation of reconcileWafaJournalRows(state.operations||[])){
-  if(!operation?.name||!/^vente(?: opcvm)?$/i.test(String(operation.type||'').trim()))continue;
+  if(!journalSale(operation))continue;
   const row=entry(operation.name);
   row.sale=true;
   row.appliedSale||=!!operation.recordedAt&&number(operation.realized)!==null;
-  const realized=number(operation.realized);
+  const realized=journalSaleRealized(operation);
   if(realized!==null)row.knownRealized=(row.knownRealized??0)+realized;
   row.realized=sum(row.realized,realized);
  }
