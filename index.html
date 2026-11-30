@@ -1930,8 +1930,10 @@ function renderChart(){
    plot.top-bounds.top+top*plot.height/h);
  };
  const svgPosition=event=>{
-  const bounds=svg.getBoundingClientRect();
-  return {x:(event.clientX-bounds.left)*w/bounds.width,y:(event.clientY-bounds.top)*h/bounds.height};
+  const point=svg.createSVGPoint();
+  point.x=event.clientX;
+  point.y=event.clientY;
+  return point.matrixTransform(svg.getScreenCTM().inverse());
  };
  svg.addEventListener('pointerdown',event=>{
   if(chartDateSelection!=='pair'||!event.isPrimary||event.button!==0||rows.length<2)return;
@@ -1965,10 +1967,11 @@ function renderChart(){
   tooltip.hidden=true;
  });
  svg.addEventListener('click',event=>{
-  if(!skipClick)return;
-  skipClick=false;
-  event.stopPropagation();
- },true);
+  if(skipClick){skipClick=false;return;}
+  const {x,y:posY}=svgPosition(event);
+  if(x<left-8||x>w-right+8||posY<top-12||posY>bottom+12)return;
+  selectPoint[nearestIndex(x)]();
+ });
  const showSelectedDates=index=>{
   points.forEach((point,i)=>{
    const pressed=String(selectedDates.has(i));
@@ -1984,7 +1987,7 @@ function renderChart(){
   placeTooltip(plot.left-bounds.left+pointX(index)*plot.width/w,
    plot.top-bounds.top+y(plotted[index])*plot.height/h);
  };
- points.forEach((bar,index)=>{
+ const selectPoint=Array.from(points,(bar,index)=>{
   const row=rows[index];
   const showTooltip=(selecting=false)=>{
    if(!selecting&&(drag?.moved||rangeShown||firstSelected!==null||selectedDates.size))return;
@@ -2023,11 +2026,11 @@ function renderChart(){
    selectedChartSnapshot=row.date;
    points.forEach(point=>point.setAttribute('aria-pressed',String(point===bar)));
   };
-  bar.addEventListener('click',select);
   bar.addEventListener('keydown',event=>{
    if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}
   });
   bar.setAttribute('aria-pressed',String(chartDateSelection!=='multiple'&&row.date===selectedChartSnapshot));
+  return select;
  });
  if(selectedDates.size)showSelectedDates([...selectedDates].at(-1));
 
