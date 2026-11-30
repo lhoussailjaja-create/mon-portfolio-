@@ -1565,11 +1565,17 @@ let publishedMasiCloses={};
 let publishedStockCloses={};
 async function loadPublishedCloses(){
  const read=async name=>{
-  const url=location.protocol==='file:'?
-   'https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name:'./'+name;
-  const response=await fetch(url,{cache:'no-store'});
-  if(!response.ok)throw Error('Clôtures indisponibles');
-  return response.json();
+  const source='https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name;
+  const locations=location.protocol==='file:'?[source]:[source,'./'+name];
+  for(const url of locations){
+   try{
+    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+    if(response.ok)return await response.json();
+   }catch(error){
+    console.warn('Lecture des clôtures indisponible',error);
+   }
+  }
+  throw Error('Clôtures indisponibles');
  };
  const [masi,stocks]=await Promise.allSettled([read('clotures-masi.json'),read('clotures-actions.json')]);
  if(masi.status==='fulfilled')publishedMasiCloses=validateMasiCloses(masi.value);
