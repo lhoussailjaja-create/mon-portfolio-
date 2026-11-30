@@ -19,6 +19,9 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y poppler-utils
+          sudo apt-get install --reinstall -y ca-certificates
+          sudo update-ca-certificates
+          export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
           python3 scripts/collecter_clotures.py
       - name: Publier les nouvelles clôtures
         run: |
