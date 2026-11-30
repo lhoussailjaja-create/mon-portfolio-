@@ -1563,7 +1563,7 @@ function openChartMasiComparison(){
 }
 let publishedMasiCloses={};
 let publishedStockCloses={};
-async function loadPublishedCloses(){
+async function loadPublishedCloses(automatic=false){
  const savedBeforeFetch=localStorage.getItem(KEY);
  const read=async name=>{
   const source='https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name;
@@ -1598,17 +1598,36 @@ async function loadPublishedCloses(){
   }else{
    const source='Clôture officielle · Bourse de Casablanca';
    const quotes=Object.fromEntries(Object.entries(publishedStockCloses[session])
-    .map(([name,price])=>[name,{price_mad:price,quote_date:session,source}]));
+    .map(([name,price])=>[name,{price_mad:price,quote_date:session,source,update_mode:automatic?'automatic':'manual'}]));
    if(Object.keys(quotes).length){
     const plan=planPeaQuotes({schema_version:1,currency:'MAD',quotes},false,closingStockKey);
-    message=savePeaQuotes(plan);
-    if(plan.changes.length)return message;
+    const matching=plan.next.filter(position=>position.type==='Action'&&Number(position.qty)>0&&
+     quotes[closingStockKey(position.name)]);
+    if(plan.changes.length){
+     savePeaQuotes(plan);
+     return closingQuoteNotice(matching,session,plan.changes.length);
+    }
+    message=matching.length?closingQuoteNotice(matching,session,0):'Aucun cours officiel applicable aux positions actuelles.';
    }
   }
  }
  renderChart();
  if(heatmapMode==='daily')renderHeatmap();
- return message;
+ return automatic&&!message.startsWith('Cours déjà à jour')?
+  'Actualisation automatique non effectuée. '+message+' Appuyez sur « Actualiser les cours » pour réessayer.':message;
+}
+function closingQuoteNotice(positions,session,changed){
+ const latest=positions.filter(p=>p.marketQuoteDate===session&&
+  p.marketQuoteSource==='Clôture officielle · Bourse de Casablanca'&&Number.isFinite(Date.parse(p.marketUpdatedAt)))
+  .sort((a,b)=>Date.parse(b.marketUpdatedAt)-Date.parse(a.marketUpdatedAt))[0];
+ const date='Clôture du '+formatPositionDate(session)+'.';
+ if(!latest)return 'Cours déjà à jour pour les actions couvertes. '+date;
+ const dateTime=new Intl.DateTimeFormat('fr-FR',{
+  timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'short'
+ }).format(new Date(latest.marketUpdatedAt));
+ const method=latest.marketUpdateMode==='automatic'?' automatique':latest.marketUpdateMode==='manual'?' manuelle':'';
+ const prefix=changed?'Actualisation'+method+' effectuée':'Cours déjà à jour. Dernière actualisation'+method;
+ return prefix+' le '+dateTime+' (heure du Maroc). '+date+(changed?' '+changed+' ligne(s) actualisée(s).':'');
 }
 function renderMasiComparison(rows){
  const host=document.getElementById('masiComparisonResult');
@@ -3839,9 +3858,7 @@ renderOfficialDividendHistory();
 renderDividendAnalytics();
 refreshAnalysisPublications();
 refreshAnalysisMarketBulletin();
-loadPublishedCloses().then(message=>{
- document.getElementById('peaQuoteStatus').textContent=message;
-}).catch(error=>console.warn('Actualisation des positions indisponible',error));
+refreshPeaQuotes(null,true);
 refreshMarketOpportunities();
 function refreshVisibleAnalysis(){
  if(!document.hidden&&document.getElementById('analyse').classList.contains('active')){
@@ -3883,7 +3900,7 @@ function planPeaQuotes(data,strict=false,keyFor=quoteKey){
   if(p.marketQuoteDate===q.quote_date&&p.price===q.price_mad)return p;
   const value=Math.round(p.qty*q.price_mad*100)/100, pl=p.cmp==null?null:Math.round(((q.price_mad-p.cmp)*p.qty-(Number(p.buyFees)||0))*100)/100;
   changes.push({id:p.id,name:p.name,before:p,quote:q});
-  return {...p,price:q.price_mad,importedValue:value,sourcePl:pl,sourcePerf:p.cmp>0?((q.price_mad-p.cmp)/p.cmp*100):null,sourceWeight:null,marketQuoteDate:q.quote_date,marketQuoteSource:q.source,marketUpdatedAt:new Date().toISOString()};
+  return {...p,price:q.price_mad,importedValue:value,sourcePl:pl,sourcePerf:p.cmp>0?((q.price_mad-p.cmp)/p.cmp*100):null,sourceWeight:null,marketQuoteDate:q.quote_date,marketQuoteSource:q.source,marketUpdateMode:q.update_mode??null,marketUpdatedAt:new Date().toISOString()};
  });
  return {changes,next};
 }
@@ -3962,12 +3979,12 @@ manualQuotePanel.addEventListener('toggle',()=>{
  if(!date.value)date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  clearManualQuotePreview();
 });
-async function refreshPeaQuotes(file){
+async function refreshPeaQuotes(file,automatic=false){
  const status=document.getElementById('peaQuoteStatus'),button=document.getElementById('peaQuoteRefresh');const choose=document.getElementById('peaQuoteChoose');
- button.disabled=choose.disabled=true;status.textContent='Lecture et validation des cours…';
+ button.disabled=choose.disabled=true;status.textContent=automatic?'Actualisation automatique en cours…':'Lecture et validation des cours…';
  try{
-  status.textContent=file?applyPeaQuotes(JSON.parse(await file.text())):await loadPublishedCloses();
- }catch(e){status.textContent='Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
+  status.textContent=file?applyPeaQuotes(JSON.parse(await file.text())):await loadPublishedCloses(automatic);
+ }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{button.disabled=choose.disabled=false;document.getElementById('peaQuoteFile').value='';}
 }
 
