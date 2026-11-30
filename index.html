@@ -2018,7 +2018,7 @@ function closingStockKey(name){
  const aliases={
   'LAPROPHAN S A':'LAPROPHAN','CIH BANK':'CIH','SODEP MARSA':'MARSA MAROC',
   'TOTALENERGIES MARKETING MAROC':'TOTALENERGIES MAROC','TOTAL ENERGIES MAROC':'TOTALENERGIES MAROC',
-  'ITTISSALAT AL MAGHRIB':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB NL 6DH':'ITISSALAT AL MAGHRIB',
+  'ITTISSALAT AL MAGH':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB NL 6DH':'ITISSALAT AL MAGHRIB',
   'SODEP MARSA MAROC':'MARSA MAROC','SOCIETE D EXPLOITATION DES PORTS MARSA MAROC':'MARSA MAROC'
  };
  return isBcpName(key)?'BCP':aliases[key]||key;
@@ -2029,17 +2029,21 @@ function positionPurchaseValue(position){
 }
 function wafaPositionPurchaseFees(position,operations){
  const key=closingStockKey(position.name);
+ if(state.positions.filter(row=>closingStockKey(row.name)===key).length!==1)return null;
  const trades=operations.filter(row=>row?.name&&closingStockKey(row.name)===key);
- if(trades.some(journalSale)||state.positions.filter(row=>closingStockKey(row.name)===key).length!==1)return null;
  const purchases=trades.filter(row=>/^(?:achat|souscription)(?: opcvm)?$/i.test(String(row.type||'').trim()));
- if(!purchases.length)return null;
+ const sales=trades.filter(journalSale);
+ // When the latest purchases alone match the position, older sales belong to earlier holdings.
+ if(sales.some(row=>!validMasiDate(row.date)))return null;
+ const lastSale=sales.map(row=>row.date).sort().at(-1);
  let quantity=0,gross=0,fees=0;
  for(const row of purchases){
-  const records=[row.journalAlternate,row.brokerRecord,row].filter(Boolean);
-  const source=records.find(record=>String(journalSourceKey(record)).startsWith('wafa-dom-')&&record.fees!=null)
-   ||records.find(record=>String(journalSourceKey(record)).startsWith('wafa-pdf-')&&record.fees!=null);
-  if(!source)return null;
-  const qty=parseWafaNumber(source.qty),price=parseWafaNumber(source.price);
+  if(lastSale){
+   if(!validMasiDate(row.date)||row.date===lastSale)return null;
+   if(row.date<lastSale)continue;
+  }
+  const source=row.brokerRecord||row;
+  const qty=parseWafaNumber(source.qty??row.qty),price=parseWafaNumber(source.price??row.price);
   const fee=statementPurchaseFees(parseWafaNumber(source.fees));
   if(!(qty>0)||!(price>0)||fee===null)return null;
   quantity+=qty;
