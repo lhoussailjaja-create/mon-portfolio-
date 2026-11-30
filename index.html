@@ -2225,10 +2225,46 @@ function marketTickerQuotes(scan,closes){
  });
  return {session:latest,quotes};
 }
+const WAFA_MARKET_KEY='monportfolio.wafa.market.v1';
+function validateWafaMarket(data){
+ const captured=Date.parse(data?.capturedAt);
+ if(!Number.isFinite(captured)||captured>Date.now()+60000||
+    !Array.isArray(data.quotes)||data.quotes.length<80||data.quotes.length>200)return null;
+ const quotes=data.quotes.filter(row=>typeof row?.name==='string'&&row.name.trim()&&row.name.length<=100&&
+  typeof row.symbol==='string'&&row.symbol.length<=20&&
+  (row.price===null||(Number.isFinite(row.price)&&row.price>0))&&
+  (row.change===null||Number.isFinite(row.change)));
+ const identities=new Set(quotes.map(row=>quoteKey(row.symbol||row.name)));
+ if(quotes.length!==data.quotes.length||identities.size!==quotes.length||quotes.filter(row=>row.price>0).length<60)return null;
+ return {capturedAt:new Date(captured).toISOString(),quotes};
+}
+let wafaMarket=null;
+let wafaMarketExpiry;
+function scheduleWafaMarketExpiry(){
+ clearTimeout(wafaMarketExpiry);
+ const delay=Date.parse(wafaMarket?.capturedAt)+5*60*1000-Date.now();
+ if(delay>0)wafaMarketExpiry=setTimeout(renderHoldingsTicker,delay);
+}
+try{
+ wafaMarket=validateWafaMarket(JSON.parse(localStorage.getItem(WAFA_MARKET_KEY)));
+ scheduleWafaMarketExpiry();
+}catch{}
+window.addEventListener('monportfolio-wafa-market',event=>{
+ let market;
+ try{market=validateWafaMarket(JSON.parse(event.detail));}catch{return;}
+ if(!market||(wafaMarket&&market.capturedAt<=wafaMarket.capturedAt))return;
+ try{localStorage.setItem(WAFA_MARKET_KEY,JSON.stringify(market));}catch{}
+ wafaMarket=market;
+ scheduleWafaMarketExpiry();
+ renderHoldingsTicker();
+});
 function renderHoldingsTicker(){
  const host=document.getElementById('holdingsTicker');
  const track=document.getElementById('holdingsTickerTrack');
- const {quotes,session}=marketTickerQuotes(marketScan,publishedStockCloses);
+ const market=marketTickerQuotes(marketScan,publishedStockCloses);
+ const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
+ const {quotes}=freshWafa?wafaMarket:market;
+ const session=market.session;
  host.hidden=quotes.length===0;
  if(host.hidden)return;
 
@@ -2249,7 +2285,10 @@ function renderHoldingsTicker(){
   .filter(position=>position.type==='Action'&&/wafa/i.test(position.source||''))
   .map(position=>positionDateIso(position.sourceDate)).filter(Boolean);
  const peaDate=importDates.sort().at(-1);
- const marketDate=quotes.length+' valeurs · Séance marché : '+formatPositionDate(session);
+ const wafaTime=freshWafa?new Intl.DateTimeFormat('fr-MA',{
+  timeZone:'Africa/Casablanca',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'
+ }).format(Date.parse(wafaMarket.capturedAt)):'';
+ const marketDate=quotes.length+' valeurs · '+(wafaTime?'Lecture marché Wafa Bourse : '+wafaTime:'Séance marché : '+formatPositionDate(session));
  document.getElementById('holdingsTickerDate').textContent=peaDate
   ?marketDate+' · Relevé PEA Wafa Bourse : '+formatPositionDate(peaDate)
   :marketDate;
