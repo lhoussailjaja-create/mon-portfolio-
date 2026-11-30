@@ -3302,6 +3302,13 @@ function renderAnalysis(){
  }
  document.getElementById('analysisDecisions').innerHTML=decisions.join('')||'<p>Aucune décision à afficher pour les positions renseignées.</p>';
 }
+function orderPositionRows(rows){
+ const rank=row=>{
+  const type=String(row.type||inferPdfType(row.name)).trim().toLowerCase();
+  return type==='action'?0:type==='opcvm'?1:2;
+ };
+ return [...rows].sort((a,b)=>rank(a)-rank(b));
+}
 function positionResults(){
  const rows=new Map();
  const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
@@ -3315,7 +3322,7 @@ function positionResults(){
  };
  const entry=name=>{
   const key=keyFor(name);
-  if(!rows.has(key))rows.set(key,{name,qty:0,cost:0,quote:null,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
+  if(!rows.has(key))rows.set(key,{name,type:null,qty:0,cost:0,quote:null,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
   return rows.get(key);
  };
  const sum=(total,value)=>total===null||value===null?null:total+value;
@@ -3324,6 +3331,7 @@ function positionResults(){
   const qty=number(position.qty);
   if(qty===null||qty<=0)continue;
   const row=entry(position.name);
+  row.type??=position.type;
   const quote=number(position.price),prmp=number(position.cmp);
   const value=number(position.importedValue)??(quote===null?null:qty*quote);
   const cost=prmp===null?null:qty*prmp+(number(position.buyFees)??0);
@@ -3337,6 +3345,7 @@ function positionResults(){
  for(const operation of journalSalesWithCosts(reconcileWafaJournalRows(state.operations||[]))){
   if(!journalSale(operation))continue;
   const row=entry(operation.name);
+  row.type??=operation.category||(/opcvm/i.test(operation.type)?'OPCVM':null);
   row.sale=true;
   row.appliedSale||=!!operation.recordedAt&&number(operation.realized)!==null;
   const realized=journalSaleRealized(operation);
@@ -3360,7 +3369,7 @@ function renderPositionResults(rows=positionResults()){
  const amount=(value,signed=false)=>value===null?'—':(signed&&value>0?'+':'')+fmt(value)+' DH';
  const resultCell=value=>`<td class="${value===null||value===0?'':value>0?'positive':'negative'}">${amount(value,true)}</td>`;
  const includeSold=document.getElementById('showSoldPositions').checked;
- const visible=[...rows.values()].filter(row=>row.qty>0||(includeSold&&row.sale));
+ const visible=orderPositionRows(rows.filter(row=>row.qty>0||(includeSold&&row.sale)));
  document.getElementById('positionResultRows').innerHTML=visible.map(row=>{
   const held=row.qty>0;
   const latent=held?row.latent:null;
@@ -3383,7 +3392,7 @@ function render(){
  const totalPositions=state.positions.reduce((sum,position)=>sum+portfolioPositionValue(position),0);
  document.getElementById('positionsTotalValue').textContent=state.positions.length?fmt(totalPositions)+' DH':'—';
  document.getElementById('positionsTotalUpdatedAt').textContent=portfolioUpdateLabel(positionTotalSourceDate(state.positions));
- if(!state.positions.length){tbody.innerHTML='<tr><td colspan="11" class="empty">Aucune position détaillée enregistrée dans cette nouvelle base.</td></tr>'}else{tbody.innerHTML=state.positions.map(p=>{const val=p.importedValue!==null&&p.importedValue!==undefined&&Number.isFinite(Number(p.importedValue))?Number(p.importedValue):(p.price===null||p.price===undefined?'':p.qty*p.price),pl=p.sourcePl!==null&&p.sourcePl!==undefined&&Number.isFinite(Number(p.sourcePl))?Number(p.sourcePl):(p.cmp===null||p.cmp===undefined||p.price===null?'':(p.price-p.cmp)*p.qty-(Number(p.buyFees)||0)),weight=val===''||totalPositions===0?'':(val/totalPositions*100);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="tag">${esc(p.type)}</span></td><td>${fmt(p.qty,3)}</td><td>${p.price===null||p.price===undefined?'—':fmt(p.price)}</td><td>${val===''?'—':fmt(val)+' DH'}</td><td>${p.cmp===null||p.cmp===undefined?'—':fmt(p.cmp)}</td><td class="${p.sourcePerf===null||p.sourcePerf===undefined?'':Number(p.sourcePerf)>=0?'positive':'negative'}">${p.sourcePerf===null||p.sourcePerf===undefined?'—':fmt(p.sourcePerf)+'%'}</td><td class="${pl===''?'':pl>=0?'positive':'negative'}">${pl===''?'—':fmt(pl)+' DH'}</td><td>${p.buyFees===null||p.buyFees===undefined?'—':fmt(p.buyFees)+' DH'}</td><td>${p.sourceWeight!==null&&p.sourceWeight!==undefined?fmt(p.sourceWeight)+'%':weight===''?'—':fmt(weight)+'%'}</td><td><button class="btn danger" onclick="deletePosition('${p.id}')">Supprimer</button></td></tr>`}).join('')}
+ if(!state.positions.length){tbody.innerHTML='<tr><td colspan="11" class="empty">Aucune position détaillée enregistrée dans cette nouvelle base.</td></tr>'}else{tbody.innerHTML=orderPositionRows(state.positions).map(p=>{const val=p.importedValue!==null&&p.importedValue!==undefined&&Number.isFinite(Number(p.importedValue))?Number(p.importedValue):(p.price===null||p.price===undefined?'':p.qty*p.price),pl=p.sourcePl!==null&&p.sourcePl!==undefined&&Number.isFinite(Number(p.sourcePl))?Number(p.sourcePl):(p.cmp===null||p.cmp===undefined||p.price===null?'':(p.price-p.cmp)*p.qty-(Number(p.buyFees)||0)),weight=val===''||totalPositions===0?'':(val/totalPositions*100);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="tag">${esc(p.type)}</span></td><td>${fmt(p.qty,3)}</td><td>${p.price===null||p.price===undefined?'—':fmt(p.price)}</td><td>${val===''?'—':fmt(val)+' DH'}</td><td>${p.cmp===null||p.cmp===undefined?'—':fmt(p.cmp)}</td><td class="${p.sourcePerf===null||p.sourcePerf===undefined?'':Number(p.sourcePerf)>=0?'positive':'negative'}">${p.sourcePerf===null||p.sourcePerf===undefined?'—':fmt(p.sourcePerf)+'%'}</td><td class="${pl===''?'':pl>=0?'positive':'negative'}">${pl===''?'—':fmt(pl)+' DH'}</td><td>${p.buyFees===null||p.buyFees===undefined?'—':fmt(p.buyFees)+' DH'}</td><td>${p.sourceWeight!==null&&p.sourceWeight!==undefined?fmt(p.sourceWeight)+'%':weight===''?'—':fmt(weight)+'%'}</td><td><button class="btn danger" onclick="deletePosition('${p.id}')">Supprimer</button></td></tr>`}).join('')}
  const confirmedDividends=state.dividends.filter(dividendIsConfirmed);const received=confirmedDividends.filter(d=>d.status==='Perçu').reduce((s,d)=>s+(Number(d.amount)||0),0),forecast=confirmedDividends.filter(d=>d.status==='Prévisionnel').reduce((s,d)=>s+(Number(d.amount)||0),0);
  renderDashboardMetrics(received);
  document.getElementById('dReceived').textContent=fmt(received)+' DH';document.getElementById('dForecast').textContent=fmt(forecast)+' DH';document.getElementById('dCount').textContent=confirmedDividends.length;
