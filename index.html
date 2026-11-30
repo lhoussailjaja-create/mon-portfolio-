@@ -425,7 +425,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <section class="page" id="positions"><div class="pagehead"><div><h2>Positions</h2><p>Registre des lignes du portefeuille PEA.</p></div></div><div class="card positions-total-card"><span>Total des titres</span><strong id="positionsTotalValue">—</strong><small class="small" id="positionsTotalUpdatedAt"></small></div>
 <span id="wafaBridgeVersion" hidden>2</span><details class="card" id="positionCommands"><summary class="btn"><span class="positions-show">Afficher les commandes</span><span class="positions-hide">Masquer les commandes</span></summary>
 <div class="actions position-actions"><button type="button" class="btn" onclick="exportPositions()">Exporter CSV</button><button type="button" class="btn primary" id="positionFormToggle" aria-controls="positionForm" aria-expanded="false" onclick="togglePositionForm()">＋ Ajouter une ligne</button></div>
-<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><input hidden id="peaQuoteFile" type="file" accept=".json,application/json" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p>
+<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><input hidden id="peaQuoteFile" type="file" accept=".json,application/json" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
 <details id="manualQuotePanel">
  <summary>Saisir ou coller des cours</summary>
  <div class="formrow">
@@ -1930,15 +1930,42 @@ function publishedFundFor(name,archive=publishedFundValues){
  const aliases={'ATTIJARI AL MO':'ATTIJARI AL MOUCHARAKA','ATTIJARI DIVID':'ATTIJARI DIVIDEND FUND'};
  return archive[aliases[key]||key];
 }
+function latestPublishedFundValue(fund,today){
+ return Object.entries(fund?.values||{}).filter(([date,value])=>
+  validMasiDate(date)&&date<=today&&Number.isFinite(value)&&value>0
+ ).sort(([a],[b])=>a.localeCompare(b)).at(-1);
+}
+function renderFundQuoteDetails(){
+ const host=document.getElementById('peaFundQuoteDetails');
+ const today=tradeEntryToday();
+ const clock=new Intl.DateTimeFormat('fr-MA',{timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'short'});
+ const funds=state.positions.filter(p=>p.type==='OPCVM'&&Number(p.qty)>0);
+ host.innerHTML=funds.length?'<ul>'+funds.map(position=>{
+  const published=latestPublishedFundValue(publishedFundFor(position.name),today);
+  const isPublished=position.marketQuoteSource==='VL publiée · OPCVM.ma';
+  const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
+  const value=parseWafaNumber(position.price);
+  const current=(value>0?fmt(value)+' DH':'—')+(date?' · '+(isPublished?'VL du ':'Relevé du ')+formatPositionDate(date):'');
+  const latest=published?fmt(published[1])+' DH · VL du '+formatPositionDate(published[0]):'—';
+  let status='Publication non disponible';
+  if(published){
+   if(!date||!(value>0)||published[0]>date)status='VL plus récente disponible';
+   else if(date===published[0]&&Math.abs(value-published[1])>=0.005)status='Écart à vérifier';
+   else status='À jour';
+  }
+  const stamp=Date.parse(position.marketUpdatedAt);
+  const update=isPublished&&Number.isFinite(stamp)?'<br>Appliquée le '+esc(clock.format(new Date(stamp)))+' (heure du Maroc)':'';
+  return '<li><strong>'+esc(position.name)+'</strong> · <span class="'+(status==='À jour'?'positive':'neutral')+'">'+status+'</span>'+
+   '<br>Dans Positions : '+esc(current)+'<br>Dernière publication : '+esc(latest)+update+'</li>';
+ }).join('')+'</ul>':'';
+}
 function planPublishedFundValues(positions,archive,today){
  const changes=[];
  const next=positions.map(position=>{
   if(position.type!=='OPCVM'||!(Number(position.qty)>0))return position;
   const fund=publishedFundFor(position.name,archive);
   if(!fund||!/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(fund.source))return position;
-  const latest=Object.entries(fund.values||{}).filter(([date,value])=>
-   validMasiDate(date)&&date<=today&&Number.isFinite(value)&&value>0
-  ).sort(([a],[b])=>a.localeCompare(b)).at(-1);
+  const latest=latestPublishedFundValue(fund,today);
   if(!latest)return position;
   const [date,value]=latest;
   const storedDate=[position.marketQuoteDate,position.sourceDate].map(positionDateIso).filter(Boolean).sort().at(-1);
@@ -1966,6 +1993,7 @@ async function loadPublishedFundValues(){
    }
    status.textContent='Aucune VL publiée plus récente que les VL enregistrées.';
   }
+  renderFundQuoteDetails();
   if(heatmapMode==='daily')renderFundChanges(true);
  }catch(error){
   status.textContent='Actualisation des VL indisponible. Les valeurs enregistrées restent affichées.';
@@ -3421,6 +3449,7 @@ function renderPositionResults(rows=positionResults()){
  }).join('')||'<tr><td colspan="9" class="empty">Aucun titre à afficher.</td></tr>';
 }
 function render(){
+ renderFundQuoteDetails();
  const results=positionResults();
  renderPositionResults(results);
  renderAnalysis();
