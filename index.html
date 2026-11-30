@@ -259,6 +259,24 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 @media(max-width:600px){#marketReviewTable thead th:first-child,#marketReviewTable tbody th[scope=row]{min-width:105px}}
 
 #portfolioFundChangeRows a,#portfolioFundChangeRows a:visited{color:var(--mint)}
+.holdings-ticker{margin-bottom:12px;min-width:0}
+.holdings-ticker[hidden],.holdings-ticker button[hidden]{display:none}
+.holdings-ticker-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.holdings-ticker-header h2{font-size:15px;margin:0}
+.holdings-ticker-viewport{overflow:hidden;container-type:inline-size}
+.holdings-ticker-track{display:flex;width:max-content;animation:holdings-scroll var(--ticker-duration,25s) linear infinite}
+.holdings-ticker-viewport:hover .holdings-ticker-track,.holdings-ticker-track[data-paused="true"]{animation-play-state:paused}
+.holdings-ticker-list{display:flex;align-items:center;gap:8px;padding:0 8px 0 0;margin:0;list-style:none;min-width:100cqw}
+.holdings-ticker-chip{flex:none;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:12px;white-space:nowrap}
+.holdings-ticker-chip strong{margin-right:7px}
+.holdings-ticker-chip span{margin-right:6px}
+.holdings-ticker-date{color:var(--muted);font-size:12px}
+@keyframes holdings-scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){
+ .holdings-ticker-viewport{overflow-x:auto}
+ .holdings-ticker-track{animation:none}
+ .holdings-ticker-list[aria-hidden="true"],.holdings-ticker button{display:none}
+}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="date">Version de travail · 16/11/2026 · PEA</span><span class="pill">PEA</span></div></header>
@@ -276,6 +294,15 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   </div>
 </details></div>
 <p id="wafaBridgeStatus" class="card small" role="status" hidden></p>
+<section class="card holdings-ticker" id="holdingsTicker" aria-labelledby="holdingsTickerTitle" hidden>
+ <div class="holdings-ticker-header">
+  <div><h2 id="holdingsTickerTitle">Actions du PEA</h2><div class="holdings-ticker-date" id="holdingsTickerDate"></div></div>
+  <button class="btn" type="button" onclick="toggleHoldingsTicker(this)">Pause</button>
+ </div>
+ <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
+  <ul class="holdings-ticker-list"></ul><ul class="holdings-ticker-list" aria-hidden="true"></ul>
+ </div></div>
+</section>
 <div class="portfolio-group">
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioKpis" aria-expanded="false" onclick="togglePortfolioGroup(this)">Situation du portefeuille</button>
  <div class="dash-kpis portfolio-group-content" id="portfolioKpis">
@@ -1642,6 +1669,7 @@ async function loadPublishedCloses(automatic=false){
   }
  }
  renderChart();
+ renderHoldingsTicker();
  if(heatmapMode==='daily')renderHeatmap();
  return automatic&&!message.startsWith('Cours déjà à jour')?
   'Actualisation automatique non effectuée. '+message+' Appuyez sur « Actualiser les cours et les VL » pour réessayer.':message;
@@ -1991,6 +2019,8 @@ function dailyHeatmapResults(){
   const prior=previous&&(publishedStockCloses[previous]?.[closingStockKey(p.name)]??officialClose(previous)??knownClose(previous)??localClose(previous));
   const result=p.type==='Action'&&close>0&&prior>0?(close-prior)*Number(p.qty):null;
   const row=rows.get(key)||{name:p.name,result:0};
+  row.close=Number(close)>0?Number(close):null;
+  row.percent=result===null?null:(close/prior-1)*100;
   row.result=row.result===null||result===null?null:row.result+result;
   rows.set(key,row);
  }
@@ -2103,6 +2133,45 @@ function renderFundChanges(daily){
  }).join('');
  document.getElementById('portfolioFundChangeRows').innerHTML=
   '<table><thead><tr><th>OPCVM</th><th>Dates des VL</th><th>Dernière VL</th><th>Variation</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function toggleHoldingsTicker(button){
+ const track=document.getElementById('holdingsTickerTrack');
+ const paused=track.dataset.paused!=='true';
+ track.dataset.paused=String(paused);
+ button.textContent=paused?'Reprendre':'Pause';
+}
+function renderHoldingsTicker(){
+ const host=document.getElementById('holdingsTicker');
+ const track=document.getElementById('holdingsTickerTrack');
+ const positions=state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0);
+ host.hidden=positions.length===0;
+ if(host.hidden)return;
+
+ const {rows,session}=dailyHeatmapResults();
+ const quotes=new Map(rows.map(row=>[quoteKey(row.name),row]));
+ const holdings=new Map();
+ for(const position of positions){
+  const key=quoteKey(position.name);
+  const holding=holdings.get(key)||{position,value:0};
+  holding.value+=portfolioPositionValue(position);
+  holdings.set(key,holding);
+ }
+ const chips=[...holdings.values()].sort((a,b)=>b.value-a.value).map(({position})=>{
+  const quote=quotes.get(quoteKey(position.name));
+  const price=quote?.close??position.price;
+  const percent=quote?.percent;
+  const variation=Number.isFinite(percent)?(percent>0?'+':'')+fmt(percent)+' %':'—';
+  const tone=percent>0?'positive':percent<0?'negative':'neutral';
+  return `<li class="holdings-ticker-chip"><strong>${esc(position.name)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
+ }).join('');
+ const [list,copy]=track.children;
+ if(list.innerHTML!==chips){
+  list.innerHTML=chips;
+  copy.innerHTML=chips;
+ }
+ track.style.setProperty('--ticker-duration',Math.max(20,holdings.size*5)+'s');
+ document.getElementById('holdingsTickerDate').textContent=session?
+  'Variation de la séance du '+formatPositionDate(session):'Variation de séance indisponible';
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
@@ -3259,6 +3328,7 @@ async function refreshAnalysisMarketBulletin(){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||!data.values||!/^https:\/\/www\.casablanca-bourse\.com\//.test(data.source))return;
   analysisMarketBulletin=data;
   renderAnalysis();
+  renderHoldingsTicker();
   if(heatmapMode==='daily')renderHeatmap();
  }catch(error){console.warn('Bulletin de marché indisponible',error);}
 }
@@ -3528,6 +3598,7 @@ function renderPositionResults(rows=positionResults()){
 }
 function render(){
  renderFundQuoteDetails();
+ renderHoldingsTicker();
  const results=positionResults();
  renderPositionResults(results);
  renderAnalysis();
