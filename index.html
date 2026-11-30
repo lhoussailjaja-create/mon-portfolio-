@@ -393,7 +393,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="card"><div class="card-title-row"><h3>Gains/pertes</h3><button class="btn" onclick="go('positions')">Voir les positions</button></div><div class="actions" role="group" aria-label="Période du résultat">
  <button type="button" class="chart-mode" data-heatmap-mode="daily" aria-pressed="false" onclick="setHeatmapMode('daily')">Résultat du jour</button>
  <button type="button" class="chart-mode active" data-heatmap-mode="total" aria-pressed="true" onclick="setHeatmapMode('total')">Résultat total</button>
-</div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><details id="portfolioHeatmapMissing" class="small hidden"><summary></summary><p></p></details><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p><details id="portfolioFundChanges" class="small hidden" open><summary>Variation des OPCVM · VL relevées</summary><div id="portfolioFundChangeRows" class="tablewrap"></div></details></div>
+</div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><details id="portfolioHeatmapMissing" class="small hidden"><summary></summary><p></p></details><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p><details id="portfolioFundChanges" class="small hidden" open><summary>Variation des OPCVM</summary><div id="portfolioFundChangeRows" class="tablewrap"></div></details></div>
  </div>
 </div>
 <div class="portfolio-group">
@@ -1563,9 +1563,7 @@ function openChartMasiComparison(){
 }
 let publishedMasiCloses={};
 let publishedStockCloses={};
-async function loadPublishedCloses(automatic=false){
- const savedBeforeFetch=localStorage.getItem(KEY);
- const read=async name=>{
+async function readPublishedMarketFile(name){
   const source='https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name;
   const locations=location.protocol==='file:'?[source]:[source,'./'+name];
   for(const url of locations){
@@ -1577,8 +1575,10 @@ async function loadPublishedCloses(automatic=false){
    }
   }
   throw Error('Clôtures indisponibles');
- };
- const [masi,stocks]=await Promise.allSettled([read('clotures-masi.json'),read('clotures-actions.json')]);
+}
+async function loadPublishedCloses(automatic=false){
+ const savedBeforeFetch=localStorage.getItem(KEY);
+ const [masi,stocks]=await Promise.allSettled([readPublishedMarketFile('clotures-masi.json'),readPublishedMarketFile('clotures-actions.json')]);
  if(masi.status==='fulfilled')publishedMasiCloses=validateMasiCloses(masi.value);
  if(stocks.status==='fulfilled'&&stocks.value&&typeof stocks.value==='object'){
   publishedStockCloses=Object.fromEntries(Object.entries(stocks.value)
@@ -1915,26 +1915,45 @@ function dailyHeatmapResults(){
  }
  return {rows:[...rows.values()],session,previous};
 }
+let publishedFundValues={};
+async function loadPublishedFundValues(){
+ try{
+  publishedFundValues=await readPublishedMarketFile('vl-opcvm.json')||{};
+  if(heatmapMode==='daily')renderFundChanges(true);
+ }catch(error){
+  console.warn('VL publiées indisponibles',error);
+ }
+}
 function renderFundChanges(daily){
  const panel=document.getElementById('portfolioFundChanges');
  const funds=state.positions.filter(position=>position.type==='OPCVM'&&Number(position.qty)>0);
  panel.classList.toggle('hidden',!daily||!funds.length);
  if(!daily||!funds.length)return;
  const history=recordAnalysisValues(funds,'OPCVM');
+ const today=tradeEntryToday();
+ const datedValues=values=>Object.entries(values||{})
+  .filter(([date,value])=>validMasiDate(date)&&date<=today&&Number.isFinite(value)&&value>0)
+  .sort(([a],[b])=>a.localeCompare(b));
  const rows=funds.map(position=>{
-  const observations=Object.entries(history[quoteKey(position.name)]||{})
-   .filter(([date,value])=>validMasiDate(date)&&Number.isFinite(value)&&value>0)
-   .sort(([a],[b])=>a.localeCompare(b));
+  const key=quoteKey(position.name);
+  const published=publishedFundValues[key];
+  const official=datedValues(published?.values);
+  const usePublished=official.length>=2;
+  const observations=usePublished?official:datedValues(history[key]);
   const latest=observations.at(-1),previous=observations.at(-2);
   const result=previous?(latest[1]-previous[1])*Number(position.qty):null;
   const interval=previous?formatPositionDate(previous[0])+' → '+formatPositionDate(latest[0]):
    latest?'Une seule VL relevée le '+formatPositionDate(latest[0]):'Aucune VL datée';
   const tone=result===null||result===0?'neutral':result>0?'positive':'negative';
   const amount=result===null?'—':(result>0?'+':'')+fmt(result)+' DH';
-  return '<tr><td>'+esc(position.name)+'</td><td>'+esc(interval)+'</td><td class="'+tone+'">'+esc(amount)+'</td></tr>';
+  const source=usePublished&&/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(published.source)?
+   '<a href="'+esc(published.source)+'" target="_blank" rel="noopener noreferrer">OPCVM.ma</a>':
+   latest?'Relevé':'—';
+  return '<tr><td>'+esc(position.name)+'</td><td>'+esc(interval)+'</td><td>'+
+   (latest?fmt(latest[1])+' DH':'—')+'</td><td class="'+tone+'">'+esc(amount)+'</td><td>'+source+'</td></tr>';
  }).join('');
  document.getElementById('portfolioFundChangeRows').innerHTML=
-  '<table><thead><tr><th>OPCVM</th><th>Dates des relevés</th><th>Variation</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  '<table><thead><tr><th>OPCVM</th><th>Dates des VL</th><th>Dernière VL</th><th>Variation</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
@@ -3859,6 +3878,7 @@ renderDividendAnalytics();
 refreshAnalysisPublications();
 refreshAnalysisMarketBulletin();
 refreshPeaQuotes(null,true);
+loadPublishedFundValues();
 refreshMarketOpportunities();
 function refreshVisibleAnalysis(){
  if(!document.hidden&&document.getElementById('analyse').classList.contains('active')){

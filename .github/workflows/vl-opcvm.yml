@@ -1,0 +1,29 @@
+name: Actualiser les VL des OPCVM
+on:
+  schedule:
+    - cron: '30 8 * * 1-5'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/vl-opcvm.yml'
+      - 'scripts/collecter_vl_opcvm.py'
+permissions:
+  contents: write
+concurrency: vl-opcvm
+jobs:
+  valeurs-liquidatives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire les valeurs liquidatives
+        run: python3 scripts/collecter_vl_opcvm.py
+      - name: Publier les nouvelles valeurs
+        run: |
+          git add vl-opcvm.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Actualiser les VL des OPCVM'
+          git pull --rebase
+          git push
