@@ -2245,7 +2245,14 @@ function renderHoldingsTicker(){
   copy.innerHTML=chips;
  }
  track.style.setProperty('--ticker-duration',Math.max(20,quotes.length*3)+'s');
- document.getElementById('holdingsTickerDate').textContent=quotes.length+' valeurs · Dernière séance disponible : '+formatPositionDate(session);
+ const importDates=state.positions
+  .filter(position=>position.type==='Action'&&/wafa/i.test(position.source||''))
+  .map(position=>positionDateIso(position.sourceDate)).filter(Boolean);
+ const peaDate=importDates.sort().at(-1);
+ const marketDate=quotes.length+' valeurs · Séance marché : '+formatPositionDate(session);
+ document.getElementById('holdingsTickerDate').textContent=peaDate
+  ?marketDate+' · Relevé PEA Wafa Bourse : '+formatPositionDate(peaDate)
+  :marketDate;
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
