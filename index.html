@@ -282,7 +282,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #portfolioChart.chart-curve{position:relative}
 .portfolio-chart-tooltip{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
 .portfolio-chart-tooltip span,.portfolio-chart-tooltip strong{display:block}
-.portfolio-chart-tooltip.chart-multiple-selection{max-height:7rem;overflow:auto;pointer-events:auto}
+.portfolio-chart-tooltip.chart-multiple-selection{pointer-events:none}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto;touch-action:pan-y}
 .chart-range-shade{fill:var(--mint);fill-opacity:.14;stroke:var(--mint);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
 </style></head>
@@ -1526,7 +1526,9 @@ function chartPerformance(rows,dividends,withDividends){
 }
 let chartMode='value',chartPeriod='1M',selectedChartSnapshot='';
 let chartDateSelection='pair';
+const selectedChartDates=new Set();
 function setChartDateSelection(mode){
+ if(chartDateSelection!==mode)selectedChartDates.clear();
  chartDateSelection=mode;
  selectedChartSnapshot='';
  document.querySelectorAll('[data-date-selection]').forEach(button=>{
@@ -1874,7 +1876,9 @@ function renderChart(){
  const points=el.querySelectorAll('.chart-snapshot-bar');
  const shade=svg.querySelector('.chart-range-shade');
  let drag=null,firstSelected=null,rangeShown=false,skipClick=false;
- const selectedDates=new Set();
+ const selectedDates=new Set(chartDateSelection==='multiple'
+  ? rows.flatMap((row,index)=>selectedChartDates.has(row.date)?[index]:[])
+  : []);
  const nearestIndex=x=>rows.reduce((best,_,index)=>
   Math.abs(pointX(index)-x)<Math.abs(pointX(best)-x)?index:best,0);
  const placeTooltip=(x,anchorY)=>{
@@ -1945,6 +1949,18 @@ function renderChart(){
   skipClick=false;
   event.stopPropagation();
  },true);
+ const showSelectedDates=index=>{
+  points.forEach((point,i)=>point.setAttribute('aria-pressed',String(selectedDates.has(i))));
+  tooltip.classList.toggle('chart-multiple-selection',selectedDates.size>0);
+  if(!selectedDates.size){tooltip.hidden=true;return;}
+  const chosen=[...selectedDates].sort((a,b)=>a-b);
+  const heading=isValue?'Valorisation':'Gain / Perte';
+  tooltip.innerHTML='<strong>'+heading+' · '+chosen.length+' date'+(chosen.length===1?'':'s')+'</strong>'+
+   chosen.map(i=>'<span>'+dateFormat.format(Date.parse(rows[i].date))+' · '+fmt(plotted[i])+' DH</span>').join('');
+  const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
+  placeTooltip(plot.left-bounds.left+pointX(index)*plot.width/w,
+   plot.top-bounds.top+y(plotted[index])*plot.height/h);
+ };
  points.forEach((bar,index)=>{
   const row=rows[index];
   const showTooltip=(selecting=false)=>{
@@ -1964,18 +1980,12 @@ function renderChart(){
   bar.addEventListener('blur',()=>{if(!rangeShown&&firstSelected===null&&!selectedDates.size)tooltip.hidden=true;});
   const select=()=>{
    if(chartDateSelection==='multiple'){
-    if(selectedDates.has(index))selectedDates.delete(index);
-    else selectedDates.add(index);
-    points.forEach((point,i)=>point.setAttribute('aria-pressed',String(selectedDates.has(i))));
-    tooltip.classList.toggle('chart-multiple-selection',selectedDates.size>0);
-    if(!selectedDates.size){tooltip.hidden=true;return;}
-    const chosen=[...selectedDates].sort((a,b)=>a-b);
-    const heading=isValue?'Valorisation':'Gain / Perte';
-    tooltip.innerHTML='<strong>'+heading+' · '+chosen.length+' date'+(chosen.length===1?'':'s')+'</strong>'+
-     chosen.map(i=>'<span>'+dateFormat.format(Date.parse(rows[i].date))+' · '+fmt(plotted[i])+' DH</span>').join('');
-    const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
-    placeTooltip(plot.left-bounds.left+pointX(index)*plot.width/w,
-     plot.top-bounds.top+y(plotted[index])*plot.height/h);
+    if(selectedDates.delete(index))selectedChartDates.delete(row.date);
+    else {
+     selectedDates.add(index);
+     selectedChartDates.add(row.date);
+    }
+    showSelectedDates(index);
     return;
    }
    if(firstSelected!==null&&firstSelected!==index){
@@ -1994,8 +2004,9 @@ function renderChart(){
   bar.addEventListener('keydown',event=>{
    if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}
   });
-  bar.setAttribute('aria-pressed',String(row.date===selectedChartSnapshot));
+  bar.setAttribute('aria-pressed',String(chartDateSelection!=='multiple'&&row.date===selectedChartSnapshot));
  });
+ if(selectedDates.size)showSelectedDates([...selectedDates].at(-1));
 
 }
 let heatmapMode='total';
