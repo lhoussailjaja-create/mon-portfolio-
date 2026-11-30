@@ -484,7 +484,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details>
 <details class="card" id="positionsRegister">
  <summary class="btn"><span class="positions-show">Afficher les positions</span><span class="positions-hide">Masquer les positions</span></summary>
- <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Valorisation</th><th>Cours d’achat</th><th>Valeur d’achat</th><th>Performance</th><th>+/- latent</th><th>Frais achat</th><th>Poids</th><th>Action</th></tr></thead><tbody id="positionRows"><tr><td colspan="12" class="empty">Les positions détaillées seront chargées depuis le relevé Titres après validation de l’importateur.</td></tr></tbody></table></div><p class="small">Les données absentes restent vides. Les OPCVM sont identifiés séparément des actions. Les lignes synchronisées conservent la valorisation et le +/- latent du relevé source.</p>
+ <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Valorisation</th><th>Cours d’achat</th><th>Valeur d’achat</th><th>Performance</th><th>+/- latent</th><th>Frais achat</th><th>Poids</th><th>Dividendes</th><th>Résultat total</th><th>Action</th></tr></thead><tbody id="positionRows"><tr><td colspan="14" class="empty">Les positions détaillées seront chargées depuis le relevé Titres après validation de l’importateur.</td></tr></tbody></table></div><p class="small">Les données absentes restent vides. Les OPCVM sont identifiés séparément des actions. Les lignes synchronisées conservent la valorisation et le +/- latent du relevé source.</p>
 </details></section>
 <section class="page" id="analyse">
  <div class="pagehead"><div><h2>Analyse</h2><p id="analysisDate"></p></div></div>
@@ -3650,19 +3650,19 @@ function orderPositionRows(rows){
  };
  return [...rows].sort((a,b)=>rank(a)-rank(b));
 }
-function positionResults(){
- const rows=new Map();
- const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
- const keyFor=name=>{
+function positionResultKey(name){
   const key=quoteKey(name||'');
   return isBcpName(key)?'BCP':({
    'AKT':'AKDITAL','ITTISSALAT AL MAGH':'ITISSALAT AL MAGHRIB',
    'SODEP MARSA':'MARSA MAROC','SOCIETE D EXPLOITATION DES PORTS MARSA MAROC':'MARSA MAROC',
    'TOTALENERGIES MARKETING MAROC':'TOTALENERGIES MAROC'
   })[key]||key;
- };
+}
+function positionResults(){
+ const rows=new Map();
+ const number=value=>value==null||value===''||!Number.isFinite(Number(value))?null:Number(value);
  const entry=name=>{
-  const key=keyFor(name);
+  const key=positionResultKey(name);
   if(!rows.has(key))rows.set(key,{name,type:null,qty:0,cost:0,purchaseValue:0,quote:null,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
   return rows.get(key);
  };
@@ -3707,6 +3707,12 @@ function positionResults(){
    (row.latent??0)+(row.knownRealized??0)+row.dividends:null
  }));
 }
+function positionTotalResultCell(row){
+ const value=row?.total??row?.partialTotal;
+ const tone=value>0?'positive':value<0?'negative':'';
+ const amount=Number.isFinite(value)?(value>0?'+':'')+fmt(value)+' DH':'—';
+ return `<td class="${tone}">${amount}${row?.total===null&&Number.isFinite(value)?' <small class="small">Partiel</small>':''}</td>`;
+}
 function renderPositionResults(rows=positionResults()){
  const amount=(value,signed=false)=>value===null?'—':(signed&&value>0?'+':'')+fmt(value)+' DH';
  const resultCell=value=>`<td class="${value===null||value===0?'':value>0?'positive':'negative'}">${amount(value,true)}</td>`;
@@ -3717,7 +3723,7 @@ function renderPositionResults(rows=positionResults()){
   const latent=held?row.latent:null;
   const realized=row.sale?row.realized:null;
    const status=held?'':row.appliedSale?' <small class="tag">Vendu</small>':' <small class="tag">Vente au journal</small>';
-  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.quote)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${row.total===null&&row.partialTotal!==null?`<td>${amount(row.partialTotal,true)} <small class="small">Partiel</small></td>`:resultCell(row.total)}</tr>`;
+  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${fmt(row.qty,3)}</td><td>${amount(held?row.cost:null)}</td><td>${amount(row.quote)}</td><td>${amount(row.value)}</td>${resultCell(latent)}${resultCell(realized)}<td>${amount(row.dividends)}</td>${positionTotalResultCell(row)}</tr>`;
  }).join('')||'<tr><td colspan="9" class="empty">Aucun titre à afficher.</td></tr>';
 }
 function render(){
@@ -3736,10 +3742,11 @@ function render(){
  const totalPositions=state.positions.reduce((sum,position)=>sum+portfolioPositionValue(position),0);
  document.getElementById('positionsTotalValue').textContent=state.positions.length?fmt(totalPositions)+' DH':'—';
  document.getElementById('positionsTotalUpdatedAt').textContent=portfolioUpdateLabel(positionTotalSourceDate(state.positions));
+ const resultByTitle=new Map(results.filter(row=>row.qty>0).map(row=>[positionResultKey(row.name),row]));
  const purchaseFeeJournal=state.operations||[];
  const purchaseFeeDuplicate=findBcpJournalDuplicate(purchaseFeeJournal);
  const purchaseFeeOperations=reconcileWafaJournalRows(purchaseFeeJournal.filter(row=>row!==purchaseFeeDuplicate));
- if(!state.positions.length){tbody.innerHTML='<tr><td colspan="12" class="empty">Aucune position détaillée enregistrée dans cette nouvelle base.</td></tr>'}else{tbody.innerHTML=orderPositionRows(state.positions).map(p=>{const val=p.importedValue!==null&&p.importedValue!==undefined&&Number.isFinite(Number(p.importedValue))?Number(p.importedValue):(p.price===null||p.price===undefined?'':p.qty*p.price),pl=p.sourcePl!==null&&p.sourcePl!==undefined&&Number.isFinite(Number(p.sourcePl))?Number(p.sourcePl):(p.cmp===null||p.cmp===undefined||p.price===null?'':(p.price-p.cmp)*p.qty-(Number(p.buyFees)||0)),weight=val===''||totalPositions===0?'':(val/totalPositions*100);const purchaseFees=displayPositionPurchaseFees(p,purchaseFeeOperations);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="tag">${esc(p.type)}</span></td><td>${fmt(p.qty,3)}</td><td>${p.price===null||p.price===undefined?'—':fmt(p.price)}</td><td>${val===''?'—':fmt(val)+' DH'}</td><td>${p.cmp===null||p.cmp===undefined?'—':fmt(p.cmp)}</td><td>${formatPurchaseValue(positionPurchaseValue(p))}</td><td class="${p.sourcePerf===null||p.sourcePerf===undefined?'':Number(p.sourcePerf)>=0?'positive':'negative'}">${p.sourcePerf===null||p.sourcePerf===undefined?'—':fmt(p.sourcePerf)+'%'}</td><td class="${pl===''?'':pl>=0?'positive':'negative'}">${pl===''?'—':fmt(pl)+' DH'}</td><td>${formatPurchaseValue(purchaseFees)}</td><td>${p.sourceWeight!==null&&p.sourceWeight!==undefined?fmt(p.sourceWeight)+'%':weight===''?'—':fmt(weight)+'%'}</td><td><button class="btn danger" onclick="deletePosition('${p.id}')">Supprimer</button></td></tr>`}).join('')}
+ if(!state.positions.length){tbody.innerHTML='<tr><td colspan="14" class="empty">Aucune position détaillée enregistrée dans cette nouvelle base.</td></tr>'}else{tbody.innerHTML=orderPositionRows(state.positions).map(p=>{const val=p.importedValue!==null&&p.importedValue!==undefined&&Number.isFinite(Number(p.importedValue))?Number(p.importedValue):(p.price===null||p.price===undefined?'':p.qty*p.price),pl=p.sourcePl!==null&&p.sourcePl!==undefined&&Number.isFinite(Number(p.sourcePl))?Number(p.sourcePl):(p.cmp===null||p.cmp===undefined||p.price===null?'':(p.price-p.cmp)*p.qty-(Number(p.buyFees)||0)),weight=val===''||totalPositions===0?'':(val/totalPositions*100);const purchaseFees=displayPositionPurchaseFees(p,purchaseFeeOperations);const titleKey=positionResultKey(p.name),result=resultByTitle.get(titleKey);resultByTitle.delete(titleKey);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="tag">${esc(p.type)}</span></td><td>${fmt(p.qty,3)}</td><td>${p.price===null||p.price===undefined?'—':fmt(p.price)}</td><td>${val===''?'—':fmt(val)+' DH'}</td><td>${p.cmp===null||p.cmp===undefined?'—':fmt(p.cmp)}</td><td>${formatPurchaseValue(positionPurchaseValue(p))}</td><td class="${p.sourcePerf===null||p.sourcePerf===undefined?'':Number(p.sourcePerf)>=0?'positive':'negative'}">${p.sourcePerf===null||p.sourcePerf===undefined?'—':fmt(p.sourcePerf)+'%'}</td><td class="${pl===''?'':pl>=0?'positive':'negative'}">${pl===''?'—':fmt(pl)+' DH'}</td><td>${formatPurchaseValue(purchaseFees)}</td><td>${p.sourceWeight!==null&&p.sourceWeight!==undefined?fmt(p.sourceWeight)+'%':weight===''?'—':fmt(weight)+'%'}</td><td>${formatPurchaseValue(result?.dividends)}</td>${positionTotalResultCell(result)}<td><button class="btn danger" onclick="deletePosition('${p.id}')">Supprimer</button></td></tr>`}).join('')}
  const confirmedDividends=state.dividends.filter(dividendIsConfirmed);const received=confirmedDividends.filter(d=>d.status==='Perçu').reduce((s,d)=>s+(Number(d.amount)||0),0),forecast=confirmedDividends.filter(d=>d.status==='Prévisionnel').reduce((s,d)=>s+(Number(d.amount)||0),0);
  renderDashboardMetrics(received);
  document.getElementById('dReceived').textContent=fmt(received)+' DH';document.getElementById('dForecast').textContent=fmt(forecast)+' DH';document.getElementById('dCount').textContent=confirmedDividends.length;
