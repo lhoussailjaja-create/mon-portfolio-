@@ -393,7 +393,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="card"><div class="card-title-row"><h3>Gains/pertes</h3><button class="btn" onclick="go('positions')">Voir les positions</button></div><div class="actions" role="group" aria-label="Période du résultat">
  <button type="button" class="chart-mode" data-heatmap-mode="daily" aria-pressed="false" onclick="setHeatmapMode('daily')">Résultat du jour</button>
  <button type="button" class="chart-mode active" data-heatmap-mode="total" aria-pressed="true" onclick="setHeatmapMode('total')">Résultat total</button>
-</div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><details id="portfolioHeatmapMissing" class="small hidden"><summary></summary><p></p></details><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p></div>
+</div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><details id="portfolioHeatmapMissing" class="small hidden"><summary></summary><p></p></details><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p><details id="portfolioFundChanges" class="small hidden" open><summary>Variation des OPCVM · VL relevées</summary><div id="portfolioFundChangeRows" class="tablewrap"></div></details></div>
  </div>
 </div>
 <div class="portfolio-group">
@@ -1851,7 +1851,7 @@ function dailyHeatmapResults(){
  if(session===publishedDates.at(-1)&&publishedDates.length>=2)previous=publishedDates.at(-2);
  const rows=new Map();
  for(const p of state.positions){
-  if(!(Number(p.qty)>0))continue;
+  if(!(Number(p.qty)>0)||p.type==='OPCVM')continue;
   const key=quoteKey(p.name);
   const officialClose=date=>{
    const quote=date===bulletin?.date?bulletin?.values?.[key]:bulletin?.history?.[date]?.[key];
@@ -1875,10 +1875,32 @@ function dailyHeatmapResults(){
  }
  return {rows:[...rows.values()],session,previous};
 }
+function renderFundChanges(daily){
+ const panel=document.getElementById('portfolioFundChanges');
+ const funds=state.positions.filter(position=>position.type==='OPCVM'&&Number(position.qty)>0);
+ panel.classList.toggle('hidden',!daily||!funds.length);
+ if(!daily||!funds.length)return;
+ const history=recordAnalysisValues(funds,'OPCVM');
+ const rows=funds.map(position=>{
+  const observations=Object.entries(history[quoteKey(position.name)]||{})
+   .filter(([date,value])=>validMasiDate(date)&&Number.isFinite(value)&&value>0)
+   .sort(([a],[b])=>a.localeCompare(b));
+  const latest=observations.at(-1),previous=observations.at(-2);
+  const result=previous?(latest[1]-previous[1])*Number(position.qty):null;
+  const interval=previous?formatPositionDate(previous[0])+' → '+formatPositionDate(latest[0]):
+   latest?'Une seule VL relevée le '+formatPositionDate(latest[0]):'Aucune VL datée';
+  const tone=result===null||result===0?'neutral':result>0?'positive':'negative';
+  const amount=result===null?'—':(result>0?'+':'')+fmt(result)+' DH';
+  return '<tr><td>'+esc(position.name)+'</td><td>'+esc(interval)+'</td><td class="'+tone+'">'+esc(amount)+'</td></tr>';
+ }).join('');
+ document.getElementById('portfolioFundChangeRows').innerHTML=
+  '<table><thead><tr><th>OPCVM</th><th>Dates des relevés</th><th>Variation</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
  if(!host)return;
  const daily=heatmapMode==='daily';
+ renderFundChanges(daily);
  const data=daily?dailyHeatmapResults():null;
  document.getElementById('portfolioHeatmapCaption').textContent=daily?
   (data.session?'Séance du '+formatPositionDate(data.session)+' comparée à la clôture du '+formatPositionDate(data.previous)+'. Les titres sans résultat figurent sous les carrés.':'Cours de clôture indisponibles.'):
