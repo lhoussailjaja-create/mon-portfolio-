@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-11-28T23:30:55+00:00",
-  "last_success_at": "2026-11-28T23:30:55+00:00",
+  "checked_at": "2026-11-30T21:36:58+00:00",
+  "last_success_at": "2026-11-30T21:36:58+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -219,6 +219,216 @@
       "title": "Unimer - CP relatif aux indicateurs du 3ème trimestre 2026",
       "published_on": "2026-11-23",
       "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Atlanta_acquisition_BMCI.pdf",
+      "title": "AtlantaSanad - CP suite à l'acquisition de la BMCI par Holmarcom Finance Company",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Dari_Couspate_T3_26.pdf",
+      "title": "Dari Couspate - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Stroc_industrie_T3_26.pdf",
+      "title": "Stroc Industrie - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Cosumar_T3_26.pdf",
+      "title": "Cosumar - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_CTM_T3_26.pdf",
+      "title": "CTM - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Al_Darna_T3_26.pdf",
+      "title": "Alliances Darna - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Wafa_Assurance_T3_26.pdf",
+      "title": "Wafa Assurance - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_S2M_T3_26.pdf",
+      "title": "S2M - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_SGTM_T3_26.pdf",
+      "title": "SGTM - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Jaida_T3_26_0.pdf",
+      "title": "Jaida - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Balima_T3_26.pdf",
+      "title": "Balima - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_BCP_EO_PP_1_milliards_dhs.pdf",
+      "title": "BCP - CP relatif à une émission obligataire subordonnée par placement privé d'un montant de 1 milliard de dhs",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_ADM_T3_26.pdf",
+      "title": "ADM - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_CMT_T3_26.pdf",
+      "title": "CMT - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Auto_Nejma_T3_26.pdf",
+      "title": "Auto Nejma - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Laprophan_T3_26.pdf",
+      "title": "Laprophan - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Wafabail_T3_26.pdf",
+      "title": "Wafabail - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_RCI_Finance_Maroc_T3_2026.pdf",
+      "title": "RCI Finance Maroc - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_ALM_T3_26.pdf",
+      "title": "Aluminium du Maroc - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_ADI_T3_26.pdf",
+      "title": "ADI - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Maghreb_Steel_T3_26.pdf",
+      "title": "Maghreb Steel - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_BMCI_acquisition_Holmarcom.pdf",
+      "title": "BMCI - CP relatif à l'acquisition de l'intégralité de la participation de BNP Paribas par Holmarcom Finance Company",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_ONCF_T3_26.pdf",
+      "title": "ONCF - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_ANP_T3_26.pdf",
+      "title": "ANP - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_MOX_T3_26.pdf",
+      "title": "Maghreb Oxygène - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_AFG_T3_26.pdf",
+      "title": "Afriquia Gaz - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Fenie_Brossette_T3_26.pdf",
+      "title": "Fénié Brossette - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Total_T3_26.pdf",
+      "title": "TotalEnergies Marketing Maroc - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_OCP_T3_26.pdf",
+      "title": "OCP - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-11-30T21:36:58+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_SBM_T3_26.pdf",
+      "title": "SBM - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
     }
   ],
   "net_debt": {
@@ -373,6 +583,12 @@
       "percent": 17.3,
       "published_on": "2026-11-25",
       "url": "https://www.ammc.ma/sites/default/files/CP_LabelVie_T3_26.pdf"
+    },
+    "LAPROPHAN": {
+      "kind": "revenue",
+      "percent": 57.0,
+      "published_on": "2026-11-30",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Laprophan_T3_26.pdf"
     }
   }
 }
