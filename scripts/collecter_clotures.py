@@ -1,10 +1,13 @@
 """Archive dated market closes from the Casablanca Stock Exchange bulletin."""
 import json
 import re
+import ssl
 import subprocess
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -45,6 +48,62 @@ def parse_bulletin(document, day):
     return number(masi.pop()), stocks
 
 
+def verified_bourse_context():
+    """Build a trusted chain if the bulletin server omits its issuer."""
+    context = ssl.create_default_context()
+    url = "https://www.casablanca-bourse.com/"
+    try:
+        with urlopen(url, context=context, timeout=15):
+            return context
+    except HTTPError:
+        return context  # The TLS handshake succeeded.
+    except URLError as error:
+        if not isinstance(error.reason, ssl.SSLCertVerificationError):
+            raise
+
+    host = urlsplit(url).hostname
+    handshake = subprocess.run(
+        ["openssl", "s_client", "-connect", f"{host}:443", "-servername", host, "-showcerts"],
+        input=b"", capture_output=True, timeout=15,
+    )
+    certificate = re.search(rb"-----BEGIN CERTIFICATE-----.*?-----END CERTIFICATE-----",
+                            handshake.stdout, re.S)
+    if not certificate:
+        raise ValueError("Certificat public de la Bourse introuvable")
+    metadata = subprocess.run(
+        ["openssl", "x509", "-noout", "-issuer", "-ext", "authorityInfoAccess"],
+        input=certificate[0], capture_output=True, check=True,
+    ).stdout.decode()
+    match = re.search(r"CA Issuers - URI:(\S+)", metadata)
+    if not match:
+        raise ValueError(f"Certificat émetteur introuvable : {metadata.splitlines()[0]}")
+    issuer_url = match[1]
+    issuer = urlsplit(issuer_url)
+    trusted_domains = ("digicert.com", "sectigo.com", "globalsign.com",
+                       "entrust.net", "usertrust.com", "comodoca.com", "letsencrypt.org",
+                       "godaddy.com", "starfieldtech.com", "geotrust.com", "amazontrust.com")
+    if not issuer.hostname or issuer.scheme not in ("http", "https") or not any(
+        issuer.hostname == domain or issuer.hostname.endswith("." + domain)
+        for domain in trusted_domains
+    ):
+        raise ValueError(f"Hôte du certificat émetteur non reconnu : {issuer.hostname}")
+
+    raw_issuer = subprocess.run(
+        ["curl", "--fail", "--silent", "--show-error", "--max-time", "15",
+         "--max-filesize", "1048576", issuer_url], capture_output=True, check=True,
+    ).stdout
+    encoding = "PEM" if raw_issuer.startswith(b"-----BEGIN CERTIFICATE-----") else "DER"
+    pem = subprocess.run(["openssl", "x509", "-inform", encoding, "-outform", "PEM"],
+                         input=raw_issuer, capture_output=True, check=True).stdout
+    with tempfile.TemporaryDirectory() as directory:
+        intermediate = Path(directory) / "issuer.pem"
+        intermediate.write_bytes(pem)
+        subprocess.run(["openssl", "verify", str(intermediate)], check=True)
+    context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    context.load_verify_locations(cadata=pem.decode("ascii"))
+    return context
+
+
 def read_archive(path):
     return json.loads(path.read_text()) if path.exists() else {}
 
@@ -53,6 +112,7 @@ def main():
     closes = read_archive(MASI_FILE)
     stock_sessions = read_archive(STOCKS_FILE)
     today = datetime.now(ZoneInfo("Africa/Casablanca")).date()
+    context = verified_bourse_context()
     for offset in reversed(range(10)):
         day = today - timedelta(days=offset)
         key = day.isoformat()
@@ -60,7 +120,7 @@ def main():
             continue
         url = f"https://www.casablanca-bourse.com/sites/default/files/bulletins/{day:%Y-%m}/fr/BCFR_{day:%Y%m%d}.pdf"
         try:
-            with urlopen(Request(url, headers={"User-Agent": "Mon-Portfolio-MASI/1.0"}), timeout=20) as response:
+            with urlopen(Request(url, headers={"User-Agent": "Mon-Portfolio-MASI/1.0"}), timeout=20, context=context) as response:
                 pdf = response.read(12_000_000)
         except HTTPError as error:
             if error.code in (404, 410):
