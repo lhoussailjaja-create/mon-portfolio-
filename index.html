@@ -2230,12 +2230,19 @@ function validateWafaMarket(data){
  const captured=Date.parse(data?.capturedAt);
  if(!Number.isFinite(captured)||captured>Date.now()+60000||
     !Array.isArray(data.quotes)||data.quotes.length<5||data.quotes.length>200)return null;
- const quotes=data.quotes.filter(row=>typeof row?.name==='string'&&row.name.trim()&&row.name.length<=100&&
-  typeof row.symbol==='string'&&row.symbol.length<=20&&
-  (row.price===null||(Number.isFinite(row.price)&&row.price>0))&&
-  (row.change===null||Number.isFinite(row.change)));
- const identities=new Set(quotes.map(row=>quoteKey(row.symbol||row.name)));
- if(quotes.length!==data.quotes.length||identities.size!==quotes.length||quotes.filter(row=>row.price>0).length<5)return null;
+ const byIdentity=new Map();
+ for(const row of data.quotes){
+  if(typeof row?.name!=='string'||!row.name.trim())continue;
+  const name=row.name.trim().replace(/\s+/g,' ').slice(0,100);
+  const symbol=typeof row.symbol==='string'?row.symbol.trim().slice(0,20):'';
+  const identity=quoteKey(symbol||name);
+  if(!identity)continue;
+  const price=Number.isFinite(row.price)&&row.price>0?row.price:null;
+  const change=Number.isFinite(row.change)?row.change:null;
+  if(!byIdentity.has(identity)||price!==null)byIdentity.set(identity,{name,symbol,price,change});
+ }
+ const quotes=[...byIdentity.values()];
+ if(quotes.filter(row=>row.price>0).length<5)return null;
  return {capturedAt:new Date(captured).toISOString(),quotes};
 }
 let wafaMarket=null;
