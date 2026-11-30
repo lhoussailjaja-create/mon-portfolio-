@@ -484,7 +484,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details>
 <details class="card" id="positionsRegister">
  <summary class="btn"><span class="positions-show">Afficher les positions</span><span class="positions-hide">Masquer les positions</span></summary>
- <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Valorisation</th><th>Cours d’achat</th><th>Valeur d’achat</th><th>Performance</th><th>+/- latent</th><th>Frais achat</th><th>Poids</th><th>Dividendes</th><th>Résultat total</th><th>Action</th></tr></thead><tbody id="positionRows"><tr><td colspan="14" class="empty">Les positions détaillées seront chargées depuis le relevé Titres après validation de l’importateur.</td></tr></tbody></table></div><p class="small">Les données absentes restent vides. Les OPCVM sont identifiés séparément des actions. Les lignes synchronisées conservent la valorisation et le +/- latent du relevé source.</p>
+ <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Valeur d’achat</th><th>Performance</th><th>+/- latent</th><th>Poids</th><th>Dividendes</th><th>Résultat total</th><th>Action</th></tr></thead><tbody id="positionRows"><tr><td colspan="13" class="empty">Les positions détaillées seront chargées depuis le relevé Titres après validation de l’importateur.</td></tr></tbody></table></div><p class="small">Les données absentes restent vides. Les OPCVM sont identifiés séparément des actions. Les lignes synchronisées conservent la valorisation et le +/- latent du relevé source.</p>
 </details></section>
 <section class="page" id="analyse">
  <div class="pagehead"><div><h2>Analyse</h2><p id="analysisDate"></p></div></div>
@@ -2038,66 +2038,6 @@ function wafaFundPurchaseKey(name){
   'WG LOW VOLATILITY':'WG LOW VOLATILITY FACTOR FUND'
  };
  return aliases[label]||label;
-}
-function wafaPositionPurchaseFees(position,operations){
- const keyFor=position.type==='OPCVM'?wafaFundPurchaseKey:closingStockKey;
- const key=keyFor(position.name);
- if(state.positions.filter(row=>keyFor(row.name)===key).length!==1)return null;
- const trades=operations.filter(row=>row?.name&&keyFor(row.name)===key);
- const sales=trades.filter(row=>journalSale(row)||/^RACHAT(?: (?:D |DE |D UN )?OPCVM)?$/.test(quoteKey(row.type||'')));
- if(sales.some(row=>!validMasiDate(row.date)))return null;
- const lastSale=sales.map(row=>row.date).sort().at(-1);
- const purchases=trades.filter(row=>/^(?:ACHAT|SOUSCRIPTION)(?: (?:AUX |D |DE |D UN )?OPCVM)?$/.test(quoteKey(row.type||'')));
- if(lastSale&&purchases.some(row=>!validMasiDate(row.date)))return null;
- let eligible=purchases.filter(row=>!lastSale||row.date>=lastSale);
- if(key==='WG LOW VOLATILITY FACTOR FUND'&&eligible.length===2){
-  const [first,second]=eligible.map(row=>row.brokerRecord||row);
-  const label=row=>quoteKey(row.name||'').replace(/^(?:FCP|SICAV) /,'');
-  const names=new Set([label(first),label(second)]);
-  // Wafa can export this subscription under both shortened names in a single history.
-  if(names.has('WG LOW')&&names.has('WG LOW VOLATIL')&&validMasiDate(first.date)&&
-    operationFingerprint({...first,name:key})===operationFingerprint({...second,name:key})&&
-    first.fees!=null&&parseWafaNumber(first.fees)===parseWafaNumber(second.fees)){
-   eligible=eligible.slice(0,1);
-  }
- }
- const cost=positionPurchaseValue(position);
- if(cost===null)return null;
- const match=rows=>{
-  let quantity=0,gross=0,fees=0,net=0;
-  for(const row of rows){
-   const source=row.brokerRecord||row;
-   const qty=parseWafaNumber(source.qty??row.qty),price=parseWafaNumber(source.price??row.price);
-   const fee=statementPurchaseFees(parseWafaNumber(source.fees));
-   if(!(qty>0)||!(price>0)||fee===null)return null;
-   quantity+=qty;
-   gross+=qty*price;
-   fees+=Math.round(fee*100);
-   net+=Math.abs(parseWafaNumber(source.net)??(qty*price+fee));
-  }
-  const tolerance=0.02+quantity*0.005;
-  return Math.abs(quantity-Number(position.qty))<=0.00001&&
-   [gross,gross+fees/100,net].some(amount=>Math.abs(amount-cost)<=tolerance)?fees/100:null;
- };
- const all=match(eligible);
- if(all!==null)return all;
- if(eligible.some(row=>!validMasiDate(row.date)))return null;
- const dates=[...new Set(eligible.map(row=>row.date))].sort().reverse();
- const recent=[];
- let quantity=0;
- for(const date of dates){
-  const day=eligible.filter(row=>row.date===date);
-  recent.push(...day);
-  quantity+=day.reduce((sum,row)=>sum+Number(row.brokerRecord?.qty??row.qty),0);
-  if(quantity>=Number(position.qty)-0.00001)return match(recent);
- }
- return null;
-}
-function displayPositionPurchaseFees(position,operations){
- const journalFees=wafaPositionPurchaseFees(position,operations);
- return position.source==='Wafa Bourse · liaison navigateur'
-  ?journalFees??position.buyFees
-  :position.buyFees??journalFees;
 }
 function formatPurchaseValue(value){
  return Number.isFinite(value)?fmt(value)+' DH':'—';
@@ -3743,10 +3683,7 @@ function render(){
  document.getElementById('positionsTotalValue').textContent=state.positions.length?fmt(totalPositions)+' DH':'—';
  document.getElementById('positionsTotalUpdatedAt').textContent=portfolioUpdateLabel(positionTotalSourceDate(state.positions));
  const resultByTitle=new Map(results.filter(row=>row.qty>0).map(row=>[positionResultKey(row.name),row]));
- const purchaseFeeJournal=state.operations||[];
- const purchaseFeeDuplicate=findBcpJournalDuplicate(purchaseFeeJournal);
- const purchaseFeeOperations=reconcileWafaJournalRows(purchaseFeeJournal.filter(row=>row!==purchaseFeeDuplicate));
- if(!state.positions.length){tbody.innerHTML='<tr><td colspan="14" class="empty">Aucune position détaillée enregistrée dans cette nouvelle base.</td></tr>'}else{tbody.innerHTML=orderPositionRows(state.positions).map(p=>{const val=p.importedValue!==null&&p.importedValue!==undefined&&Number.isFinite(Number(p.importedValue))?Number(p.importedValue):(p.price===null||p.price===undefined?'':p.qty*p.price),pl=p.sourcePl!==null&&p.sourcePl!==undefined&&Number.isFinite(Number(p.sourcePl))?Number(p.sourcePl):(p.cmp===null||p.cmp===undefined||p.price===null?'':(p.price-p.cmp)*p.qty-(Number(p.buyFees)||0)),weight=val===''||totalPositions===0?'':(val/totalPositions*100);const purchaseFees=displayPositionPurchaseFees(p,purchaseFeeOperations);const titleKey=positionResultKey(p.name),result=resultByTitle.get(titleKey);resultByTitle.delete(titleKey);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="tag">${esc(p.type)}</span></td><td>${fmt(p.qty,3)}</td><td>${p.price===null||p.price===undefined?'—':fmt(p.price)}</td><td>${val===''?'—':fmt(val)+' DH'}</td><td>${p.cmp===null||p.cmp===undefined?'—':fmt(p.cmp)}</td><td>${formatPurchaseValue(positionPurchaseValue(p))}</td><td class="${p.sourcePerf===null||p.sourcePerf===undefined?'':Number(p.sourcePerf)>=0?'positive':'negative'}">${p.sourcePerf===null||p.sourcePerf===undefined?'—':fmt(p.sourcePerf)+'%'}</td><td class="${pl===''?'':pl>=0?'positive':'negative'}">${pl===''?'—':fmt(pl)+' DH'}</td><td>${formatPurchaseValue(purchaseFees)}</td><td>${p.sourceWeight!==null&&p.sourceWeight!==undefined?fmt(p.sourceWeight)+'%':weight===''?'—':fmt(weight)+'%'}</td><td>${formatPurchaseValue(result?.dividends)}</td>${positionTotalResultCell(result)}<td><button class="btn danger" onclick="deletePosition('${p.id}')">Supprimer</button></td></tr>`}).join('')}
+ if(!state.positions.length){tbody.innerHTML='<tr><td colspan="13" class="empty">Aucune position détaillée enregistrée dans cette nouvelle base.</td></tr>'}else{tbody.innerHTML=orderPositionRows(state.positions).map(p=>{const val=p.importedValue!==null&&p.importedValue!==undefined&&Number.isFinite(Number(p.importedValue))?Number(p.importedValue):(p.price===null||p.price===undefined?'':p.qty*p.price),pl=p.sourcePl!==null&&p.sourcePl!==undefined&&Number.isFinite(Number(p.sourcePl))?Number(p.sourcePl):(p.cmp===null||p.cmp===undefined||p.price===null?'':(p.price-p.cmp)*p.qty-(Number(p.buyFees)||0)),weight=val===''||totalPositions===0?'':(val/totalPositions*100);const titleKey=positionResultKey(p.name),result=resultByTitle.get(titleKey);resultByTitle.delete(titleKey);return `<tr><td><b>${esc(p.name)}</b></td><td><span class="tag">${esc(p.type)}</span></td><td>${fmt(p.qty,3)}</td><td>${p.price===null||p.price===undefined?'—':fmt(p.price)}</td><td>${val===''?'—':fmt(val)+' DH'}</td><td>${p.cmp===null||p.cmp===undefined?'—':fmt(p.cmp)}</td><td>${formatPurchaseValue(positionPurchaseValue(p))}</td><td class="${p.sourcePerf===null||p.sourcePerf===undefined?'':Number(p.sourcePerf)>=0?'positive':'negative'}">${p.sourcePerf===null||p.sourcePerf===undefined?'—':fmt(p.sourcePerf)+'%'}</td><td class="${pl===''?'':pl>=0?'positive':'negative'}">${pl===''?'—':fmt(pl)+' DH'}</td><td>${p.sourceWeight!==null&&p.sourceWeight!==undefined?fmt(p.sourceWeight)+'%':weight===''?'—':fmt(weight)+'%'}</td><td>${formatPurchaseValue(result?.dividends)}</td>${positionTotalResultCell(result)}<td><button class="btn danger" onclick="deletePosition('${p.id}')">Supprimer</button></td></tr>`}).join('')}
  const confirmedDividends=state.dividends.filter(dividendIsConfirmed);const received=confirmedDividends.filter(d=>d.status==='Perçu').reduce((s,d)=>s+(Number(d.amount)||0),0),forecast=confirmedDividends.filter(d=>d.status==='Prévisionnel').reduce((s,d)=>s+(Number(d.amount)||0),0);
  renderDashboardMetrics(received);
  document.getElementById('dReceived').textContent=fmt(received)+' DH';document.getElementById('dForecast').textContent=fmt(forecast)+' DH';document.getElementById('dCount').textContent=confirmedDividends.length;
