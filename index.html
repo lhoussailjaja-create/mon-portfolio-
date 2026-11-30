@@ -833,15 +833,18 @@ function parseWafaReportItems(items){
  return rows;
 }
 
+function statementPurchaseFees(value){
+ return Number.isFinite(value)&&value>=0?value:null;
+}
 function parseWafaCsv(raw){
  const lines=String(raw||'').replace(/^\uFEFF/,'').replace(/\r/g,'').split('\n').filter(x=>x.trim());if(lines.length<2)return [];
  const first=lines[0],delimiters=[';','\t',','];const delimiter=delimiters.sort((a,b)=>csvCells(first,b).length-csvCells(first,a).length)[0];
  const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[+]/g,' plus ').replace(/[^a-z0-9]+/g,' ').trim();
  const headers=csvCells(lines[0],delimiter).map(norm);
  const find=tests=>headers.findIndex(h=>tests.some(re=>re.test(h)));
- const ix={name:find([/^(valeur|titre|designation|libelle)$/]),qty:find([/quantite|qte/]),price:find([/cours|^vl$/]),value:find([/montant|valorisation/]),cmp:find([/prmp|prix moyen/]),perf:find([/perf|performance/]),pl:find([/latent|plus moins value|value latente/]),weight:find([/poids|weight/]),type:find([/categorie|type/])};
+ const ix={name:find([/^(valeur|titre|designation|libelle)$/]),qty:find([/quantite|qte/]),price:find([/cours|^vl$/]),value:find([/montant|valorisation/]),cmp:find([/prmp|prix moyen/]),perf:find([/perf|performance/]),pl:find([/latent|plus moins value|value latente/]),weight:find([/poids|weight/]),type:find([/categorie|type/]),fees:find([/^(?:frais|commission) (?:d )?(?:achat|acquisition|souscription)(?: dh| mad)?$/])};
  if(ix.name<0||ix.qty<0||ix.price<0||ix.value<0)return [];
- const rows=[];for(const line of lines.slice(1)){const c=csvCells(line,delimiter);const get=k=>ix[k]>=0&&ix[k]<c.length?parseWafaNumber(c[ix[k]]):null;const name=String(c[ix.name]||'').trim();if(!name||/^(totaux?|total)$/i.test(name))continue;const qty=get('qty'),price=get('price'),value=get('value');if(qty===null||qty<=0||price===null||value===null||value<=0)continue;const rawType=ix.type>=0?String(c[ix.type]||'').toLowerCase():'';const type=/opcvm|fonds/.test(rawType)?'OPCVM':/action|titre/.test(rawType)?'Action':inferPdfType(name);rows.push({id:'wafa_csv_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_'),name,type,qty,price,importedValue:value,cmp:get('cmp'),sourcePerf:get('perf'),sourcePl:get('pl'),sourceWeight:get('weight'),buyFees:null,source:'Wafa Bourse CSV',sourceDate:null})}
+ const rows=[];for(const line of lines.slice(1)){const c=csvCells(line,delimiter);const get=k=>ix[k]>=0&&ix[k]<c.length?parseWafaNumber(c[ix[k]]):null;const name=String(c[ix.name]||'').trim();if(!name||/^(totaux?|total)$/i.test(name))continue;const qty=get('qty'),price=get('price'),value=get('value');if(qty===null||qty<=0||price===null||value===null||value<=0)continue;const rawType=ix.type>=0?String(c[ix.type]||'').toLowerCase():'';const type=/opcvm|fonds/.test(rawType)?'OPCVM':/action|titre/.test(rawType)?'Action':inferPdfType(name);rows.push({id:'wafa_csv_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_'),name,type,qty,price,importedValue:value,cmp:get('cmp'),sourcePerf:get('perf'),sourcePl:get('pl'),sourceWeight:get('weight'),buyFees:statementPurchaseFees(get('fees')),source:'Wafa Bourse CSV',sourceDate:null})}
  return dedupePdfRows(rows);
 }
 function renderWafaSyncPreview(rows,sourceLabel){
@@ -898,7 +901,7 @@ async function handleWafaCsvFile(file){
  }catch(e){status.textContent='Erreur de lecture : '+(e&&e.message?e.message:'fichier non reconnu');document.getElementById('wafaCsvPreviewCard').classList.add('hidden');}
 }
 function cancelWafaCsvSync(){pendingWafaCsvPositions=[];document.getElementById('wafaCsvPreviewCard').classList.add('hidden');document.getElementById('wafaCsvFile').value='';document.getElementById('wafaSyncStatus').textContent='Synchronisation annulée. Aucune donnée modifiée.'}
-function commitWafaCsvSync(){if(!pendingWafaCsvPositions.length){alert('Aucun relevé à synchroniser.');return}if(!confirm(`Mettre à jour ${pendingWafaCsvPositions.length} position(s) depuis le relevé Wafa Bourse ? Les lignes manuelles et les positions absentes du fichier seront conservées.`))return;const importedOn=tradeEntryToday();const incoming=new Map(pendingWafaCsvPositions.map(p=>[p.name.trim().toLowerCase(),{...p,updatedAt:null,positionImportedOn:importedOn,marketQuoteDate:null,marketQuoteSource:null,marketUpdatedAt:null}]));const merged=state.positions.map(old=>{const k=String(old.name||'').trim().toLowerCase();if(String(old.source||'').startsWith('Wafa Bourse')&&incoming.has(k)){const fresh=incoming.get(k);incoming.delete(k);return {...old,...fresh,id:old.id}}return old});let conflicts=0;for(const p of incoming.values()){const manual=merged.some(x=>String(x.name||'').trim().toLowerCase()===p.name.toLowerCase());if(manual){conflicts++;continue}merged.push(p)}localStorage.setItem(KEY+'_beforeWafaSync_'+Date.now(),JSON.stringify(state));state.positions=merged;const count=pendingWafaCsvPositions.length-conflicts;save(count>0);document.getElementById('wafaSyncStatus').textContent=`Synchronisation terminée : ${count} ligne(s) ajoutée(s) ou mise(s) à jour. ${conflicts} conflit(s) manuel(s) ignoré(s).`;pendingWafaCsvPositions=[];document.getElementById('wafaCsvPreviewCard').classList.add('hidden');document.getElementById('wafaCsvFile').value='';alert('Synchronisation Wafa Bourse terminée. Vérifiez Positions et le Dashboard.')}
+function commitWafaCsvSync(){if(!pendingWafaCsvPositions.length){alert('Aucun relevé à synchroniser.');return}if(!confirm(`Mettre à jour ${pendingWafaCsvPositions.length} position(s) depuis le relevé Wafa Bourse ? Les lignes manuelles et les positions absentes du fichier seront conservées.`))return;const importedOn=tradeEntryToday();const incoming=new Map(pendingWafaCsvPositions.map(p=>[p.name.trim().toLowerCase(),{...p,updatedAt:null,positionImportedOn:importedOn,marketQuoteDate:null,marketQuoteSource:null,marketUpdatedAt:null}]));const merged=state.positions.map(old=>{const k=String(old.name||'').trim().toLowerCase();if(String(old.source||'').startsWith('Wafa Bourse')&&incoming.has(k)){const fresh=incoming.get(k);incoming.delete(k);return {...old,...fresh,id:old.id,buyFees:fresh.buyFees??old.buyFees??null}}return old});let conflicts=0;for(const p of incoming.values()){const manual=merged.some(x=>String(x.name||'').trim().toLowerCase()===p.name.toLowerCase());if(manual){conflicts++;continue}merged.push(p)}localStorage.setItem(KEY+'_beforeWafaSync_'+Date.now(),JSON.stringify(state));state.positions=merged;const count=pendingWafaCsvPositions.length-conflicts;save(count>0);document.getElementById('wafaSyncStatus').textContent=`Synchronisation terminée : ${count} ligne(s) ajoutée(s) ou mise(s) à jour. ${conflicts} conflit(s) manuel(s) ignoré(s).`;pendingWafaCsvPositions=[];document.getElementById('wafaCsvPreviewCard').classList.add('hidden');document.getElementById('wafaCsvFile').value='';alert('Synchronisation Wafa Bourse terminée. Vérifiez Positions et le Dashboard.')}
 
 
 let pdfJsLoadPromise=null;
@@ -1119,12 +1122,11 @@ function parsePdfCopiedText(raw){
   const row=parsePdfPositionLine([lines[i],head[1],lines[i+2],head[2]].join(' '));
   if(row&&Math.abs(row.qty*row.price-row.importedValue)<Math.max(0.02,row.qty*0.0051))wrappedRows.push(row);
  }
- if(directRows.length||wrappedRows.length)return withStatementDate([...directRows,...wrappedRows]);
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[+]/g,' plus ').replace(/[^a-z0-9]+/g,' ').trim();
  const headerMapFrom=cells=>{
   const h=cells.map(norm), joined=h.map((v,i)=>v+' '+(h[i+1]||''));
   const pick=(tests,useJoined=false)=>{for(let i=0;i<h.length;i++)if(tests.some(re=>re.test(h[i])))return i;if(useJoined)for(let i=0;i<h.length;i++)if(tests.some(re=>re.test(joined[i])))return i;return -1};
-  const map={name:pick([/^(valeur|titre|designation|libelle)$/]),qty:pick([/quantite|qte/]),price:pick([/cours|^vl$/]),value:pick([/montant|valorisation/]),cmp:pick([/prmp|prix moyen/]),perf:pick([/perf|performance/]),pl:pick([/latent|plus moins value|value latente/],true),weight:pick([/poids|weight/])};
+  const map={name:pick([/^(valeur|titre|designation|libelle)$/]),qty:pick([/quantite|qte/]),price:pick([/cours|^vl$/]),value:pick([/montant|valorisation/]),cmp:pick([/prmp|prix moyen/]),perf:pick([/perf|performance/]),pl:pick([/latent|plus moins value|value latente/],true),weight:pick([/poids|weight/]),fees:pick([/^(?:frais|commission) (?:d )?(?:achat|acquisition|souscription)(?: dh| mad)?$/])};
   return map.name>=0&&map.qty>=0&&map.price>=0&&map.value>=0?map:null;
  };
  const splitCells=line=>line.includes('\t')?line.split('\t').map(x=>x.trim()):line.split(/\s{2,}/).map(x=>x.trim());
@@ -1133,7 +1135,7 @@ function parsePdfCopiedText(raw){
   const name=String(cells[map.name]||'').trim();if(!name||/^(valeur|totaux?|total)$/i.test(name))return null;
   const qty=get(cells,map,'qty'),price=get(cells,map,'price'),value=get(cells,map,'value');
   if(qty===null||qty<=0||price===null||price<0||value===null||value<0)return null;
-  return {id:'pdf_'+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_'),name,type:inferPdfType(name),qty,price,importedValue:value,cmp:get(cells,map,'cmp'),sourcePl:get(cells,map,'pl'),sourcePerf:get(cells,map,'perf'),sourceWeight:get(cells,map,'weight'),buyFees:null,source:'Wafa Bourse PDF copier-coller'};
+  return {id:'pdf_'+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_'),name,type:inferPdfType(name),qty,price,importedValue:value,cmp:get(cells,map,'cmp'),sourcePl:get(cells,map,'pl'),sourcePerf:get(cells,map,'perf'),sourceWeight:get(cells,map,'weight'),buyFees:statementPurchaseFees(get(cells,map,'fees')),source:'Wafa Bourse PDF copier-coller'};
  };
  // 1) Structured tabular copy: derive field positions from the column headings.
  let activeMap=null, structured=[];
@@ -1144,6 +1146,11 @@ function parsePdfCopiedText(raw){
    const row=makeMapped(cells,activeMap);if(row)structured.push(row);
   }
  }
+ if(structured.length&&structured.some(row=>row.buyFees!==null)){
+  const byName=new Map(structured.map(row=>[quoteKey(row.name),row]));
+  return withStatementDate([...directRows,...wrappedRows].filter(row=>!byName.has(quoteKey(row.name))).concat(structured));
+ }
+ if(directRows.length||wrappedRows.length)return withStatementDate([...directRows,...wrappedRows]);
  if(structured.length)return withStatementDate(structured);
 
  // 2) Wafa PDF text layout: names are copied as a block, followed by headings,
