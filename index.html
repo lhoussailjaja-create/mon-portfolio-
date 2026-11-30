@@ -291,6 +291,15 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="date">Version de travail · 16/11/2026 · PEA</span><span class="pill">PEA</span></div></header>
 <h2 class="dashboard-title">TABLEAU DE BORD</h2>
+<section class="card holdings-ticker" id="holdingsTicker" aria-labelledby="holdingsTickerTitle" hidden>
+ <div class="holdings-ticker-header">
+  <div><h2 id="holdingsTickerTitle">Actions de la Bourse de Casablanca</h2><div class="holdings-ticker-date" id="holdingsTickerDate"></div></div>
+  <button class="btn" type="button" onclick="toggleHoldingsTicker(this)">Pause</button>
+ </div>
+ <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
+  <ul class="holdings-ticker-list"></ul><ul class="holdings-ticker-list" aria-hidden="true"></ul>
+ </div></div>
+</section>
 <div class="layout"><aside class="sidebar"><button class="nav active" data-page="accueil" aria-current="page"><span class="ico">▥</span>Portefeuille</button><button class="nav" data-page="positions"><span class="ico">▣</span>Positions</button><button class="nav" data-page="analyse"><span class="ico">▤</span>Analyse</button><button class="nav" data-page="dividendes"><span class="ico">◉</span>Dividendes</button><button class="nav" data-page="notifications"><span class="ico">♧</span>Notifications</button></aside>
 <main class="content">
 <section class="page active" id="accueil">
@@ -304,15 +313,6 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   </div>
 </details></div>
 <p id="wafaBridgeStatus" class="card small" role="status" hidden></p>
-<section class="card holdings-ticker" id="holdingsTicker" aria-labelledby="holdingsTickerTitle" hidden>
- <div class="holdings-ticker-header">
-  <div><h2 id="holdingsTickerTitle">Actions de la Bourse de Casablanca</h2><div class="holdings-ticker-date" id="holdingsTickerDate"></div></div>
-  <button class="btn" type="button" onclick="toggleHoldingsTicker(this)">Pause</button>
- </div>
- <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
-  <ul class="holdings-ticker-list"></ul><ul class="holdings-ticker-list" aria-hidden="true"></ul>
- </div></div>
-</section>
 <div class="portfolio-group">
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioKpis" aria-expanded="false" onclick="togglePortfolioGroup(this)">Situation du portefeuille</button>
  <div class="dash-kpis portfolio-group-content" id="portfolioKpis">
