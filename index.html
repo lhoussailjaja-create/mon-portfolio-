@@ -177,8 +177,6 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .chart-snapshot-bar{cursor:pointer}
 .chart-snapshot-bar:focus{outline:none}
 .chart-snapshot-bar:focus-visible .chart-snapshot-hit,.chart-snapshot-bar[aria-pressed="true"] .chart-snapshot-hit{stroke:#b8f51b;stroke-width:2;vector-effect:non-scaling-stroke}
-.chart-snapshot-details{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
-.chart-snapshot-details p{margin:4px 0 0}
 .masi-comparison{margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:10px}
 .masi-comparison summary{cursor:pointer;font-weight:700}
 .masi-comparison textarea{width:100%;min-height:90px}
@@ -401,7 +399,6 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
  <p class="small hidden" id="chartRangePickStatus" role="status"></p>
  <div id="portfolioChart" class="empty">Aucun historique enregistré. Le graphique apparaîtra après plusieurs snapshots.</div>
- <div id="chartSnapshotDetails" class="chart-snapshot-details hidden" role="status"></div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
  <details class="masi-comparison">
   <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
@@ -1528,27 +1525,6 @@ function chartPerformance(rows,dividends,withDividends){
 }
 let chartMode='value',chartPeriod='1M',selectedChartSnapshot='';
 let chartIncludesDividends=true;
-function showChartSnapshot(bar,row,previous,periodResult){
- const panel=document.getElementById('chartSnapshotDetails');
- selectedChartSnapshot=row.date;
- for(const button of bar.parentElement.querySelectorAll('.chart-snapshot-bar')){
-  button.setAttribute('aria-pressed',String(button===bar));
- }
- const date=value=>value.split('-').reverse().join('/');
- panel.innerHTML='<strong>'+date(row.date)+' · '+fmt(Number(row.total))+' DH</strong>';
- if(Number.isFinite(periodResult)){
-  panel.innerHTML+='<p>Gain / Perte depuis le début de la période · <strong>'+fmt(periodResult)+' DH</strong></p>';
- }
- if(!previous){
-  panel.innerHTML+='<p class="small">Première valorisation enregistrée.</p>';
-  return;
- }
- const delta=Number(row.total)-Number(previous.total);
- const sign=delta>0?'+':delta<0?'−':'';
- const difference=sign+fmt(Math.abs(delta))+' DH ('+sign+fmt(Math.abs(delta)/Number(previous.total)*100)+' %)';
- panel.innerHTML+='<p>Depuis le '+date(previous.date)+' · <strong>'+difference+'</strong></p>'+
-  '<p class="small">Variation brute de la valorisation · apports et retraits non neutralisés.</p>';
-}
 function setChartMode(mode){
  chartMode=mode;
  document.querySelectorAll('[data-chart-mode]').forEach(button=>{
@@ -1905,9 +1881,6 @@ function renderChart(){
  const history=chartSnapshots();
  let rows=renderChartDateRange(history);
  if(!rows)return;
- const details=document.getElementById('chartSnapshotDetails');
- details.classList.add('hidden');
- details.textContent='';
  const now=new Date(),cut=new Date(now);if(chartPeriod==='1D')cut.setDate(cut.getDate()-1);else if(chartPeriod==='1W')cut.setDate(cut.getDate()-7);else if(chartPeriod==='1M')cut.setMonth(cut.getMonth()-1);else if(chartPeriod==='3M')cut.setMonth(cut.getMonth()-3);else if(chartPeriod==='1Y')cut.setFullYear(cut.getFullYear()-1);else if(chartPeriod==='YTD')cut.setMonth(0,1);
  if(!chartDateRange&&chartPeriod!=='ALL')rows=rows.filter(x=>new Date(x.date+'T23:59:59')>=cut);
  renderMasiComparison(rows);
@@ -1979,12 +1952,11 @@ function renderChart(){
  const comparison=rows.length===1?'':'<text x="'+(w/2)+'" y="22" text-anchor="middle" fill="'+(delta<0?'#ff647c':'#55e0bd')+'" font-size="15">'+ (isValue?'Variation totale':'Écart') +' : '+sign+fmt(Math.abs(delta))+' DH'+(isValue?' ('+sign+fmt(Math.abs(pct))+' %)':'')+'</text>';
  el.className='chart-area chart-curve';
  el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Graphique interactif des valorisations">'+comparison+axes+curve+marks+'</svg><div class="portfolio-chart-tooltip" hidden></div>';
- details.classList.remove('hidden');
- details.textContent='Touchez le graphique pour voir le détail de la valorisation.';
  const tooltip=el.querySelector('.portfolio-chart-tooltip');
  const svg=el.querySelector('svg');
- el.querySelectorAll('.chart-snapshot-bar').forEach((bar,index)=>{
-  const row=rows[index],previous=history[historyIndex.get(row.date)-1];
+ const points=el.querySelectorAll('.chart-snapshot-bar');
+ points.forEach((bar,index)=>{
+  const row=rows[index];
   const showTooltip=()=>{
    const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
    const x=plot.left-bounds.left+pointX(index)*plot.width/w;
@@ -2005,14 +1977,15 @@ function renderChart(){
   bar.addEventListener('blur',()=>{tooltip.hidden=true;});
   const select=()=>{
    showTooltip();
-   showChartSnapshot(bar,row,previous,performance?.[index]);
+   selectedChartSnapshot=row.date;
+   points.forEach(point=>point.setAttribute('aria-pressed',String(point===bar)));
    selectChartRangeDate(row.date);
   };
   bar.addEventListener('click',select);
   bar.addEventListener('keydown',event=>{
    if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}
   });
-  if(row.date===selectedChartSnapshot)showChartSnapshot(bar,row,previous,performance?.[index]);
+  bar.setAttribute('aria-pressed',String(row.date===selectedChartSnapshot));
  });
 
 }
