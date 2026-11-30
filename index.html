@@ -282,6 +282,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #portfolioChart.chart-curve{position:relative}
 .portfolio-chart-tooltip{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
 .portfolio-chart-tooltip span,.portfolio-chart-tooltip strong{display:block}
+.portfolio-chart-tooltip.chart-multiple-selection{max-height:7rem;overflow:auto;pointer-events:auto}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto;touch-action:pan-y}
 .chart-range-shade{fill:var(--mint);fill-opacity:.14;stroke:var(--mint);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
 </style></head>
@@ -385,7 +386,12 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
  <div class="periods" role="group" aria-label="Période"><button class="period" data-period="1D" onclick="setChartPeriod('1D')">1D</button><button class="period" data-period="1W" onclick="setChartPeriod('1W')">1W</button><button class="period active" data-period="1M" onclick="setChartPeriod('1M')">1M</button><button class="period" data-period="3M" onclick="setChartPeriod('3M')">3M</button><button class="period" data-period="1Y" onclick="setChartPeriod('1Y')">1Y</button><button class="period" data-period="YTD" onclick="setChartPeriod('YTD')">YTD</button><button class="period" data-period="ALL" onclick="setChartPeriod('ALL')">All</button></div></div>
 
- <p class="small">Touchez deux dates ou glissez sur la courbe pour comparer une période.</p>
+ <div class="actions" role="group" aria-label="Sélection des dates sur le graphique">
+  <button type="button" class="chart-mode" data-date-selection="single" aria-pressed="false" onclick="setChartDateSelection('single')">Une date</button>
+  <button type="button" class="chart-mode active" data-date-selection="pair" aria-pressed="true" onclick="setChartDateSelection('pair')">Deux dates</button>
+  <button type="button" class="chart-mode" data-date-selection="multiple" aria-pressed="false" onclick="setChartDateSelection('multiple')">Plusieurs dates</button>
+ </div>
+ <p id="chartDateSelectionHint" class="small">Touchez deux points ou glissez sur la courbe.</p>
  <div id="portfolioChart" class="empty">Aucun historique enregistré. Le graphique apparaîtra après plusieurs snapshots.</div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
  <details class="masi-comparison">
@@ -1512,6 +1518,22 @@ function chartPerformance(rows,dividends,withDividends){
  return values;
 }
 let chartMode='value',chartPeriod='1M',selectedChartSnapshot='';
+let chartDateSelection='pair';
+function setChartDateSelection(mode){
+ chartDateSelection=mode;
+ selectedChartSnapshot='';
+ document.querySelectorAll('[data-date-selection]').forEach(button=>{
+  const active=button.dataset.dateSelection===mode;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ document.getElementById('chartDateSelectionHint').textContent={
+  single:'Touchez un point pour voir ses données.',
+  pair:'Touchez deux points ou glissez sur la courbe.',
+  multiple:'Touchez chaque point à comparer. Touchez-le de nouveau pour le retirer.'
+ }[mode];
+ renderChart();
+}
 let chartIncludesDividends=true;
 function setChartMode(mode){
  chartMode=mode;
@@ -1845,6 +1867,7 @@ function renderChart(){
  const points=el.querySelectorAll('.chart-snapshot-bar');
  const shade=svg.querySelector('.chart-range-shade');
  let drag=null,firstSelected=null,rangeShown=false,skipClick=false;
+ const selectedDates=new Set();
  const nearestIndex=x=>rows.reduce((best,_,index)=>
   Math.abs(pointX(index)-x)<Math.abs(pointX(best)-x)?index:best,0);
  const placeTooltip=(x,anchorY)=>{
@@ -1880,7 +1903,7 @@ function renderChart(){
   return {x:(event.clientX-bounds.left)*w/bounds.width,y:(event.clientY-bounds.top)*h/bounds.height};
  };
  svg.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary||event.button!==0||rows.length<2)return;
+  if(chartDateSelection!=='pair'||!event.isPrimary||event.button!==0||rows.length<2)return;
   skipClick=false;
   const {x,y:posY}=svgPosition(event);
   if(x<left||x>w-right||posY<top||posY>bottom)return;
@@ -1918,21 +1941,36 @@ function renderChart(){
  points.forEach((bar,index)=>{
   const row=rows[index];
   const showTooltip=(selecting=false)=>{
-   if(!selecting&&(drag?.moved||rangeShown||firstSelected!==null))return;
+   if(!selecting&&(drag?.moved||rangeShown||firstSelected!==null||selectedDates.size))return;
    const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
    const x=plot.left-bounds.left+pointX(index)*plot.width/w;
    const pointY=plot.top-bounds.top+y(plotted[index])*plot.height/h;
    const result=performance?.[index];
    tooltip.innerHTML='<strong>'+dateFormat.format(Date.parse(row.date))+'</strong><span>Valorisation : '+fmt(Number(row.total))+' DH</span>'+
     (Number.isFinite(result)?'<span>Gain / Perte : '+fmt(result)+' DH</span>':'')+
-    (selecting&&rows.length>1?'<span>Choisissez une deuxième date</span>':'');
+    (selecting&&chartDateSelection==='pair'&&rows.length>1?'<span>Choisissez une deuxième date</span>':'');
    placeTooltip(x,pointY);
   };
   bar.addEventListener('pointerenter',()=>showTooltip());
-  bar.addEventListener('pointerleave',()=>{if(!rangeShown&&firstSelected===null)tooltip.hidden=true;});
+  bar.addEventListener('pointerleave',()=>{if(!rangeShown&&firstSelected===null&&!selectedDates.size)tooltip.hidden=true;});
   bar.addEventListener('focus',()=>showTooltip());
-  bar.addEventListener('blur',()=>{if(!rangeShown&&firstSelected===null)tooltip.hidden=true;});
+  bar.addEventListener('blur',()=>{if(!rangeShown&&firstSelected===null&&!selectedDates.size)tooltip.hidden=true;});
   const select=()=>{
+   if(chartDateSelection==='multiple'){
+    if(selectedDates.has(index))selectedDates.delete(index);
+    else selectedDates.add(index);
+    points.forEach((point,i)=>point.setAttribute('aria-pressed',String(selectedDates.has(i))));
+    tooltip.classList.toggle('chart-multiple-selection',selectedDates.size>0);
+    if(!selectedDates.size){tooltip.hidden=true;return;}
+    const chosen=[...selectedDates].sort((a,b)=>a-b);
+    const heading=isValue?'Valorisation':'Gain / Perte';
+    tooltip.innerHTML='<strong>'+heading+' · '+chosen.length+' date'+(chosen.length===1?'':'s')+'</strong>'+
+     chosen.map(i=>'<span>'+dateFormat.format(Date.parse(rows[i].date))+' · '+fmt(plotted[i])+' DH</span>').join('');
+    const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
+    placeTooltip(plot.left-bounds.left+pointX(index)*plot.width/w,
+     plot.top-bounds.top+y(plotted[index])*plot.height/h);
+    return;
+   }
    if(firstSelected!==null&&firstSelected!==index){
     updateRange(firstSelected,index);
     firstSelected=null;
@@ -1940,7 +1978,7 @@ function renderChart(){
    }
    rangeShown=false;
    shade.setAttribute('width','0');
-   firstSelected=rows.length>1?index:null;
+   firstSelected=chartDateSelection==='pair'&&rows.length>1?index:null;
    showTooltip(true);
    selectedChartSnapshot=row.date;
    points.forEach(point=>point.setAttribute('aria-pressed',String(point===bar)));
