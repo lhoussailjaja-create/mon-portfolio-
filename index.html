@@ -425,7 +425,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <section class="page" id="positions"><div class="pagehead"><div><h2>Positions</h2><p>Registre des lignes du portefeuille PEA.</p></div></div><div class="card positions-total-card"><span>Total des titres</span><strong id="positionsTotalValue">—</strong><small class="small" id="positionsTotalUpdatedAt"></small></div>
 <span id="wafaBridgeVersion" hidden>2</span><details class="card" id="positionCommands"><summary class="btn"><span class="positions-show">Afficher les commandes</span><span class="positions-hide">Masquer les commandes</span></summary>
 <div class="actions position-actions"><button type="button" class="btn" onclick="exportPositions()">Exporter CSV</button><button type="button" class="btn primary" id="positionFormToggle" aria-controls="positionForm" aria-expanded="false" onclick="togglePositionForm()">＋ Ajouter une ligne</button></div>
-<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours des actions PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><input hidden id="peaQuoteFile" type="file" accept=".json,application/json" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions. Les VL des OPCVM proviennent du relevé.</p>
+<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><input hidden id="peaQuoteFile" type="file" accept=".json,application/json" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p>
 <details id="manualQuotePanel">
  <summary>Saisir ou coller des cours</summary>
  <div class="formrow">
@@ -1925,11 +1925,50 @@ function dailyHeatmapResults(){
  return {rows:[...rows.values()],session,previous};
 }
 let publishedFundValues={};
+function publishedFundFor(name,archive=publishedFundValues){
+ const key=quoteKey(name).replace(/^FCP /,'');
+ const aliases={'ATTIJARI AL MO':'ATTIJARI AL MOUCHARAKA','ATTIJARI DIVID':'ATTIJARI DIVIDEND FUND'};
+ return archive[aliases[key]||key];
+}
+function planPublishedFundValues(positions,archive,today){
+ const changes=[];
+ const next=positions.map(position=>{
+  if(position.type!=='OPCVM'||!(Number(position.qty)>0))return position;
+  const fund=publishedFundFor(position.name,archive);
+  if(!fund||!/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(fund.source))return position;
+  const latest=Object.entries(fund.values||{}).filter(([date,value])=>
+   validMasiDate(date)&&date<=today&&Number.isFinite(value)&&value>0
+  ).sort(([a],[b])=>a.localeCompare(b)).at(-1);
+  if(!latest)return position;
+  const [date,value]=latest;
+  const storedDate=[position.marketQuoteDate,position.sourceDate].map(positionDateIso).filter(Boolean).sort().at(-1);
+  if(storedDate&&date<=storedDate)return position;
+  const quote={price_mad:value,quote_date:date,source:'VL publiée · OPCVM.ma',source_url:fund.source,update_mode:'automatic'};
+  changes.push({id:position.id,name:position.name,before:position,quote});
+  return positionWithQuote(position,quote);
+ });
+ return {changes,next};
+}
 async function loadPublishedFundValues(){
+ const status=document.getElementById('peaFundQuoteStatus');
  try{
+  const before=localStorage.getItem(KEY);
   publishedFundValues=await readPublishedMarketFile('vl-opcvm.json')||{};
+  if(before!==localStorage.getItem(KEY)){
+   status.textContent='VL non appliquées : les positions ont changé pendant le chargement.';
+  }else{
+   const plan=planPublishedFundValues(state.positions,publishedFundValues,tradeEntryToday());
+   if(plan.changes.length){
+    savePeaQuotes(plan);
+    const dates=[...new Set(plan.changes.map(change=>formatPositionDate(change.quote.quote_date)))];
+    status.textContent='VL des OPCVM actualisées automatiquement · '+plan.changes.length+' ligne(s) · '+dates.join(', ')+'.';
+    return;
+   }
+   status.textContent='Aucune VL publiée plus récente que les VL enregistrées.';
+  }
   if(heatmapMode==='daily')renderFundChanges(true);
  }catch(error){
+  status.textContent='Actualisation des VL indisponible. Les valeurs enregistrées restent affichées.';
   console.warn('VL publiées indisponibles',error);
  }
 }
@@ -1945,7 +1984,7 @@ function renderFundChanges(daily){
   .sort(([a],[b])=>a.localeCompare(b));
  const rows=funds.map(position=>{
   const key=quoteKey(position.name);
-  const published=publishedFundValues[key];
+  const published=publishedFundFor(position.name);
   const official=datedValues(published?.values);
   const usePublished=official.length>=2;
   const observations=usePublished?official:datedValues(history[key]);
@@ -4034,8 +4073,7 @@ renderOfficialDividendHistory();
 renderDividendAnalytics();
 refreshAnalysisPublications();
 refreshAnalysisMarketBulletin();
-refreshPeaQuotes(null,true);
-loadPublishedFundValues();
+refreshPeaQuotes(null,true).then(loadPublishedFundValues);
 refreshMarketOpportunities();
 function refreshVisibleAnalysis(){
  if(!document.hidden&&document.getElementById('analyse').classList.contains('active')){
@@ -4057,6 +4095,14 @@ function quoteKey(name){
  const n=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
  return ({'TOTALENERGIES':'TOTALENERGIES MAROC','SODEP MARSA MAROC':'MARSA MAROC','MAROC TELECOM':'ITISSALAT AL MAGHRIB'})[n]||n;
 }
+function positionWithQuote(position,quote){
+ const price=quote.price_mad,qty=Number(position.qty);
+ const value=Math.round(qty*price*100)/100;
+ const latent=position.cmp==null?null:Math.round(((price-position.cmp)*qty-(Number(position.buyFees)||0))*100)/100;
+ return {...position,price,importedValue:value,sourcePl:latent,
+  sourcePerf:position.cmp>0?(price-position.cmp)/position.cmp*100:null,sourceWeight:null,
+  marketQuoteDate:quote.quote_date,marketQuoteSource:quote.source,marketUpdateMode:quote.update_mode??null,marketUpdatedAt:new Date().toISOString()};
+}
 function planPeaQuotes(data,strict=false,keyFor=quoteKey){
  if(data.schema_version!==1||data.currency!=='MAD'||!data.quotes||Array.isArray(data.quotes))throw Error('Format JSON cours PEA invalide.');
  const today=tradeEntryToday(), entries=Object.entries(data.quotes);
@@ -4075,9 +4121,8 @@ function planPeaQuotes(data,strict=false,keyFor=quoteKey){
    return p;
   }
   if(p.marketQuoteDate===q.quote_date&&p.price===q.price_mad)return p;
-  const value=Math.round(p.qty*q.price_mad*100)/100, pl=p.cmp==null?null:Math.round(((q.price_mad-p.cmp)*p.qty-(Number(p.buyFees)||0))*100)/100;
   changes.push({id:p.id,name:p.name,before:p,quote:q});
-  return {...p,price:q.price_mad,importedValue:value,sourcePl:pl,sourcePerf:p.cmp>0?((q.price_mad-p.cmp)/p.cmp*100):null,sourceWeight:null,marketQuoteDate:q.quote_date,marketQuoteSource:q.source,marketUpdateMode:q.update_mode??null,marketUpdatedAt:new Date().toISOString()};
+  return positionWithQuote(p,q);
  });
  return {changes,next};
 }
@@ -4092,7 +4137,7 @@ function savePeaQuotes({changes,next}){
  const updatedState={...state,positions:next,portfolioUpdatedAt:new Date().toISOString()};
  localStorage.setItem(KEY,JSON.stringify(updatedState));
  Object.assign(state,updatedState);
- render();return changes.length+' ligne(s) actualisée(s). Dates des cours : '+[...new Set(changes.map(c=>c.quote.quote_date))].join(', ')+'. OPCVM : VL du relevé.';
+ render();return changes.length+' ligne(s) actualisée(s). Dates des cours : '+[...new Set(changes.map(c=>c.quote.quote_date))].join(', ')+'.';
 }
 let pendingManualQuotes=null;
 function clearManualQuotePreview(){
