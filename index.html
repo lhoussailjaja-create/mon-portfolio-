@@ -1561,6 +1561,28 @@ function openChartMasiComparison(){
  toggle.focus();
  toggle.scrollIntoView({block:'start'});
 }
+let publishedMasiCloses={};
+let publishedStockCloses={};
+async function loadPublishedCloses(){
+ const read=async name=>{
+  const url=location.protocol==='file:'?
+   'https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name:'./'+name;
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw Error('Clôtures indisponibles');
+  return response.json();
+ };
+ const [masi,stocks]=await Promise.allSettled([read('clotures-masi.json'),read('clotures-actions.json')]);
+ if(masi.status==='fulfilled')publishedMasiCloses=validateMasiCloses(masi.value);
+ if(stocks.status==='fulfilled'&&stocks.value&&typeof stocks.value==='object'){
+  publishedStockCloses=Object.fromEntries(Object.entries(stocks.value)
+   .filter(([date,rows])=>validMasiDate(date)&&rows&&typeof rows==='object'&&!Array.isArray(rows))
+   .map(([date,rows])=>[date,Object.fromEntries(Object.entries(rows)
+    .filter(([,price])=>Number.isFinite(price)&&price>0)
+    .map(([name,price])=>[closingStockKey(name),price]))]));
+ }
+ renderChart();
+ if(heatmapMode==='daily')renderHeatmap();
+}
 function renderMasiComparison(rows){
  const host=document.getElementById('masiComparisonResult');
  if(!host)return;
@@ -1569,7 +1591,7 @@ function renderMasiComparison(rows){
   return;
  }
  const verified=Object.fromEntries(Object.entries(PORTFOLIO_MASI_VERIFIED_CLOSES).map(([date,row])=>[date,row.value]));
- const result=portfolioMasiSeries(rows,state.dividends,{...verified,...state.masiCloses});
+ const result=portfolioMasiSeries(rows,state.dividends,{...state.masiCloses,...verified,...publishedMasiCloses});
  const formatDate=date=>date.split('-').reverse().join('/');
  if(!result.points){
   const messages=[];
@@ -1639,7 +1661,10 @@ function renderMasiComparison(rows){
   picker.value=String(index);
   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
   const source=PORTFOLIO_MASI_VERIFIED_CLOSES[point.session];
-  const provenance=source?.value===point.close?' · <a href="'+esc(source.source)+'" target="_blank" rel="noopener noreferrer">Source de la clôture</a>':'';
+  const officialSource=publishedMasiCloses[point.session]===point.close?
+   'https://www.casablanca-bourse.com/sites/default/files/bulletins/'+point.session.slice(0,7)+'/fr/BCFR_'+point.session.replace(/-/g,'')+'.pdf':
+   source?.value===point.close?source.source:null;
+  const provenance=officialSource?' · <a href="'+esc(officialSource)+'" target="_blank" rel="noopener noreferrer">Source de la clôture</a>':'';
   detail.innerHTML='<strong>'+formatDate(point.date)+'</strong> · PEA '+signed(point.pea-100)+' % · MASI '+signed(point.masi-100)+' % · Clôture MASI du '+formatDate(point.session)+' : '+fmt(point.close)+' points'+provenance;
  };
  picker.addEventListener('change',()=>select(Number(picker.value)));
@@ -1794,11 +1819,22 @@ const HEATMAP_NOVEMBER_CLOSES={
  '2026-11-26':{BCP:250,'ITISSALAT AL MAGHRIB':89.79,AKDITAL:1039,'MARSA MAROC':779.90,LAPROPHAN:310,CIH:312},
  '2026-11-27':{BCP:249,'ITISSALAT AL MAGHRIB':89,AKDITAL:1065,'MARSA MAROC':780,LAPROPHAN:306,CIH:305}
 };
+function closingStockKey(name){
+ const key=quoteKey(name);
+ const aliases={
+  'LAPROPHAN S A':'LAPROPHAN','CIH BANK':'CIH','SODEP MARSA':'MARSA MAROC',
+  'TOTALENERGIES MARKETING MAROC':'TOTALENERGIES MAROC','TOTAL ENERGIES MAROC':'TOTALENERGIES MAROC',
+  'ITTISSALAT AL MAGHRIB':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB NL 6DH':'ITISSALAT AL MAGHRIB',
+  'SODEP MARSA MAROC':'MARSA MAROC','SOCIETE D EXPLOITATION DES PORTS MARSA MAROC':'MARSA MAROC'
+ };
+ return isBcpName(key)?'BCP':aliases[key]||key;
+}
 function dailyHeatmapResults(){
  const bulletin=analysisMarketBulletin;
  const history=analysisPriceHistory();
  const active=state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0);
- const dates=[bulletin?.date,...Object.keys(HEATMAP_NOVEMBER_CLOSES),...active.map(p=>positionDateIso(p.marketQuoteDate))].filter(validMasiDate).sort();
+ const publishedDates=Object.keys(publishedStockCloses).sort();
+ const dates=[publishedDates.at(-1),bulletin?.date,...Object.keys(HEATMAP_NOVEMBER_CLOSES),...active.map(p=>positionDateIso(p.marketQuoteDate))].filter(validMasiDate).sort();
  const session=dates.at(-1);
  let previous=null;
  if(session){
@@ -1806,6 +1842,7 @@ function dailyHeatmapResults(){
   do{date.setUTCDate(date.getUTCDate()-1);}while(date.getUTCDay()===0||date.getUTCDay()===6);
   previous=date.toISOString().slice(0,10);
  }
+ if(session===publishedDates.at(-1)&&publishedDates.length>=2)previous=publishedDates.at(-2);
  const rows=new Map();
  for(const p of state.positions){
   if(!(Number(p.qty)>0))continue;
@@ -1823,8 +1860,8 @@ function dailyHeatmapResults(){
    const aliases={'LAPROPHAN S A':'LAPROPHAN','BCP BANQUE CENTRALE POPULAIRE':'BCP','CIH BANK':'CIH'};
    return HEATMAP_NOVEMBER_CLOSES[date]?.[isBcpName(key)?'BCP':aliases[key]||key];
   };
-  const close=session&&(officialClose(session)??knownClose(session)??localClose(session));
-  const prior=previous&&(officialClose(previous)??knownClose(previous)??localClose(previous));
+  const close=session&&(publishedStockCloses[session]?.[closingStockKey(p.name)]??officialClose(session)??knownClose(session)??localClose(session));
+  const prior=previous&&(publishedStockCloses[previous]?.[closingStockKey(p.name)]??officialClose(previous)??knownClose(previous)??localClose(previous));
   const result=p.type==='Action'&&close>0&&prior>0?(close-prior)*Number(p.qty):null;
   const row=rows.get(key)||{name:p.name,result:0};
   row.result=row.result===null||result===null?null:row.result+result;
@@ -2940,7 +2977,7 @@ function diagnosticContext(position,localQuotes,savedValues){
  if(points.length<2)return {detail:isFund?'Historique de VL insuffisant.':'Historique de cours insuffisant.'};
  const [end,last]=points.at(-1),[start,first]=points.at(-2);
  const change=100*(last/first-1);
- const close=date=>state.masiCloses?.[date]??PORTFOLIO_MASI_VERIFIED_CLOSES[date]?.value;
+ const close=date=>publishedMasiCloses[date]??state.masiCloses?.[date]??PORTFOLIO_MASI_VERIFIED_CLOSES[date]?.value;
  const left=close(start),right=close(end);
  const marketChange=!isFund&&left>0&&right>0?100*(right/left-1):null;
  const market=isFund?' · Indice de référence du fonds indisponible':marketChange===null?' · MASI indisponible sur ces dates':' · MASI '+fmt(marketChange,1)+' %';
@@ -3753,6 +3790,7 @@ renderOfficialDividendHistory();
 renderDividendAnalytics();
 refreshAnalysisPublications();
 refreshAnalysisMarketBulletin();
+loadPublishedCloses();
 refreshMarketOpportunities();
 function refreshVisibleAnalysis(){
  if(!document.hidden&&document.getElementById('analyse').classList.contains('active')){
