@@ -1512,14 +1512,31 @@ function saveSnapshotFlows(event){
  renderSnapshotFlowRows();
  status.textContent=changes.size+' période(s) mise(s) à jour.';
 }
-function chartPerformance(rows,dividends,withDividends){
+function journalSnapshotFlows(operations){
+ return reconcileWafaJournalRows(operations).flatMap(row=>{
+  if(depositKey(row))return [{date:row.date,net:Number(row.net)}];
+  const type=quoteKey(row.type||''),name=quoteKey(row.name||'');
+  const withdrawal=/\b(?:RETRAIT|VIREMENT (?:SORTANT|EMIS)|VIR WEB EMIS)\b/;
+  const net=Number(row.net);
+  if(!validMasiDate(row.date)||!Number.isFinite(net)||net===0)return [];
+  if(withdrawal.test(type)||(/^(?:DEBIT|VIREMENT)$/.test(type)&&withdrawal.test(name))){
+   return [{date:row.date,net:-Math.abs(net)}];
+  }
+  return [];
+ });
+}
+function chartPerformance(rows,dividends,withDividends,journalFlows){
  const payments=dividends.filter(d=>dividendIsConfirmed(d)&&d.status==='Perçu');
  let external=0,received=0;
  const values=[0];
  for(let i=1;i<rows.length;i++){
   const previous=rows[i-1],current=rows[i];
-  if(!snapshotFlowConfirmed(previous,current))return null;
-  external+=current.netExternalFlow;
+  const manual=snapshotFlowConfirmed(previous,current)?current.netExternalFlow:null;
+  if(!journalFlows&&manual===null)return null;
+  const automatic=journalFlows?.reduce((sum,flow)=>
+   sum+(flow.date>previous.date&&flow.date<=current.date?flow.net:0),0)??0;
+  // An explicit nonzero interval total can already include the journal movements.
+  external+=manual||automatic;
   received+=payments.reduce((sum,d)=>sum+(d.date>previous.date&&d.date<=current.date?Number(d.amount):0),0);
   const result=Number(current.total)-Number(rows[0].total)-external-(withDividends?0:received);
   values.push(Math.round(result*100)/100);
@@ -1812,7 +1829,7 @@ function renderChart(){
  const main=document.getElementById('chartMainValue'),label=document.getElementById('chartMainLabel'),foot=document.getElementById('chartFoot');
  const isValue=chartMode==='value';
  const vals=rows.map(x=>Number(x.total));
- const performance=rows.length>1?chartPerformance(rows,state.dividends,chartIncludesDividends):null;
+ const performance=rows.length>1?chartPerformance(rows,state.dividends,chartIncludesDividends,journalSnapshotFlows(state.operations||[])):null;
  const plotted=isValue?vals:performance;
  if(label)label.textContent=rows.length?'Dernière valorisation de la période':'Valorisation actuelle';
  if(main)main.textContent=fmt(vals.at(-1)??portfolioMetrics().total)+' DH';
@@ -1821,7 +1838,7 @@ function renderChart(){
  result.textContent=Number.isFinite(periodResult)?(periodResult>0?'+':'')+fmt(periodResult)+' DH':'—';
  result.className='chart-summary-value '+(periodResult>0?'positive':periodResult<0?'negative':'neutral');
  document.getElementById('chartResultLabel').textContent=chartIncludesDividends?'Gain / Perte avec dividendes':'Gain / Perte sans dividendes';
- if(foot)foot.textContent=isValue?'Le graphique présente les valorisations enregistrées.':'Résultat en DH après déduction des flux externes. Le mode sans dividendes retranche aussi les paiements nets enregistrés comme perçus. Les snapshots incluent les espèces du PEA.';
+ if(foot)foot.textContent=isValue?'Le graphique présente les valorisations enregistrées.':'Résultat calculé à partir des apports et retraits du Journal. Les montants nets non nuls saisis par intervalle priment. Sans dividendes, les paiements enregistrés comme perçus sont déduits.';
  if(!rows.length||(!isValue&&rows.length<2)||!plotted){
   el.className='empty';
   el.textContent=isValue?'Aucun snapshot enregistré sur la période choisie.':rows.length<2?'Deux snapshots datés sont nécessaires sur la période choisie.':'Renseignez les apports et retraits entre les snapshots de cette période. Confirmez 0 DH pour chaque intervalle sans flux externe.';
