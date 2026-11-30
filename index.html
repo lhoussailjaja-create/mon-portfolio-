@@ -1544,11 +1544,13 @@ function chartPerformance(rows,dividends,withDividends,journalFlows){
  return values;
 }
 let chartMode='value',chartPeriod='1M',selectedChartSnapshot='';
-let chartDateSelection='pair';
+const chartDateSelections={value:'pair',result:'multiple'};
+let chartDateSelection=chartDateSelections.value;
 const selectedChartDates=new Set();
 function setChartDateSelection(mode){
  if(chartDateSelection!==mode)selectedChartDates.clear();
  chartDateSelection=mode;
+ chartDateSelections[chartMode]=mode;
  selectedChartSnapshot='';
  document.querySelectorAll('[data-date-selection]').forEach(button=>{
   const active=button.dataset.dateSelection===mode;
@@ -1571,7 +1573,7 @@ function setChartMode(mode){
   button.setAttribute('aria-pressed',String(active));
  });
  document.getElementById('chartDividendSwitch').hidden=mode!=='result';
- renderChart();
+ setChartDateSelection(chartDateSelections[mode]);
 }
 function setChartDividends(include){
  chartIncludesDividends=include;
