@@ -1847,7 +1847,7 @@ function renderChart(){
  const dateLabels='<text x="'+left+'" y="'+(bottom+22)+'" fill="#b6cbd6" font-size="12">'+monthFormat.format(firstTime)+'</text>'+
   '<text x="'+(w-right)+'" y="'+(bottom+22)+'" text-anchor="end" fill="#b6cbd6" font-size="12">'+dateFormat.format(todayTime)+'</text>';
  const ticks=Array.from({length:5},(_,i)=>low+(high-low)*i/4);
- const axes=ticks.map(v=>{const yy=y(v);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(w-right)+'" y2="'+yy+'" stroke="#355263" stroke-dasharray="4 5" opacity=".7"/><text x="'+(left-12)+'" y="'+(yy+4)+'" text-anchor="end" fill="#b6cbd6" font-size="10">'+fmt(v)+'</text>';}).join('')+
+ const axes=ticks.map(v=>{const yy=y(v);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(w-right)+'" y2="'+yy+'" stroke="#355263" stroke-dasharray="4 5" opacity=".7"/><text x="'+(left-12)+'" y="'+(yy+4)+'" text-anchor="end" fill="#b6cbd6" font-size="9">'+fmt(v)+'</text>';}).join('')+
   '<line x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'" stroke="#7c9aaa"/>'+
   '<line x1="'+left+'" y1="'+bottom+'" x2="'+(w-right)+'" y2="'+bottom+'" stroke="#7c9aaa"/>'+
   '<text x="19" y="'+((top+bottom)/2)+'" text-anchor="middle" fill="#b6cbd6" font-size="10" transform="rotate(-90 19 '+((top+bottom)/2)+')">Valeur (DH)</text>'+
