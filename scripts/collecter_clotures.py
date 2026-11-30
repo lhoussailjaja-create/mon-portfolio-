@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 MASI_FILE = Path("clotures-masi.json")
 STOCKS_FILE = Path("clotures-actions.json")
-AMOUNT = r"\d+(?: \d{3})*,\d{2}"
+AMOUNT = r"\d+(?: \d{3})*(?:,\d{1,2})?"
 
 
 def number(value):
@@ -34,7 +34,7 @@ def parse_bulletin(document, day):
     # immediately after the ISIN. Separate the fixed-width PDF columns first.
     stocks = {}
     for line in document.splitlines():
-        row = re.search(rf"{AMOUNT}\s+MA[A-Z0-9]{{10}}\s+(\S.*)", line)
+        row = re.search(r"\bMA[A-Z0-9]{10}[ \t]+(\S.*)", line)
         if not row:
             continue
         columns = re.split(r"[ \t]{2,}|\t", row[1].strip())
