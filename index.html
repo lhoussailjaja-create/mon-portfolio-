@@ -1560,7 +1560,7 @@ function setChartDateSelection(mode){
  document.getElementById('chartDateSelectionHint').textContent={
   single:'Touchez un point pour voir ses données.',
   pair:'Touchez deux points ou glissez sur la courbe.',
-  multiple:'Cliquez sur les points de la courbe à comparer. Cliquez de nouveau pour retirer un point.'
+  multiple:'Glissez sur la courbe pour sélectionner une plage. Cliquez sur un point pour l’ajouter ou le retirer.'
  }[mode];
  renderChart();
 }
@@ -1930,6 +1930,10 @@ function renderChart(){
   placeTooltip(plot.left-bounds.left+(from+to)/2*plot.width/w,
    plot.top-bounds.top+top*plot.height/h);
  };
+ const dragSelection=(first,last)=>{
+  const start=Math.min(first,last),end=Math.max(first,last);
+  return new Set(rows.flatMap((_,index)=>index>=start&&index<=end?[index]:[]));
+ };
  const svgPosition=event=>{
   const point=svg.createSVGPoint();
   point.x=event.clientX;
@@ -1937,7 +1941,7 @@ function renderChart(){
   return point.matrixTransform(svg.getScreenCTM().inverse());
  };
  svg.addEventListener('pointerdown',event=>{
-  if(chartDateSelection!=='pair'||!event.isPrimary||event.button!==0||rows.length<2)return;
+  if(chartDateSelection==='single'||!event.isPrimary||event.button!==0||rows.length<2)return;
   skipClick=false;
   const {x,y:posY}=svgPosition(event);
   if(x<left||x>w-right||posY<top||posY>bottom)return;
@@ -1951,11 +1955,22 @@ function renderChart(){
    firstSelected=null;
    svg.setPointerCapture(event.pointerId);
   }
-  updateRange(drag.start,nearestIndex(svgPosition(event).x));
+  const end=nearestIndex(svgPosition(event).x);
+  updateRange(drag.start,end,chartDateSelection==='multiple'?dragSelection(drag.start,end):undefined);
  });
  svg.addEventListener('pointerup',event=>{
   if(drag?.id!==event.pointerId)return;
   skipClick=drag.moved;
+  if(drag.moved&&chartDateSelection==='multiple'){
+   const end=nearestIndex(svgPosition(event).x);
+   selectedDates.clear();
+   selectedChartDates.clear();
+   for(const index of dragSelection(drag.start,end)){
+    selectedDates.add(index);
+    selectedChartDates.add(rows[index].date);
+   }
+   showSelectedDates(end);
+  }
   drag=null;
  });
  svg.addEventListener('pointerleave',()=>{if(!drag?.moved)drag=null;});
@@ -1963,6 +1978,10 @@ function renderChart(){
   const moved=drag?.moved;
   drag=null;
   if(!moved)return;
+  if(chartDateSelection==='multiple'){
+   showSelectedDates([...selectedDates].at(-1));
+   return;
+  }
   rangeShown=false;
   shade.setAttribute('width','0');
   tooltip.hidden=true;
