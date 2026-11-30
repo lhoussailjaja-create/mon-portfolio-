@@ -24,9 +24,11 @@ def parse_bulletin(document, day):
     document = document.replace("\xa0", " ").replace("\u202f", " ")
     if not re.search(r"Séance\s+du\s+" + re.escape(day.strftime("%d/%m/%Y")), document, re.I):
         raise ValueError("Date de séance introuvable")
-    masi = set(re.findall(rf"^\s*MASI[ \t]+({AMOUNT})[ \t]+[+−-]?\d", document, re.M))
-    if len(masi) != 1 or number(next(iter(masi))) <= 0:
-        raise ValueError("Clôture MASI introuvable ou ambiguë")
+    # The initial index summary contains the headline MASI, before the equity tables.
+    masi = re.search(rf"^[ \t]*MASI[ \t]+({AMOUNT})(?=[ \t]|$)", document, re.M)
+    if not masi or number(masi[1]) <= 0:
+        lines = [line.strip() for line in document.splitlines() if "MASI" in line][:4]
+        raise ValueError(f"Clôture MASI introuvable le {day} : {lines}")
 
     # The cash equity table puts the issuer, opening price, and closing price
     # immediately after the ISIN. Separate the fixed-width PDF columns first.
@@ -44,8 +46,8 @@ def parse_bulletin(document, day):
         if close > 0:
             stocks[columns[0]] = close
     if len(stocks) < 20:
-        raise ValueError(f"Tableau des actions incomplet ({len(stocks)} cours)")
-    return number(masi.pop()), stocks
+        raise ValueError(f"Tableau des actions incomplet le {day} ({len(stocks)} cours)")
+    return number(masi[1]), stocks
 
 
 def verified_bourse_context():
