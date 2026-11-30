@@ -2049,7 +2049,18 @@ function wafaPositionPurchaseFees(position,operations){
  const lastSale=sales.map(row=>row.date).sort().at(-1);
  const purchases=trades.filter(row=>/^(?:ACHAT|SOUSCRIPTION)(?: (?:AUX |D |DE |D UN )?OPCVM)?$/.test(quoteKey(row.type||'')));
  if(lastSale&&purchases.some(row=>!validMasiDate(row.date)))return null;
- const eligible=purchases.filter(row=>!lastSale||row.date>=lastSale);
+ let eligible=purchases.filter(row=>!lastSale||row.date>=lastSale);
+ if(key==='WG LOW VOLATILITY FACTOR FUND'&&eligible.length===2){
+  const [first,second]=eligible.map(row=>row.brokerRecord||row);
+  const label=row=>quoteKey(row.name||'').replace(/^(?:FCP|SICAV) /,'');
+  const names=new Set([label(first),label(second)]);
+  // Wafa can export this subscription under both shortened names in a single history.
+  if(names.has('WG LOW')&&names.has('WG LOW VOLATIL')&&validMasiDate(first.date)&&
+    operationFingerprint({...first,name:key})===operationFingerprint({...second,name:key})&&
+    first.fees!=null&&parseWafaNumber(first.fees)===parseWafaNumber(second.fees)){
+   eligible=eligible.slice(0,1);
+  }
+ }
  const cost=positionPurchaseValue(position);
  if(cost===null)return null;
  const match=rows=>{
