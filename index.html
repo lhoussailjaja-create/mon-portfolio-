@@ -274,7 +274,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  .holdings-ticker-track{animation:none}
  .holdings-ticker-list[aria-hidden="true"],.holdings-ticker button{display:none}
 }
-.chart-result-switch[hidden],#chartDateSelectionSummary[hidden]{display:none}
+.chart-result-switch[hidden]{display:none}
 #chartDateSelectionDetails summary{cursor:pointer}
 .chart-card .chart-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .chart-summary-value{display:block;font-size:clamp(18px,3vw,28px);line-height:1.25}
@@ -389,8 +389,8 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
  <div class="periods" role="group" aria-label="Période"><button class="period" data-period="1D" onclick="setChartPeriod('1D')">1D</button><button class="period" data-period="1W" onclick="setChartPeriod('1W')">1W</button><button class="period active" data-period="1M" onclick="setChartPeriod('1M')">1M</button><button class="period" data-period="3M" onclick="setChartPeriod('3M')">3M</button><button class="period" data-period="1Y" onclick="setChartPeriod('1Y')">1Y</button><button class="period" data-period="YTD" onclick="setChartPeriod('YTD')">YTD</button><button class="period" data-period="ALL" onclick="setChartPeriod('ALL')">All</button></div></div>
 
- <details id="chartDateSelectionDetails" ontoggle="if(chartMode==='value')renderChart()">
- <summary id="chartDateSelectionSummary">Choix des dates</summary>
+ <details id="chartDateSelectionDetails" ontoggle="renderChart()">
+ <summary>Choix des dates</summary>
  <div class="actions" role="group" aria-label="Sélection des dates sur le graphique">
   <button type="button" class="chart-mode" data-date-selection="single" aria-pressed="false" onclick="setChartDateSelection('single')">Une date</button>
   <button type="button" class="chart-mode active" data-date-selection="pair" aria-pressed="true" onclick="setChartDateSelection('pair')">Deux dates</button>
@@ -1574,10 +1574,7 @@ function setChartMode(mode){
   button.classList.toggle('active',active);
   button.setAttribute('aria-pressed',String(active));
  });
- const showResultControls=mode==='result';
- document.getElementById('chartDividendSwitch').hidden=!showResultControls;
- document.getElementById('chartDateSelectionSummary').hidden=showResultControls;
- document.getElementById('chartDateSelectionDetails').open=showResultControls;
+ document.getElementById('chartDividendSwitch').hidden=mode!=='result';
  renderChart();
 }
 function setChartDividends(include){
@@ -1835,7 +1832,7 @@ function renderChart(){
  const count=document.getElementById('chartCount');if(count)count.textContent=rows.length+' snapshot'+(rows.length>1?'s':'');
  const main=document.getElementById('chartMainValue'),label=document.getElementById('chartMainLabel'),foot=document.getElementById('chartFoot');
  const isValue=chartMode==='value';
- const dateSelection=isValue&&!document.getElementById('chartDateSelectionDetails').open?'single':chartDateSelection;
+ const dateSelection=document.getElementById('chartDateSelectionDetails').open?chartDateSelection:'single';
  const vals=rows.map(x=>Number(x.total));
  const performance=rows.length>1?chartPerformance(rows,state.dividends,chartIncludesDividends,journalSnapshotFlows(state.operations||[])):null;
  const plotted=isValue?vals:performance;
