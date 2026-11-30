@@ -181,8 +181,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .masi-comparison summary{cursor:pointer;font-weight:700}
 .masi-comparison textarea{width:100%;min-height:90px}
 .masi-comparison .chart-area{margin-top:8px}
-.chart-curve .chart-snapshot-bar:focus-visible .chart-snapshot-hit,.chart-curve .chart-snapshot-bar[aria-pressed="true"] .chart-snapshot-hit{stroke:none}
-.chart-curve .chart-snapshot-bar:hover .chart-snapshot-point,.chart-curve .chart-snapshot-bar:focus-visible .chart-snapshot-point,.chart-curve .chart-snapshot-bar[aria-pressed="true"] .chart-snapshot-point{stroke:#b8f51b;stroke-width:3;vector-effect:non-scaling-stroke}
+.chart-curve .chart-snapshot-bar[aria-pressed="true"]:not(:focus-visible) .chart-snapshot-hit{stroke:none}
 .div-calendar-chip{display:flex;align-items:center;gap:4px}
 .div-calendar-chip-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .div-calendar-company{display:flex;align-items:center;gap:8px}
@@ -280,6 +279,9 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .chart-summary-value{display:block;font-size:clamp(18px,3vw,28px);line-height:1.25}
 .chart-card .chart-controls{gap:8px;margin:12px 0}
 #portfolioChart.chart-curve{position:relative}
+.chart-date-options{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chart-date-options .btn{font-size:12px}
+.chart-date-options button[aria-pressed="true"]{background:#b8f51b;color:#14200d;border-color:#b8f51b}
 .portfolio-chart-tooltip{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
 .portfolio-chart-tooltip span,.portfolio-chart-tooltip strong{display:block}
 .portfolio-chart-tooltip.chart-multiple-selection{pointer-events:none}
@@ -1539,7 +1541,7 @@ function setChartDateSelection(mode){
  document.getElementById('chartDateSelectionHint').textContent={
   single:'Touchez un point pour voir ses données.',
   pair:'Touchez deux points ou glissez sur la courbe.',
-  multiple:'Touchez chaque point à comparer. Touchez-le de nouveau pour le retirer.'
+  multiple:'Cliquez sur les dates à comparer. Cliquez de nouveau pour retirer une date.'
  }[mode];
  renderChart();
 }
@@ -1842,18 +1844,18 @@ function renderChart(){
  const pointX=index=>left+(w-left-right)*(Date.parse(rows[index].date)-firstTime)/(lastTime-firstTime||1);
  const dateFormat=new Intl.DateTimeFormat('fr-MA',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
  const monthFormat=new Intl.DateTimeFormat('fr-MA',{month:'long',timeZone:'UTC'});
- const dateLabels='<text x="'+left+'" y="'+(bottom+22)+'" fill="#b6cbd6" font-size="15">'+monthFormat.format(firstTime)+'</text>'+
-  '<text x="'+(w-right)+'" y="'+(bottom+22)+'" text-anchor="end" fill="#b6cbd6" font-size="15">'+dateFormat.format(todayTime)+'</text>';
+ const dateLabels='<text x="'+left+'" y="'+(bottom+22)+'" fill="#b6cbd6" font-size="12">'+monthFormat.format(firstTime)+'</text>'+
+  '<text x="'+(w-right)+'" y="'+(bottom+22)+'" text-anchor="end" fill="#b6cbd6" font-size="12">'+dateFormat.format(todayTime)+'</text>';
  const ticks=Array.from({length:5},(_,i)=>low+(high-low)*i/4);
- const axes=ticks.map(v=>{const yy=y(v);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(w-right)+'" y2="'+yy+'" stroke="#355263" stroke-dasharray="4 5" opacity=".7"/><text x="'+(left-12)+'" y="'+(yy+4)+'" text-anchor="end" fill="#b6cbd6" font-size="12">'+fmt(v)+'</text>';}).join('')+
+ const axes=ticks.map(v=>{const yy=y(v);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(w-right)+'" y2="'+yy+'" stroke="#355263" stroke-dasharray="4 5" opacity=".7"/><text x="'+(left-12)+'" y="'+(yy+4)+'" text-anchor="end" fill="#b6cbd6" font-size="10">'+fmt(v)+'</text>';}).join('')+
   '<line x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'" stroke="#7c9aaa"/>'+
   '<line x1="'+left+'" y1="'+bottom+'" x2="'+(w-right)+'" y2="'+bottom+'" stroke="#7c9aaa"/>'+
-  '<text x="19" y="'+((top+bottom)/2)+'" text-anchor="middle" fill="#b6cbd6" font-size="12" transform="rotate(-90 19 '+((top+bottom)/2)+')">Valeur (DH)</text>'+
+  '<text x="19" y="'+((top+bottom)/2)+'" text-anchor="middle" fill="#b6cbd6" font-size="10" transform="rotate(-90 19 '+((top+bottom)/2)+')">Valeur (DH)</text>'+
   dateLabels;
  const historyIndex=new Map(history.map((row,index)=>[row.date,index]));
  const curve=rows.length>1?'<polyline points="'+plotted.map((value,index)=>pointX(index)+','+y(value)).join(' ')+'" fill="none" stroke="#55e0bd" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>':'';
  const marks=plotted.map((value,index)=>{
-  const row=rows[index],x=pointX(index),yv=y(value);
+  const row=rows[index],x=pointX(index);
   const hitLeft=index===0?left:(pointX(index-1)+x)/2;
   const hitRight=index===rows.length-1?w-right:(x+pointX(index+1))/2;
   const previous=isValue?history[historyIndex.get(row.date)-1]:rows[index-1];
@@ -1861,19 +1863,22 @@ function renderChart(){
   const percent=previous?difference/Number(previous.total)*100:null;
   const sign=difference>0?'+':difference<0?'−':'';
   const percentLabel=percent===null?'':sign+fmt(Math.abs(percent))+' %';
-  const color=difference>0?'#55e0bd':difference<0?'#ff647c':'#7d9db0';
   const label=row.date.split('-').reverse().join('/')+' · '+fmt(value)+' DH'+(percentLabel?' · '+percentLabel:'');
   return '<g class="chart-snapshot-bar" role="button" tabindex="0" aria-pressed="false" aria-label="'+esc(label)+'">'+
-   '<rect class="chart-snapshot-hit" x="'+hitLeft+'" y="'+(top-22)+'" width="'+(hitRight-hitLeft)+'" height="'+(bottom-top+53)+'" fill="transparent" rx="4"/>'+
-   '<circle class="chart-snapshot-point" cx="'+x+'" cy="'+yv+'" r="5" fill="'+color+'"/></g>';
+   '<rect class="chart-snapshot-hit" x="'+hitLeft+'" y="'+(top-22)+'" width="'+(hitRight-hitLeft)+'" height="'+(bottom-top+53)+'" fill="transparent" rx="4"/></g>';
  }).join('');
  const delta=plotted.at(-1)-plotted[0],pct=delta/vals[0]*100,sign=delta>0?'+':delta<0?'−':'';
- const comparison=rows.length===1?'':'<text x="'+(w/2)+'" y="22" text-anchor="middle" fill="'+(delta<0?'#ff647c':'#55e0bd')+'" font-size="15">'+ (isValue?'Variation totale':'Écart') +' : '+sign+fmt(Math.abs(delta))+' DH'+(isValue?' ('+sign+fmt(Math.abs(pct))+' %)':'')+'</text>';
+ const comparison=rows.length===1?'':'<text x="'+(w/2)+'" y="22" text-anchor="middle" fill="'+(delta<0?'#ff647c':'#55e0bd')+'" font-size="12">'+ (isValue?'Variation totale':'Écart') +' : '+sign+fmt(Math.abs(delta))+' DH'+(isValue?' ('+sign+fmt(Math.abs(pct))+' %)':'')+'</text>';
  el.className='chart-area chart-curve';
- el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Graphique interactif des valorisations">'+comparison+axes+'<rect class="chart-range-shade" y="'+top+'" height="'+(bottom-top)+'" width="0"/>'+curve+marks+'</svg><div class="portfolio-chart-tooltip" hidden></div>';
+ const dateOptions=chartDateSelection==='multiple'
+  ? '<div class="chart-date-options" role="group" aria-label="Dates à comparer">'+rows.map(row=>
+     '<button class="btn" type="button" aria-pressed="false">'+dateFormat.format(Date.parse(row.date))+'</button>').join('')+'</div>'
+  : '';
+ el.innerHTML=dateOptions+'<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Graphique interactif des valorisations">'+comparison+axes+'<rect class="chart-range-shade" y="'+top+'" height="'+(bottom-top)+'" width="0"/>'+curve+marks+'</svg><div class="portfolio-chart-tooltip" hidden></div>';
  const tooltip=el.querySelector('.portfolio-chart-tooltip');
  const svg=el.querySelector('svg');
  const points=el.querySelectorAll('.chart-snapshot-bar');
+ const dateButtons=el.querySelectorAll('.chart-date-options button');
  const shade=svg.querySelector('.chart-range-shade');
  let drag=null,firstSelected=null,rangeShown=false,skipClick=false;
  const selectedDates=new Set(chartDateSelection==='multiple'
@@ -1950,7 +1955,11 @@ function renderChart(){
   event.stopPropagation();
  },true);
  const showSelectedDates=index=>{
-  points.forEach((point,i)=>point.setAttribute('aria-pressed',String(selectedDates.has(i))));
+  points.forEach((point,i)=>{
+   const pressed=String(selectedDates.has(i));
+   point.setAttribute('aria-pressed',pressed);
+   dateButtons[i].setAttribute('aria-pressed',pressed);
+  });
   tooltip.classList.toggle('chart-multiple-selection',selectedDates.size>0);
   if(!selectedDates.size){tooltip.hidden=true;return;}
   const chosen=[...selectedDates].sort((a,b)=>a-b);
@@ -2001,6 +2010,7 @@ function renderChart(){
    points.forEach(point=>point.setAttribute('aria-pressed',String(point===bar)));
   };
   bar.addEventListener('click',select);
+  dateButtons[index]?.addEventListener('click',select);
   bar.addEventListener('keydown',event=>{
    if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}
   });
