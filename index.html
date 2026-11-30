@@ -956,10 +956,10 @@ function parseWafaCompactHistoryRow(text,continuation){
 }
 function parseWafaHistoryText(raw,fileName){
  const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
- const dateRe=/^(\d{2}\/\d{2}\/\d{4})\s+(ACHAT OPCVM|Achat OPCVM|ACHAT|VENTE|SOUSCRIPTI(?:ON)?(?:\s+AUX)?|Cr[ée]dit|D[ée]bit|Virement(?:\s+re[çc]u|\s+entrant)?|Versement|Apport|Alimentation)\b/i;
+ const dateRe=/^(\d{2}\/\d{2}\/\d{4})\s+(ACHAT OPCVM|Achat OPCVM|ACHAT|VENTE OPCVM|VENTE|RACHAT OPCVM|RACHAT|SOUSCRIPTI(?:ON)?(?:\s+AUX)?|Cr[ée]dit|D[ée]bit|Virement(?:\s+re[çc]u|\s+entrant)?|Versement|Apport|Alimentation)\b/i;
  const out=[],occ=new Map();
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- const typeCat=t=>/opcvm/i.test(t)?'OPCVM':/achat|vente|souscription/i.test(t)?'Action':/credit/i.test(t)?'Cash':'Frais';
+ const typeCat=t=>/opcvm|rachat/i.test(t)?'OPCVM':/achat|vente|souscription/i.test(t)?'Action':/credit/i.test(t)?'Cash':'Frais';
  for(let i=0;i<lines.length;i++){
   const m=lines[i].match(dateRe);if(!m)continue;
   const date=m[1].split('/').reverse().join('-');
@@ -1004,7 +1004,7 @@ function parseWafaHistoryText(raw,fileName){
   const name=[prior,inlineName].filter(Boolean).join(' ').replace(/\s+/g,' ').trim()||op;
   const commCourt=nums[3]??0,commRL=nums[4]??0,commBVC=nums[5]??0,tva=nums[6]??0;
   const gross=Math.round(Math.abs(qty*price)*100)/100;
-  const fee=/vente/i.test(op)?Math.max(0,gross-net):(net<0?Math.max(0,Math.abs(net)-gross):0);
+  const fee=/vente|rachat/i.test(op)?Math.max(0,gross-net):(net<0?Math.max(0,Math.abs(net)-gross):0);
   const category=depositKey({date,type:op,name,net})?'Cash':typeCat(op),base=[date,op,norm(name),qty,price,net].join('|');
   const occurrence=(occ.get(base)||0)+1;occ.set(base,occurrence);
   const dedupeKey='wafa-pdf-'+base+'|'+occurrence;
@@ -2028,13 +2028,24 @@ function positionPurchaseValue(position){
  return Number.isFinite(qty)&&qty>0&&Number.isFinite(unitCost)&&unitCost>0?qty*unitCost:null;
 }
 function wafaPositionPurchaseFees(position,operations){
- const key=closingStockKey(position.name);
- if(state.positions.filter(row=>closingStockKey(row.name)===key).length!==1)return null;
- const trades=operations.filter(row=>row?.name&&closingStockKey(row.name)===key);
- const sales=trades.filter(journalSale);
+ const keyFor=name=>{
+  const key=closingStockKey(name);
+  if(position.type!=='OPCVM')return key;
+  const label=key.replace(/^(?:FCP|SICAV) /,'');
+  const aliases={
+   'ATTIJARI AL MO':'ATTIJARI AL MOUCHARAKA',
+   'ATTIJARI DIVID':'ATTIJARI DIVIDEND FUND',
+   'WG LOW VOLATILITY':'WG LOW VOLATILITY FACTOR FUND'
+  };
+  return aliases[label]||label;
+ };
+ const key=keyFor(position.name);
+ if(state.positions.filter(row=>keyFor(row.name)===key).length!==1)return null;
+ const trades=operations.filter(row=>row?.name&&keyFor(row.name)===key);
+ const sales=trades.filter(row=>journalSale(row)||/^RACHAT(?: (?:D |DE |D UN )?OPCVM)?$/.test(quoteKey(row.type||'')));
  if(sales.some(row=>!validMasiDate(row.date)))return null;
  const lastSale=sales.map(row=>row.date).sort().at(-1);
- const purchases=trades.filter(row=>/^(?:achat|souscription)(?: opcvm)?$/i.test(String(row.type||'').trim()));
+ const purchases=trades.filter(row=>/^(?:ACHAT|SOUSCRIPTION)(?: (?:AUX |D |DE |D UN )?OPCVM)?$/.test(quoteKey(row.type||'')));
  if(lastSale&&purchases.some(row=>!validMasiDate(row.date)))return null;
  const eligible=purchases.filter(row=>!lastSale||row.date>=lastSale);
  const cost=positionPurchaseValue(position);
