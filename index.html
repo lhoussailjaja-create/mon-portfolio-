@@ -129,8 +129,10 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #positionsRegister[open] > summary { margin-bottom: 12px; }
 #positionCommands:not([open]) .positions-hide,
 #positionsRegister:not([open]) .positions-hide,
+#positionResultsPanel:not([open]) .positions-hide,
 #positionCommands[open] .positions-show,
 #positionsRegister[open] .positions-show,
+#positionResultsPanel[open] .positions-show,
 #marketNotificationDisclosure:not([open]) .positions-hide,
 #marketNotificationDisclosure[open] .positions-show { display: none; }
 #marketNotificationDisclosure > summary { display: inline-flex; cursor: pointer; }
@@ -435,12 +437,12 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small" id="manualQuoteStatus" role="status"></p>
  <div id="manualQuotePreview" class="tablewrap"></div>
 </details></div><div class="card hidden" id="positionForm"><h3>Nouvelle position</h3><div class="formrow"><div class="field"><label>Valeur</label><input id="pName" placeholder="Nom de l'action ou OPCVM"></div><div class="field"><label>Catégorie</label><select id="pType"><option>Action</option><option>OPCVM</option><option>À classifier</option></select></div><div class="field"><label>Quantité</label><input id="pQty" type="number" min="0" step="0.001"></div><div class="field"><label>Cours / VL (DH)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>PRMP (DH)</label><input id="pCmp" type="number" min="0" step="0.01"></div><div class="field"><label>Frais d'achat (DH)</label><input id="pBuyFees" type="number" min="0" step="0.01" placeholder="Optionnel"></div><div class="field"><label>Date de mise à jour</label><input id="pUpdated" type="date"></div></div><button class="btn primary" onclick="addPosition()">Enregistrer la ligne</button></div></details><div class="card positions-total-card"><span>Total des titres</span><strong id="positionsTotalValue">—</strong><small class="small" id="positionsTotalUpdatedAt"></small></div>
-<div class="card">
- <h3>Résultat par titre</h3>
+<details class="card" id="positionResultsPanel">
+ <summary class="btn"><span class="positions-show">Afficher le résultat par titre</span><span class="positions-hide">Masquer le résultat par titre</span></summary>
  <label class="small"><input type="checkbox" id="showSoldPositions" onchange="renderPositionResults()"> Afficher les titres vendus</label>
  <div class="tablewrap"><table><thead><tr><th>Titre</th><th>Quantité restante</th><th>Coût d’acquisition restant</th><th>Cours / VL</th><th>Valeur actuelle</th><th>Gain / perte latente</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionResultRows"></tbody></table></div>
  <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés enregistrés. Un tiret signale une donnée indisponible ou sans objet.</p>
-</div>
+</details>
 <details class="card" id="positionsRegister">
  <summary class="btn"><span class="positions-show">Afficher les positions</span><span class="positions-hide">Masquer les positions</span></summary>
  <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Performance</th><th>+/- latent</th><th>Frais achat</th><th>Poids</th><th>Action</th></tr></thead><tbody id="positionRows"><tr><td colspan="11" class="empty">Les positions détaillées seront chargées depuis le relevé Titres après validation de l’importateur.</td></tr></tbody></table></div><p class="small">Les données absentes restent vides. Les OPCVM sont identifiés séparément des actions. Les lignes synchronisées conservent la valorisation et le +/- latent du relevé source.</p>
