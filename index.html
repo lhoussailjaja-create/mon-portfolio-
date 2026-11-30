@@ -2016,6 +2016,13 @@ function closingStockKey(name){
  };
  return isBcpName(key)?'BCP':aliases[key]||key;
 }
+function positionPurchaseValue(position){
+ const qty=Number(position.qty),unitCost=Number(position.cmp);
+ return Number.isFinite(qty)&&qty>0&&Number.isFinite(unitCost)&&unitCost>0?qty*unitCost:null;
+}
+function formatPurchaseValue(value){
+ return Number.isFinite(value)?fmt(value)+' DH':'—';
+}
 function dailyHeatmapResults(){
  const bulletin=analysisMarketBulletin;
  const history=analysisPriceHistory();
@@ -2050,7 +2057,9 @@ function dailyHeatmapResults(){
   const close=session&&(publishedStockCloses[session]?.[closingStockKey(p.name)]??officialClose(session)??knownClose(session)??localClose(session));
   const prior=previous&&(publishedStockCloses[previous]?.[closingStockKey(p.name)]??officialClose(previous)??knownClose(previous)??localClose(previous));
   const result=p.type==='Action'&&close>0&&prior>0?(close-prior)*Number(p.qty):null;
-  const row=rows.get(key)||{name:p.name,result:0};
+  const row=rows.get(key)||{name:p.name,result:0,purchaseValue:0};
+  const purchaseValue=positionPurchaseValue(p);
+  row.purchaseValue=row.purchaseValue===null||purchaseValue===null?null:row.purchaseValue+purchaseValue;
   row.close=Number(close)>0?Number(close):null;
   row.percent=result===null?null:(close/prior-1)*100;
   row.result=row.result===null||result===null?null:row.result+result;
@@ -2160,11 +2169,11 @@ function renderFundChanges(daily){
   const source=usePublished&&/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(published.source)?
    '<a href="'+esc(published.source)+'" target="_blank" rel="noopener noreferrer">OPCVM.ma</a>':
    latest?'Relevé':'—';
-  return '<tr><td>'+esc(position.name)+'</td><td>'+esc(interval)+'</td><td>'+
+  return '<tr><td>'+esc(position.name)+'</td><td>'+esc(interval)+'</td><td>'+formatPurchaseValue(positionPurchaseValue(position))+'</td><td>'+
    (latest?fmt(latest[1])+' DH':'—')+'</td><td class="'+tone+'">'+esc(amount)+'</td><td>'+source+'</td></tr>';
  }).join('');
  document.getElementById('portfolioFundChangeRows').innerHTML=
-  '<table><thead><tr><th>OPCVM</th><th>Dates des VL</th><th>Dernière VL</th><th>Variation</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  '<table><thead><tr><th>OPCVM</th><th>Dates des VL</th><th>Valeur d’achat</th><th>Dernière VL</th><th>Variation</th><th>Source</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function toggleHoldingsTicker(button){
  const track=document.getElementById('holdingsTickerTrack');
@@ -2215,27 +2224,27 @@ function renderHeatmap(results){
   (data.session?'Séance du '+formatPositionDate(data.session)+' comparée à la clôture du '+formatPositionDate(data.previous)+'. Les titres sans résultat figurent sous les carrés.':'Cours de clôture indisponibles.'):
   'Le résultat total inclut le latent, le réalisé et les dividendes encaissés. La surface est proportionnelle au montant en DH. Un résultat partiel affiche les montants disponibles.';
  const entries=(daily?data.rows:(results??positionResults()).filter(row=>row.qty>0).map(row=>({
-  name:row.name,result:row.total??row.partialTotal,partial:row.total===null
- }))).map(({name,result,partial})=>{
+  name:row.name,purchaseValue:row.purchaseValue,result:row.total??row.partialTotal,partial:row.total===null
+ }))).map(({name,result,partial,purchaseValue})=>{
   const pl=Number.isFinite(result)?Math.sign(result)*Math.round(Math.abs(result)*100)/100:null;
-  return {name,pl,partial,magnitude:Math.abs(pl??0)};
+  return {name,pl,partial,purchaseValue,magnitude:Math.abs(pl??0)};
  }).sort((a,b)=>b.magnitude-a.magnitude||Number(a.pl===null)-Number(b.pl===null));
  const unavailable=entries.filter(row=>row.pl===null);
  const missing=document.getElementById('portfolioHeatmapMissing');
  missing.classList.toggle('hidden',unavailable.length===0);
  missing.querySelector('summary').textContent='Résultat indisponible pour '+unavailable.length+' titre(s)';
- missing.querySelector('p').textContent=unavailable.map(row=>row.name).join(' · ');
+ missing.querySelector('p').textContent=unavailable.map(row=>row.name+' (Valeur d’achat '+formatPurchaseValue(row.purchaseValue)+')').join(' · ');
  const rows=entries.filter(row=>row.pl!==null);
  if(!rows.length){
   host.innerHTML=entries.length?'<div class="heat-empty">Données insuffisantes pour calculer les résultats.</div>':'<div class="heat-empty">Aucune position enregistrée.</div>';
   return;
  }
  const max=rows[0].magnitude;
- host.innerHTML=rows.map(({name,pl,partial,magnitude})=>{
+ host.innerHTML=rows.map(({name,pl,partial,magnitude,purchaseValue})=>{
   const scale=max?Math.sqrt(magnitude/max):0;
   const tone=pl===null||pl===0?'neutral':pl>0?'positive':'negative';
   const text=pl===null?'Non calculé':(pl<0?'−':pl>0?'+':'')+fmt(magnitude)+' DH';
-  return `<div class="heat-tile"><span class="heat-square ${tone}" style="width:calc(var(--heat-unit) * ${scale})" aria-hidden="true"></span><div class="heat-tile-label"><b>${esc(name)}</b><strong class="${tone}">${esc(text)}</strong>${partial?'<small class="small">Résultat partiel</small>':''}</div></div>`;
+  return `<div class="heat-tile"><span class="heat-square ${tone}" style="width:calc(var(--heat-unit) * ${scale})" aria-hidden="true"></span><div class="heat-tile-label"><b>${esc(name)}</b><small class="small">Valeur d’achat ${formatPurchaseValue(purchaseValue)}</small><strong class="${tone}">${esc(text)}</strong>${partial?'<small class="small">Résultat partiel</small>':''}</div></div>`;
  }).join('');
 }
 
@@ -3572,7 +3581,7 @@ function positionResults(){
  };
  const entry=name=>{
   const key=keyFor(name);
-  if(!rows.has(key))rows.set(key,{name,type:null,qty:0,cost:0,quote:null,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
+  if(!rows.has(key))rows.set(key,{name,type:null,qty:0,cost:0,purchaseValue:0,quote:null,value:0,latent:0,realized:0,dividends:0,sale:false,appliedSale:false});
   return rows.get(key);
  };
  const sum=(total,value)=>total===null||value===null?null:total+value;
@@ -3589,6 +3598,7 @@ function positionResults(){
   row.quote=row.qty===0||row.quote===quote?quote:null;
   row.qty+=qty;
   row.cost=sum(row.cost,cost);
+  row.purchaseValue=sum(row.purchaseValue,positionPurchaseValue(position));
   row.value=sum(row.value,value);
   row.latent=sum(row.latent,latent);
  }
