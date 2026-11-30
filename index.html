@@ -306,7 +306,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <p id="wafaBridgeStatus" class="card small" role="status" hidden></p>
 <section class="card holdings-ticker" id="holdingsTicker" aria-labelledby="holdingsTickerTitle" hidden>
  <div class="holdings-ticker-header">
-  <div><h2 id="holdingsTickerTitle">Actions du PEA</h2><div class="holdings-ticker-date" id="holdingsTickerDate"></div></div>
+  <div><h2 id="holdingsTickerTitle">Actions de la Bourse de Casablanca</h2><div class="holdings-ticker-date" id="holdingsTickerDate"></div></div>
   <button class="btn" type="button" onclick="toggleHoldingsTicker(this)">Pause</button>
  </div>
  <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
@@ -2215,38 +2215,38 @@ function toggleHoldingsTicker(button){
  track.dataset.paused=String(paused);
  button.textContent=paused?'Reprendre':'Pause';
 }
+function marketTickerQuotes(scan,closes){
+ if(scan?.rows.length)return {session:scan.date,quotes:scan.rows};
+ const [previous,session]=Object.keys(closes).sort().slice(-2);
+ const latest=session??previous;
+ const prior=session?closes[previous]:null;
+ const quotes=Object.entries(closes[latest]||{}).map(([name,price])=>{
+  const priorPrice=prior?.[name];
+  return {name,price,change:priorPrice>0?(price-priorPrice)/priorPrice*100:null};
+ });
+ return {session:latest,quotes};
+}
 function renderHoldingsTicker(){
  const host=document.getElementById('holdingsTicker');
  const track=document.getElementById('holdingsTickerTrack');
- const positions=state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0);
- host.hidden=positions.length===0;
+ const {quotes,session}=marketTickerQuotes(marketScan,publishedStockCloses);
+ host.hidden=quotes.length===0;
  if(host.hidden)return;
 
- const {rows,session}=dailyHeatmapResults();
- const quotes=new Map(rows.map(row=>[quoteKey(row.name),row]));
- const holdings=new Map();
- for(const position of positions){
-  const key=quoteKey(position.name);
-  const holding=holdings.get(key)||{position,value:0};
-  holding.value+=portfolioPositionValue(position);
-  holdings.set(key,holding);
- }
- const chips=[...holdings.values()].sort((a,b)=>b.value-a.value).map(({position})=>{
-  const quote=quotes.get(quoteKey(position.name));
-  const price=quote?.close??position.price;
-  const percent=quote?.percent;
-  const variation=Number.isFinite(percent)?(percent>0?'+':'')+fmt(percent)+' %':'—';
-  const tone=percent>0?'positive':percent<0?'negative':'neutral';
-  return `<li class="holdings-ticker-chip"><strong>${esc(position.name)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
+ const chips=[...quotes].sort((a,b)=>(a.symbol||a.name).localeCompare(b.symbol||b.name,'fr')).map(quote=>{
+  const {name,price,change}=quote;
+  const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
+  const tone=change>0?'positive':change<0?'negative':'neutral';
+  const label=quote.symbol?quote.symbol+' · '+name:name;
+  return `<li class="holdings-ticker-chip"><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
  if(list.innerHTML!==chips){
   list.innerHTML=chips;
   copy.innerHTML=chips;
  }
- track.style.setProperty('--ticker-duration',Math.max(20,holdings.size*5)+'s');
- document.getElementById('holdingsTickerDate').textContent=session?
-  'Variation de la séance du '+formatPositionDate(session):'Variation de séance indisponible';
+ track.style.setProperty('--ticker-duration',Math.max(20,quotes.length*3)+'s');
+ document.getElementById('holdingsTickerDate').textContent=quotes.length+' valeurs · Séance du '+formatPositionDate(session);
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
@@ -3258,6 +3258,7 @@ async function refreshMarketOpportunities(){
  }
  renderMarketOpportunities();
  renderDividendCalendar();
+ renderHoldingsTicker();
 }
 function marketPercentile(value,values){
  const lower=values.filter(other=>other<value).length;
