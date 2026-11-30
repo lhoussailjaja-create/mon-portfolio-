@@ -2016,7 +2016,7 @@ const HEATMAP_NOVEMBER_CLOSES={
 function closingStockKey(name){
  const key=quoteKey(name);
  const aliases={
-  'LAPROPHAN S A':'LAPROPHAN','CIH BANK':'CIH','SODEP MARSA':'MARSA MAROC',
+  'MSA':'MARSA MAROC','LAPROPHAN S A':'LAPROPHAN','CIH BANK':'CIH','SODEP MARSA':'MARSA MAROC',
   'TOTALENERGIES MARKETING MAROC':'TOTALENERGIES MAROC','TOTAL ENERGIES MAROC':'TOTALENERGIES MAROC',
   'ITTISSALAT AL MAGH':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB NL 6DH':'ITISSALAT AL MAGHRIB',
   'SODEP MARSA MAROC':'MARSA MAROC','SOCIETE D EXPLOITATION DES PORTS MARSA MAROC':'MARSA MAROC'
@@ -2068,11 +2068,17 @@ function wafaPositionPurchaseFees(position,operations){
  };
  const all=match(eligible);
  if(all!==null)return all;
- // A complete purchase on the latest date can match a position despite older Journal entries.
  if(eligible.some(row=>!validMasiDate(row.date)))return null;
- const latestDate=eligible.map(row=>row.date).sort().at(-1);
- const latest=eligible.filter(row=>row.date===latestDate);
- return match(latest);
+ const dates=[...new Set(eligible.map(row=>row.date))].sort().reverse();
+ const recent=[];
+ let quantity=0;
+ for(const date of dates){
+  const day=eligible.filter(row=>row.date===date);
+  recent.push(...day);
+  quantity+=day.reduce((sum,row)=>sum+Number(row.brokerRecord?.qty??row.qty),0);
+  if(quantity>=Number(position.qty)-0.00001)return match(recent);
+ }
+ return null;
 }
 function formatPurchaseValue(value){
  return Number.isFinite(value)?fmt(value)+' DH':'—';
@@ -2634,7 +2640,8 @@ function reconcileWafaJournalRows(operations){
   const deposit=depositKey(source);
   const label=quoteKey(source.name||'');
   const sender=deposit?label.match(/^VIR WEB RECU DE(?: (.*))?$/):null;
-  const matchKey=sender?'virement|'+deposit:operationFingerprint(source);
+  const tradeSource=closingStockKey(source.name||'')==='MARSA MAROC'?{...source,name:'MARSA MAROC'}:source;
+  const matchKey=sender?'virement|'+deposit:operationFingerprint(tradeSource);
   if(!groups.has(matchKey))groups.set(matchKey,{edge:[],pdf:[]});
   groups.get(matchKey)[channel].push({index,sender:sender?.[1]??''});
  }
