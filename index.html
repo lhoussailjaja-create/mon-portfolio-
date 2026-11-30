@@ -385,7 +385,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
  <div class="periods" role="group" aria-label="Période"><button class="period" data-period="1D" onclick="setChartPeriod('1D')">1D</button><button class="period" data-period="1W" onclick="setChartPeriod('1W')">1W</button><button class="period active" data-period="1M" onclick="setChartPeriod('1M')">1M</button><button class="period" data-period="3M" onclick="setChartPeriod('3M')">3M</button><button class="period" data-period="1Y" onclick="setChartPeriod('1Y')">1Y</button><button class="period" data-period="YTD" onclick="setChartPeriod('YTD')">YTD</button><button class="period" data-period="ALL" onclick="setChartPeriod('ALL')">All</button></div></div>
 
- <p class="small">Glissez sur le graphique pour comparer deux dates.</p>
+ <p class="small">Touchez deux dates ou glissez sur la courbe pour comparer une période.</p>
  <div id="portfolioChart" class="empty">Aucun historique enregistré. Le graphique apparaîtra après plusieurs snapshots.</div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
  <details class="masi-comparison">
@@ -1844,7 +1844,7 @@ function renderChart(){
  const svg=el.querySelector('svg');
  const points=el.querySelectorAll('.chart-snapshot-bar');
  const shade=svg.querySelector('.chart-range-shade');
- let drag=null,rangeShown=false,skipClick=false;
+ let drag=null,firstSelected=null,rangeShown=false,skipClick=false;
  const nearestIndex=x=>rows.reduce((best,_,index)=>
   Math.abs(pointX(index)-x)<Math.abs(pointX(best)-x)?index:best,0);
  const placeTooltip=(x,anchorY)=>{
@@ -1861,6 +1861,7 @@ function renderChart(){
   shade.setAttribute('x',String(from));
   shade.setAttribute('width',String(to-from));
   rangeShown=start!==end;
+  points.forEach((point,index)=>point.setAttribute('aria-pressed',String(index===start||index===end)));
   if(!rangeShown){tooltip.hidden=true;return;}
   const change=plotted[end]-plotted[start];
   const percent=vals[start]>0?change/vals[start]*100:null;
@@ -1881,9 +1882,6 @@ function renderChart(){
  svg.addEventListener('pointerdown',event=>{
   if(!event.isPrimary||event.button!==0||rows.length<2)return;
   skipClick=false;
-  rangeShown=false;
-  shade.setAttribute('width','0');
-  tooltip.hidden=true;
   const {x,y:posY}=svgPosition(event);
   if(x<left||x>w-right||posY<top||posY>bottom)return;
   drag={id:event.pointerId,start:nearestIndex(x),clientX:event.clientX,moved:false};
@@ -1893,6 +1891,7 @@ function renderChart(){
   if(!drag.moved&&Math.abs(event.clientX-drag.clientX)<6)return;
   if(!drag.moved){
    drag.moved=true;
+   firstSelected=null;
    svg.setPointerCapture(event.pointerId);
   }
   updateRange(drag.start,nearestIndex(svgPosition(event).x));
@@ -1904,7 +1903,9 @@ function renderChart(){
  });
  svg.addEventListener('pointerleave',()=>{if(!drag?.moved)drag=null;});
  svg.addEventListener('pointercancel',()=>{
+  const moved=drag?.moved;
   drag=null;
+  if(!moved)return;
   rangeShown=false;
   shade.setAttribute('width','0');
   tooltip.hidden=true;
@@ -1916,22 +1917,31 @@ function renderChart(){
  },true);
  points.forEach((bar,index)=>{
   const row=rows[index];
-  const showTooltip=()=>{
-   if(drag?.moved||rangeShown)return;
+  const showTooltip=(selecting=false)=>{
+   if(!selecting&&(drag?.moved||rangeShown||firstSelected!==null))return;
    const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
    const x=plot.left-bounds.left+pointX(index)*plot.width/w;
    const pointY=plot.top-bounds.top+y(plotted[index])*plot.height/h;
    const result=performance?.[index];
    tooltip.innerHTML='<strong>'+dateFormat.format(Date.parse(row.date))+'</strong><span>Valorisation : '+fmt(Number(row.total))+' DH</span>'+
-    (Number.isFinite(result)?'<span>Gain / Perte : '+fmt(result)+' DH</span>':'');
+    (Number.isFinite(result)?'<span>Gain / Perte : '+fmt(result)+' DH</span>':'')+
+    (selecting&&rows.length>1?'<span>Choisissez une deuxième date</span>':'');
    placeTooltip(x,pointY);
   };
-  bar.addEventListener('pointerenter',showTooltip);
-  bar.addEventListener('pointerleave',()=>{if(!rangeShown)tooltip.hidden=true;});
-  bar.addEventListener('focus',showTooltip);
-  bar.addEventListener('blur',()=>{if(!rangeShown)tooltip.hidden=true;});
+  bar.addEventListener('pointerenter',()=>showTooltip());
+  bar.addEventListener('pointerleave',()=>{if(!rangeShown&&firstSelected===null)tooltip.hidden=true;});
+  bar.addEventListener('focus',()=>showTooltip());
+  bar.addEventListener('blur',()=>{if(!rangeShown&&firstSelected===null)tooltip.hidden=true;});
   const select=()=>{
-   showTooltip();
+   if(firstSelected!==null&&firstSelected!==index){
+    updateRange(firstSelected,index);
+    firstSelected=null;
+    return;
+   }
+   rangeShown=false;
+   shade.setAttribute('width','0');
+   firstSelected=rows.length>1?index:null;
+   showTooltip(true);
    selectedChartSnapshot=row.date;
    points.forEach(point=>point.setAttribute('aria-pressed',String(point===bar)));
   };
