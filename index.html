@@ -353,6 +353,10 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <p class="small" id="chartRangeStatus" role="status"></p>
   <div id="chartRangeResults" class="chart-summary hidden" aria-live="polite"></div>
  </details>
+ <div class="actions">
+  <button type="button" class="chart-mode" id="chartRangeFromGraph" aria-pressed="false" aria-controls="portfolioChart" onclick="toggleChartRangePick()">Sélectionner sur le graphique</button>
+ </div>
+ <p class="small hidden" id="chartRangePickStatus" role="status"></p>
  <div id="portfolioChart" class="empty">Aucun historique enregistré. Le graphique apparaîtra après plusieurs snapshots.</div>
  <div id="chartSnapshotDetails" class="chart-snapshot-details hidden" role="status"></div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
@@ -1508,7 +1512,7 @@ function showChartSnapshot(bar,row,previous){
   '<p class="small">Variation brute de la valorisation · apports et retraits non neutralisés.</p>';
 }
 function setChartMode(mode){chartMode=mode;document.querySelectorAll('[data-chart-mode]').forEach(b=>b.classList.toggle('active',b.dataset.chartMode===mode));renderChart()}
-function setChartPeriod(period){chartDateRange=null;document.getElementById('chartRangeStatus').textContent='';chartPeriod=period;document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('active',b.dataset.period===period));renderChart()}
+function setChartPeriod(period){resetChartRangePick();chartDateRange=null;document.getElementById('chartRangeStatus').textContent='';chartPeriod=period;document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('active',b.dataset.period===period));renderChart()}
 function validMasiDate(value){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
  const time=Date.parse(value+'T00:00:00Z');
@@ -1750,6 +1754,45 @@ function renderMasiComparison(rows){
  select(selected>=0?selected:points.length-1);
 }
 let chartDateRange=null;
+let chartRangePick=null;
+function resetChartRangePick(message=''){
+ chartRangePick=null;
+ const button=document.getElementById('chartRangeFromGraph');
+ button.classList.remove('active');
+ button.setAttribute('aria-pressed','false');
+ button.textContent='Sélectionner sur le graphique';
+ const status=document.getElementById('chartRangePickStatus');
+ status.textContent=message;
+ status.classList.toggle('hidden',!message);
+}
+function toggleChartRangePick(){
+ if(chartRangePick){
+  resetChartRangePick();
+  return;
+ }
+ chartRangePick={first:null};
+ const button=document.getElementById('chartRangeFromGraph');
+ button.classList.add('active');
+ button.setAttribute('aria-pressed','true');
+ button.textContent='Annuler la sélection';
+ const status=document.getElementById('chartRangePickStatus');
+ status.textContent='Sélectionnez la première date sur le graphique.';
+ status.classList.remove('hidden');
+}
+function selectChartRangeDate(date){
+ if(!chartRangePick)return;
+ const status=document.getElementById('chartRangePickStatus');
+ const first=chartRangePick.first;
+ if(!first||first===date){
+  chartRangePick.first=date;
+  status.textContent=formatPositionDate(date)+' sélectionné. Choisissez une autre date.';
+  return;
+ }
+ const [start,end]=[first,date].sort();
+ document.getElementById('chartDateComparison').open=true;
+ setCustomChartRange(start,end);
+ resetChartRangePick('Période sélectionnée · '+formatPositionDate(start)+' au '+formatPositionDate(end)+'.');
+}
 function applyChartDateRange(event){
  event.preventDefault();
  const start=document.getElementById('chartRangeStart').value;
@@ -1759,8 +1802,14 @@ function applyChartDateRange(event){
   status.textContent='Choisissez une date de début antérieure à la date de fin.';
   return;
  }
+ resetChartRangePick();
+ setCustomChartRange(start,end);
+}
+function setCustomChartRange(start,end){
  chartDateRange={start,end};
- status.textContent='';
+ document.getElementById('chartRangeStart').value=start;
+ document.getElementById('chartRangeEnd').value=end;
+ document.getElementById('chartRangeStatus').textContent='';
  document.querySelectorAll('[data-period]').forEach(button=>button.classList.remove('active'));
  renderChart();
 }
@@ -1810,6 +1859,9 @@ function renderChart(){
  const isValue=chartMode==='value',isCurve=chartView==='curve';
  const vals=rows.map(x=>Number(x.total));
  const plotted=isValue?vals:chartPerformance(rows,state.dividends,chartMode==='withDividends');
+ const rangeButton=document.getElementById('chartRangeFromGraph');
+ rangeButton.disabled=rows.length<2||!plotted;
+ if(rangeButton.disabled&&chartRangePick)resetChartRangePick();
  if(label)label.textContent=isValue?(rows.length?'Dernière valorisation':'Valorisation de référence'):(chartMode==='withDividends'?'Résultat avec dividendes':'Résultat sans dividendes');
  if(main)main.textContent=isValue?fmt(vals.at(-1)??portfolioMetrics().total)+' DH':rows.length>1&&plotted?fmt(plotted.at(-1))+' DH':'—';
  if(foot)foot.textContent=isValue?'Les colonnes représentent les valorisations enregistrées.':'Résultat en DH après déduction des flux externes. Le mode sans dividendes retranche aussi les paiements nets enregistrés comme perçus. Les snapshots incluent les espèces du PEA.';
@@ -1867,12 +1919,15 @@ function renderChart(){
  details.textContent='Sélectionnez '+(isCurve?'un point':'une colonne')+' pour voir le détail de la valorisation.';
  el.querySelectorAll('.chart-snapshot-bar').forEach((bar,index)=>{
   const row=rows[index],previous=history[historyIndex.get(row.date)-1];
-  const select=()=>showChartSnapshot(bar,row,previous);
+  const select=()=>{
+   showChartSnapshot(bar,row,previous);
+   selectChartRangeDate(row.date);
+  };
   bar.addEventListener('click',select);
   bar.addEventListener('keydown',event=>{
    if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}
   });
-  if(row.date===selectedChartSnapshot)select();
+  if(row.date===selectedChartSnapshot)showChartSnapshot(bar,row,previous);
  });
 
 }
