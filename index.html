@@ -2027,18 +2027,20 @@ function positionPurchaseValue(position){
  const qty=Number(position.qty),unitCost=Number(position.cmp);
  return Number.isFinite(qty)&&qty>0&&Number.isFinite(unitCost)&&unitCost>0?qty*unitCost:null;
 }
-function wafaPositionPurchaseFees(position,operations){
- const keyFor=name=>{
-  const key=closingStockKey(name);
-  if(position.type!=='OPCVM')return key;
-  const label=key.replace(/^(?:FCP|SICAV) /,'');
-  const aliases={
-   'ATTIJARI AL MO':'ATTIJARI AL MOUCHARAKA',
-   'ATTIJARI DIVID':'ATTIJARI DIVIDEND FUND',
-   'WG LOW VOLATILITY':'WG LOW VOLATILITY FACTOR FUND'
-  };
-  return aliases[label]||label;
+function wafaFundPurchaseKey(name){
+ const label=closingStockKey(name).replace(/^(?:FCP|SICAV) /,'');
+ const aliases={
+  'ATTIJARI AL MO':'ATTIJARI AL MOUCHARAKA',
+  'ATTIJARI DIVID':'ATTIJARI DIVIDEND FUND',
+  'ATTIJARI ACTIO':'ATTIJARI ACTIONS',
+  'WG LOW':'WG LOW VOLATILITY FACTOR FUND',
+  'WG LOW VOLATIL':'WG LOW VOLATILITY FACTOR FUND',
+  'WG LOW VOLATILITY':'WG LOW VOLATILITY FACTOR FUND'
  };
+ return aliases[label]||label;
+}
+function wafaPositionPurchaseFees(position,operations){
+ const keyFor=position.type==='OPCVM'?wafaFundPurchaseKey:closingStockKey;
  const key=keyFor(position.name);
  if(state.positions.filter(row=>keyFor(row.name)===key).length!==1)return null;
  const trades=operations.filter(row=>row?.name&&keyFor(row.name)===key);
@@ -2640,7 +2642,9 @@ function reconcileWafaJournalRows(operations){
   const deposit=depositKey(source);
   const label=quoteKey(source.name||'');
   const sender=deposit?label.match(/^VIR WEB RECU DE(?: (.*))?$/):null;
-  const tradeSource=closingStockKey(source.name||'')==='MARSA MAROC'?{...source,name:'MARSA MAROC'}:source;
+  const name=source.name||'';
+  const tradeSource=/opcvm/i.test(source.type||'')?{...source,name:wafaFundPurchaseKey(name)}:
+   closingStockKey(name)==='MARSA MAROC'?{...source,name:'MARSA MAROC'}:source;
   const matchKey=sender?'virement|'+deposit:operationFingerprint(tradeSource);
   if(!groups.has(matchKey))groups.set(matchKey,{edge:[],pdf:[]});
   groups.get(matchKey)[channel].push({index,sender:sender?.[1]??''});
