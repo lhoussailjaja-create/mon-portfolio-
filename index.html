@@ -2216,10 +2216,9 @@ function toggleHoldingsTicker(button){
  button.textContent=paused?'Reprendre':'Pause';
 }
 function marketTickerQuotes(scan,closes){
- if(scan?.rows.length)return {session:scan.date,quotes:scan.rows};
- const [previous,session]=Object.keys(closes).sort().slice(-2);
- const latest=session??previous;
- const prior=session?closes[previous]:null;
+ const [latest,previous]=Object.keys(closes).sort().slice(-2).reverse();
+ if(scan?.rows.length&&(!latest||scan.date>=latest))return {session:scan.date,quotes:scan.rows};
+ const prior=closes[previous];
  const quotes=Object.entries(closes[latest]||{}).map(([name,price])=>{
   const priorPrice=prior?.[name];
   return {name,price,change:priorPrice>0?(price-priorPrice)/priorPrice*100:null};
@@ -2246,7 +2245,7 @@ function renderHoldingsTicker(){
   copy.innerHTML=chips;
  }
  track.style.setProperty('--ticker-duration',Math.max(20,quotes.length*3)+'s');
- document.getElementById('holdingsTickerDate').textContent=quotes.length+' valeurs · Séance du '+formatPositionDate(session);
+ document.getElementById('holdingsTickerDate').textContent=quotes.length+' valeurs · Dernière séance disponible : '+formatPositionDate(session);
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
