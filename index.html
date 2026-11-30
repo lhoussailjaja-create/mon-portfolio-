@@ -277,6 +277,10 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  .holdings-ticker-track{animation:none}
  .holdings-ticker-list[aria-hidden="true"],.holdings-ticker button{display:none}
 }
+.chart-result-switch[hidden]{display:none}
+.chart-card .chart-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.chart-summary-value{display:block;font-size:clamp(18px,3vw,28px);line-height:1.25}
+.chart-card .chart-controls{gap:8px;margin:12px 0}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="date">Version de travail · 16/11/2026 · PEA</span><span class="pill">PEA</span></div></header>
@@ -339,7 +343,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
 </div>
 <div class="portfolio-group">
- <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioEvolution" aria-expanded="false" onclick="togglePortfolioGroup(this)">Évolution et valorisations</button>
+ <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioEvolution" aria-expanded="true" onclick="togglePortfolioGroup(this)">Évolution et valorisations</button>
  <div class="portfolio-group-content" id="portfolioEvolution">
 <div class="card chart-card">
  <div class="chart-head"><div><h3>Évolution du portefeuille</h3><p class="small">Historique basé exclusivement sur les snapshots enregistrés</p></div><button class="btn" onclick="openSnapshotForm()">＋ Enregistrer un snapshot</button><button type="button" class="btn" id="snapshotManagerToggle" aria-controls="snapshotManager" aria-expanded="false" onclick="toggleSnapshotManager()">Gérer les snapshots</button><button type="button" class="btn" id="snapshotFlowsToggle" aria-controls="snapshotFlowsForm" aria-expanded="false" onclick="toggleSnapshotFlows()">Renseigner les apports / retraits</button></div>
@@ -363,13 +367,25 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="actions snapshot-flow-actions"><button class="btn primary" id="snapshotFlowsSave" type="submit">Enregistrer les flux</button><button class="btn" type="button" onclick="toggleSnapshotFlows()">Fermer</button></div>
   <p class="small" id="snapshotFlowsStatus" role="status"></p>
  </form>
- <div class="chart-controls"><div class="chart-modes" role="group" aria-label="Mode du graphique"><button class="chart-mode active" data-chart-mode="value" onclick="setChartMode('value')">Valeur</button><button class="chart-mode" data-chart-mode="performance" onclick="setChartMode('performance')">Sans dividendes</button><button class="chart-mode" data-chart-mode="withDividends" onclick="setChartMode('withDividends')">Avec dividendes</button></div>
+ <div class="chart-summary">
+  <div><span class="metric-label" id="chartMainLabel">Valorisation</span><strong class="chart-summary-value" id="chartMainValue">—</strong><span class="small" id="chartCount"></span></div>
+  <div><span class="metric-label" id="chartResultLabel">Gain / Perte sur la période</span><strong class="chart-summary-value" id="chartResultValue">—</strong></div>
+ </div>
+ <div class="chart-controls">
+ <div class="chart-modes" role="group" aria-label="Mode du graphique">
+  <button type="button" class="chart-mode active" data-chart-mode="value" aria-pressed="true" onclick="setChartMode('value')">Valorisation</button>
+  <button type="button" class="chart-mode" data-chart-mode="result" aria-pressed="false" onclick="setChartMode('result')">Gain / Perte</button>
+ </div>
+ <div class="chart-modes chart-result-switch" id="chartDividendSwitch" role="group" aria-label="Dividendes dans le résultat" hidden>
+  <button type="button" class="chart-mode active" data-chart-dividends="true" aria-pressed="true" onclick="setChartDividends(true)">Avec dividendes</button>
+  <button type="button" class="chart-mode" data-chart-dividends="false" aria-pressed="false" onclick="setChartDividends(false)">Sans dividendes</button>
+ </div>
  <div class="chart-modes" role="group" aria-label="Présentation du graphique">
-  <button type="button" class="chart-mode active" data-chart-view="columns" aria-pressed="true" onclick="setChartView('columns')">Colonnes</button>
-  <button type="button" class="chart-mode" data-chart-view="curve" aria-pressed="false" onclick="setChartView('curve')">Courbe</button>
+  <button type="button" class="chart-mode" data-chart-view="columns" aria-pressed="false" onclick="setChartView('columns')">Colonnes</button>
+  <button type="button" class="chart-mode active" data-chart-view="curve" aria-pressed="true" onclick="setChartView('curve')">Courbe</button>
  </div>
  <div class="periods" role="group" aria-label="Période"><button class="period" data-period="1D" onclick="setChartPeriod('1D')">1D</button><button class="period" data-period="1W" onclick="setChartPeriod('1W')">1W</button><button class="period active" data-period="1M" onclick="setChartPeriod('1M')">1M</button><button class="period" data-period="3M" onclick="setChartPeriod('3M')">3M</button><button class="period" data-period="1Y" onclick="setChartPeriod('1Y')">1Y</button><button class="period" data-period="YTD" onclick="setChartPeriod('YTD')">YTD</button><button class="period" data-period="ALL" onclick="setChartPeriod('ALL')">All</button></div></div>
- <div class="chart-summary"><div><span class="metric-label" id="chartMainLabel">Dernière valorisation</span><strong id="chartMainValue">14 146,55 DH</strong></div><div><span class="metric-label">Historique disponible</span><strong id="chartCount">0 snapshot</strong></div></div>
+
  <details class="snapshot-flows" id="chartDateComparison">
   <summary class="btn">Comparer deux dates</summary>
   <form class="formrow" onsubmit="applyChartDateRange(event)">
@@ -407,6 +423,15 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
 </div>
 <div class="portfolio-group">
+ <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioHeatmapPanel" aria-expanded="true" onclick="togglePortfolioGroup(this)">Gains/pertes</button>
+ <div class="portfolio-group-content" id="portfolioHeatmapPanel">
+<div class="card"><div class="card-title-row"><h3>Gains/pertes</h3><button class="btn" onclick="go('positions')">Voir les positions</button></div><div class="actions" role="group" aria-label="Période du résultat">
+ <button type="button" class="chart-mode" data-heatmap-mode="daily" aria-pressed="false" onclick="setHeatmapMode('daily')">Résultat du jour</button>
+ <button type="button" class="chart-mode active" data-heatmap-mode="total" aria-pressed="true" onclick="setHeatmapMode('total')">Résultat total</button>
+</div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><details id="portfolioHeatmapMissing" class="small hidden"><summary></summary><p></p></details><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p><details id="portfolioFundChanges" class="small hidden" open><summary>Variation des OPCVM</summary><div id="portfolioFundChangeRows" class="tablewrap"></div></details></div>
+ </div>
+</div>
+<div class="portfolio-group">
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioMasiPanel" aria-expanded="false" onclick="togglePortfolioGroup(this)">MASI · Marché de Casablanca</button>
  <div class="portfolio-group-content" id="portfolioMasiPanel">
   <div class="card">
@@ -419,15 +444,6 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
    <iframe class="portfolio-masi-chart" title="Graphique MASI sur 12 mois avec échelle en points" src="https://www.tradingview-widget.com/embed-widget/symbol-overview/?locale=fr#%7B%22symbols%22%3A%5B%5B%22MASI%22%2C%22CSEMA%3AMASI%7C1D%22%5D%5D%2C%22colorTheme%22%3A%22dark%22%2C%22locale%22%3A%22fr%22%2C%22autosize%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22chartOnly%22%3Atrue%2C%22hideDateRanges%22%3Atrue%2C%22hideMarketStatus%22%3Afalse%2C%22hideSymbolLogo%22%3Afalse%2C%22scalePosition%22%3A%22right%22%2C%22scaleMode%22%3A%22Normal%22%2C%22noTimeScale%22%3Afalse%2C%22valuesTracking%22%3A%221%22%2C%22chartType%22%3A%22area%22%2C%22lineWidth%22%3A2%2C%22topColor%22%3A%22rgba(85%2C224%2C189%2C0.28)%22%2C%22bottomColor%22%3A%22rgba(85%2C224%2C189%2C0)%22%2C%22lineColor%22%3A%22%2355e0bd%22%2C%22dateRanges%22%3A%5B%2212m%7C1D%22%5D%2C%22fontColor%22%3A%22%23b6cbd6%22%2C%22fontSize%22%3A%2212%22%2C%22gridLineColor%22%3A%22rgba(140%2C165%2C180%2C0.22)%22%7D" loading="lazy" referrerpolicy="no-referrer"></iframe>
    <p class="small"><a href="https://fr.tradingview.com/symbols/CSEMA-MASI/" target="_blank" rel="noopener noreferrer">Indice MASI sur TradingView ↗</a></p>
   </div>
- </div>
-</div>
-<div class="portfolio-group">
- <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioHeatmapPanel" aria-expanded="false" onclick="togglePortfolioGroup(this)">Gains/pertes</button>
- <div class="portfolio-group-content" id="portfolioHeatmapPanel">
-<div class="card"><div class="card-title-row"><h3>Gains/pertes</h3><button class="btn" onclick="go('positions')">Voir les positions</button></div><div class="actions" role="group" aria-label="Période du résultat">
- <button type="button" class="chart-mode" data-heatmap-mode="daily" aria-pressed="false" onclick="setHeatmapMode('daily')">Résultat du jour</button>
- <button type="button" class="chart-mode active" data-heatmap-mode="total" aria-pressed="true" onclick="setHeatmapMode('total')">Résultat total</button>
-</div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><details id="portfolioHeatmapMissing" class="small hidden"><summary></summary><p></p></details><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p><details id="portfolioFundChanges" class="small hidden" open><summary>Variation des OPCVM</summary><div id="portfolioFundChangeRows" class="tablewrap"></div></details></div>
  </div>
 </div>
 <div class="portfolio-group">
@@ -1510,7 +1526,8 @@ function chartPerformance(rows,dividends,withDividends){
  }
  return values;
 }
-let chartMode='value',chartPeriod='1M',chartView='columns',selectedChartSnapshot='';
+let chartMode='value',chartPeriod='1M',chartView='curve',selectedChartSnapshot='';
+let chartIncludesDividends=true;
 function setChartView(view){
  chartView=view;
  for(const button of document.querySelectorAll('[data-chart-view]')){
@@ -1520,7 +1537,7 @@ function setChartView(view){
  }
  renderChart();
 }
-function showChartSnapshot(bar,row,previous){
+function showChartSnapshot(bar,row,previous,periodResult){
  const panel=document.getElementById('chartSnapshotDetails');
  selectedChartSnapshot=row.date;
  for(const button of bar.parentElement.querySelectorAll('.chart-snapshot-bar')){
@@ -1528,6 +1545,9 @@ function showChartSnapshot(bar,row,previous){
  }
  const date=value=>value.split('-').reverse().join('/');
  panel.innerHTML='<strong>'+date(row.date)+' · '+fmt(Number(row.total))+' DH</strong>';
+ if(Number.isFinite(periodResult)){
+  panel.innerHTML+='<p>Gain / Perte depuis le début de la période · <strong>'+fmt(periodResult)+' DH</strong></p>';
+ }
  if(!previous){
   panel.innerHTML+='<p class="small">Première valorisation enregistrée.</p>';
   return;
@@ -1538,7 +1558,25 @@ function showChartSnapshot(bar,row,previous){
  panel.innerHTML+='<p>Depuis le '+date(previous.date)+' · <strong>'+difference+'</strong></p>'+
   '<p class="small">Variation brute de la valorisation · apports et retraits non neutralisés.</p>';
 }
-function setChartMode(mode){chartMode=mode;document.querySelectorAll('[data-chart-mode]').forEach(b=>b.classList.toggle('active',b.dataset.chartMode===mode));renderChart()}
+function setChartMode(mode){
+ chartMode=mode;
+ document.querySelectorAll('[data-chart-mode]').forEach(button=>{
+  const active=button.dataset.chartMode===mode;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ document.getElementById('chartDividendSwitch').hidden=mode!=='result';
+ renderChart();
+}
+function setChartDividends(include){
+ chartIncludesDividends=include;
+ document.querySelectorAll('[data-chart-dividends]').forEach(button=>{
+  const active=button.dataset.chartDividends===String(include);
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ renderChart();
+}
 function setChartPeriod(period){resetChartRangePick();chartDateRange=null;document.getElementById('chartRangeStatus').textContent='';chartPeriod=period;document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('active',b.dataset.period===period));renderChart()}
 function validMasiDate(value){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -1886,13 +1924,19 @@ function renderChart(){
  const main=document.getElementById('chartMainValue'),label=document.getElementById('chartMainLabel'),foot=document.getElementById('chartFoot');
  const isValue=chartMode==='value',isCurve=chartView==='curve';
  const vals=rows.map(x=>Number(x.total));
- const plotted=isValue?vals:chartPerformance(rows,state.dividends,chartMode==='withDividends');
+ const performance=rows.length>1?chartPerformance(rows,state.dividends,chartIncludesDividends):null;
+ const plotted=isValue?vals:performance;
  const rangeButton=document.getElementById('chartRangeFromGraph');
  rangeButton.disabled=rows.length<2||!plotted;
  if(rangeButton.disabled&&chartRangePick)resetChartRangePick();
- if(label)label.textContent=isValue?(rows.length?'Dernière valorisation':'Valorisation de référence'):(chartMode==='withDividends'?'Résultat avec dividendes':'Résultat sans dividendes');
- if(main)main.textContent=isValue?fmt(vals.at(-1)??portfolioMetrics().total)+' DH':rows.length>1&&plotted?fmt(plotted.at(-1))+' DH':'—';
- if(foot)foot.textContent=isValue?'Les colonnes représentent les valorisations enregistrées.':'Résultat en DH après déduction des flux externes. Le mode sans dividendes retranche aussi les paiements nets enregistrés comme perçus. Les snapshots incluent les espèces du PEA.';
+ if(label)label.textContent=rows.length?'Dernière valorisation de la période':'Valorisation actuelle';
+ if(main)main.textContent=fmt(vals.at(-1)??portfolioMetrics().total)+' DH';
+ const result=document.getElementById('chartResultValue');
+ const periodResult=performance?.at(-1);
+ result.textContent=Number.isFinite(periodResult)?(periodResult>0?'+':'')+fmt(periodResult)+' DH':'—';
+ result.className='chart-summary-value '+(periodResult>0?'positive':periodResult<0?'negative':'neutral');
+ document.getElementById('chartResultLabel').textContent=chartIncludesDividends?'Gain / Perte avec dividendes':'Gain / Perte sans dividendes';
+ if(foot)foot.textContent=isValue?'Le graphique présente les valorisations enregistrées.':'Résultat en DH après déduction des flux externes. Le mode sans dividendes retranche aussi les paiements nets enregistrés comme perçus. Les snapshots incluent les espèces du PEA.';
  if(!rows.length||(!isValue&&rows.length<2)||!plotted){
   el.className='empty';
   el.textContent=isValue?'Aucun snapshot enregistré sur la période choisie.':rows.length<2?'Deux snapshots datés sont nécessaires sur la période choisie.':'Renseignez les apports et retraits entre les snapshots de cette période. Confirmez 0 DH pour chaque intervalle sans flux externe.';
@@ -1905,7 +1949,7 @@ function renderChart(){
  const high=isValue?maximum+margin:Math.max(0,maximum);
  if(foot){
   if(isValue)foot.textContent='Valorisations enregistrées · Base de l’axe : '+fmt(low)+' DH.';
-  foot.textContent+=' Le pourcentage de chaque '+(isCurve?'point':'colonne')+' correspond à la variation depuis la valorisation précédente.';
+  if(!isCurve)foot.textContent+=' Le pourcentage de chaque colonne correspond à la variation depuis la valorisation précédente.';
  }
  const range=high-low||1;
  const y=v=>bottom-(v-low)/range*(bottom-top),baseline=y(isValue?low:0);
@@ -1919,6 +1963,7 @@ function renderChart(){
  const historyIndex=new Map(history.map((row,index)=>[row.date,index]));
  const pointX=index=>offset+step*(index+.5);
  const curve=isCurve&&rows.length>1?'<polyline points="'+plotted.map((value,index)=>pointX(index)+','+y(value)).join(' ')+'" fill="none" stroke="#55e0bd" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>':'';
+ const area=curve?'<polygon points="'+pointX(0)+','+baseline+' '+plotted.map((value,index)=>pointX(index)+','+y(value)).join(' ')+' '+pointX(rows.length-1)+','+baseline+'" fill="#55e0bd" fill-opacity=".12"/>':'';
  const marks=plotted.map((value,index)=>{
   const row=rows[index],x=pointX(index),yv=y(value);
   const previous=isValue?history[historyIndex.get(row.date)-1]:rows[index-1];
@@ -1935,27 +1980,27 @@ function renderChart(){
    '<title>'+esc(label)+'</title>'+
    (isCurve?'<circle class="chart-snapshot-point" cx="'+x+'" cy="'+yv+'" r="5" fill="'+color+'"/>':
     '<rect x="'+(x-bw/2)+'" y="'+Math.min(yv,baseline)+'" width="'+bw+'" height="'+Math.max(1,Math.abs(baseline-yv))+'" rx="4" fill="'+color+'"/>')+
-   '<text x="'+x+'" y="'+amountY+'" text-anchor="middle" fill="#edf6fa" font-size="12">'+fmt(value)+' DH</text>'+
-   (percentLabel?'<text x="'+x+'" y="'+labelY+'" text-anchor="middle" fill="#edf6fa" font-size="12">'+percentLabel+'</text>':'')+
-   '<text x="'+x+'" y="'+(bottom+22)+'" text-anchor="middle" fill="#b6cbd6" font-size="12">'+esc(row.date)+'</text></g>';
+   (!isCurve?'<text x="'+x+'" y="'+amountY+'" text-anchor="middle" fill="#edf6fa" font-size="12">'+fmt(value)+' DH</text>'+
+   (percentLabel?'<text x="'+x+'" y="'+labelY+'" text-anchor="middle" fill="#edf6fa" font-size="12">'+percentLabel+'</text>':''):'')+
+   (!isCurve||index===0||index===rows.length-1?'<text x="'+x+'" y="'+(bottom+22)+'" text-anchor="middle" fill="#b6cbd6" font-size="12">'+esc(row.date)+'</text>':'')+'</g>';
  }).join('');
  const delta=plotted.at(-1)-plotted[0],pct=delta/vals[0]*100,sign=delta>0?'+':delta<0?'−':'';
  const comparison=rows.length===1?'':'<text x="'+(w/2)+'" y="22" text-anchor="middle" fill="'+(delta<0?'#ff647c':'#55e0bd')+'" font-size="15">'+ (isValue?'Variation totale':'Écart') +' : '+sign+fmt(Math.abs(delta))+' DH'+(isValue?' ('+sign+fmt(Math.abs(pct))+' %)':'')+'</text>';
  el.className='chart-area'+(isCurve?' chart-curve':'');
- el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Graphique interactif des valorisations">'+comparison+axes+curve+marks+'</svg>';
+ el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Graphique interactif des valorisations">'+comparison+axes+area+curve+marks+'</svg>';
  details.classList.remove('hidden');
  details.textContent='Sélectionnez '+(isCurve?'un point':'une colonne')+' pour voir le détail de la valorisation.';
  el.querySelectorAll('.chart-snapshot-bar').forEach((bar,index)=>{
   const row=rows[index],previous=history[historyIndex.get(row.date)-1];
   const select=()=>{
-   showChartSnapshot(bar,row,previous);
+   showChartSnapshot(bar,row,previous,performance?.[index]);
    selectChartRangeDate(row.date);
   };
   bar.addEventListener('click',select);
   bar.addEventListener('keydown',event=>{
    if(event.key==='Enter'||event.key===' '){event.preventDefault();select();}
   });
-  if(row.date===selectedChartSnapshot)showChartSnapshot(bar,row,previous);
+  if(row.date===selectedChartSnapshot)showChartSnapshot(bar,row,previous,performance?.[index]);
  });
 
 }
