@@ -2265,13 +2265,45 @@ window.addEventListener('monportfolio-wafa-market',event=>{
  scheduleWafaMarketExpiry();
  renderHoldingsTicker();
 });
+const marketTickerAliases={
+ ADH:["DOUJA PROM ADDOHA"],
+ AFI:["AFRIC IND","AFRIC IND."],
+ ARD:["ARADEI CAPITAL"],
+ BCP:["BCP","BANQUE CENTRALE POPULAIRE"],
+ CDM:["CDM"],
+ CIH:["CIH"],
+ CMG:["CMGP GROUP"],
+ CMT:["MINIERE TOUISSIT","CIE MINIERE DE TOUISSIT"],
+ DRI:["DARI COUSPATE"],
+ DYT:["DISTY TECHNOLOGIES"],
+ GTM:["SGTM"],
+ IAM:["ITISSALAT AL MAGHRIB","ITISSALAT AL-MAGHRIB"],
+ IBC:["IB MAROC.COM"],
+ IMO:["IMMORENTE INVEST"],
+ LES:["LESIEUR CRISTAL"],
+ LPH:["LAPROPHAN S A"],
+ M2M:["M2M GROUP"],
+ MNG:["MANAGEM VN10"],
+ MSA:["SODEP MARSA MAROC","SODEP MARSA"],
+ MUT:["MUTANDIS SCA"],
+ RDS:["RESIDENCES DAR SAADA"],
+ REB:["REBAB COMPANY"],
+ S2M:["S.M MONETIQUE","S M MONETIQUE"],
+ SBM:["SOCIETE DES BOISSONS DU MAROC"],
+ SMI:["SMI"],
+ SNA:["STOKVIS NORD AFRIQUE"],
+ SRM:["REALISATIONS MECANIQUES"],
+ STR:["STROC INDUSTRIE"],
+ T2S:["T2S GROUP HOLDING"],
+ TMA:["TOTALENERGIES MARKETING MAROC"]
+};
 function mergeWafaTickerQuotes(market,live){
  if(!market.length)return live.map(quote=>({...quote,wafa:true}));
  const byKey=new Map(live.filter(quote=>quote.price>0).flatMap(quote=>[
   [closingStockKey(quote.name),quote],...(quote.symbol?[[quoteKey(quote.symbol),quote]]:[])
  ]));
  return market.map(quote=>{
-  const aliases=marketPositionNames[quote.symbol]||[];
+  const aliases=marketTickerAliases[quote.symbol]||[];
   const keys=[quote.name,quote.symbol,...aliases].filter(Boolean).map(closingStockKey);
   const liveQuote=keys.map(key=>byKey.get(key)).find(Boolean);
   return liveQuote?{...quote,price:liveQuote.price,change:liveQuote.change,wafa:true}:quote;
