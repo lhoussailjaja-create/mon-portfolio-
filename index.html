@@ -1810,7 +1810,12 @@ function renderChart(){
  const periodResult=performance?.at(-1);
  result.textContent=Number.isFinite(periodResult)?(periodResult>0?'+':'')+fmt(periodResult)+' DH':'—';
  result.className='chart-summary-value '+(periodResult>0?'positive':periodResult<0?'negative':'neutral');
- document.getElementById('chartResultLabel').textContent=chartIncludesDividends?'Gain / Perte avec dividendes':'Gain / Perte sans dividendes';
+ const resultLabel=chartIncludesDividends?'Gain / Perte avec dividendes':'Gain / Perte sans dividendes';
+ const formatResultDate=date=>date.split('-').reverse().join('/');
+ const resultPeriod=rows.length>1
+  ?' du '+formatResultDate(rows[0].date)+' au '+formatResultDate(rows.at(-1).date)
+  :'';
+ document.getElementById('chartResultLabel').textContent=resultLabel+resultPeriod;
  if(foot)foot.textContent=isValue?'Le graphique présente les valorisations enregistrées.':'Résultat calculé à partir des apports et retraits du Journal. Les montants nets non nuls saisis par intervalle priment. Sans dividendes, les paiements enregistrés comme perçus sont déduits.';
  if(!rows.length||(!isValue&&rows.length<2)||!plotted){
   el.className='empty';
