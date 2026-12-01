@@ -459,7 +459,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <section class="page" id="positions"><div class="pagehead"><div><h2>Positions</h2><p>Registre des lignes du portefeuille PEA.</p></div></div><div class="card positions-total-card"><span>Total des titres</span><strong id="positionsTotalValue">—</strong><small class="small" id="positionsTotalUpdatedAt"></small></div>
 <span id="wafaBridgeVersion" hidden>2</span><details class="card" id="positionCommands"><summary class="btn"><span class="positions-show">Afficher les commandes</span><span class="positions-hide">Masquer les commandes</span></summary>
 <div class="actions position-actions"><button type="button" class="btn" onclick="exportPositions()">Exporter CSV</button><button type="button" class="btn primary" id="positionFormToggle" aria-controls="positionForm" aria-expanded="false" onclick="togglePositionForm()">＋ Ajouter une ligne</button></div>
-<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><a class="btn" href="https://github.com/lhoussailjaja-create/mon-portfolio-/blob/main/cours-pea.json" target="_blank" rel="noopener noreferrer">Ouvrir la page de téléchargement du JSON</a><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
+<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
 <details id="manualQuotePanel">
  <summary>Saisir ou coller des cours</summary>
  <div class="formrow">
@@ -4513,7 +4513,7 @@ function planPeaQuotes(data,strict=false,keyFor=quoteKey){
  return {changes,next};
 }
 function applyPeaQuotes(data){
- return savePeaQuotes(planPeaQuotes(data));
+ return savePeaQuotes(planPeaQuotes(data,false,closingStockKey));
 }
 function savePeaQuotes({changes,next}){
  if(!changes.length)return 'Aucun nouveau cours applicable. Les positions sont conservées.';
@@ -4587,6 +4587,28 @@ manualQuotePanel.addEventListener('toggle',()=>{
  if(!date.value)date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  clearManualQuotePreview();
 });
+async function downloadLatestPeaQuotes(button){
+ const status=document.getElementById('peaQuoteStatus');
+ button.disabled=true;
+ try{
+  const closes=await readPublishedMarketFile('clotures-actions.json');
+  const session=Object.keys(closes).filter(validMasiDate).sort().at(-1);
+  if(!session)throw Error('Aucune séance publiée.');
+  const quotes=Object.fromEntries(Object.entries(closes[session])
+   .filter(([,price])=>Number.isFinite(price)&&price>0)
+   .map(([name,price])=>[closingStockKey(name),{
+    price_mad:price,quote_date:session,source:'Clôture officielle · Bourse de Casablanca'
+   }]));
+  const data={schema_version:1,currency:'MAD',quotes};
+  planPeaQuotes(data,false,closingStockKey);
+  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'cours-pea-'+session+'.json');
+  status.textContent='Fichier prêt pour la séance du '+formatPositionDate(session)+'.';
+ }catch(error){
+  status.textContent='Téléchargement indisponible : '+error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
 async function refreshPeaQuotes(file,automatic=false){
  const status=document.getElementById('peaQuoteStatus'),button=document.getElementById('peaQuoteRefresh');const choose=document.getElementById('peaQuoteChoose');
  button.disabled=choose.disabled=true;status.textContent=automatic?'Actualisation automatique en cours…':'Lecture et validation des cours…';
