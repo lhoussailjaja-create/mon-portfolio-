@@ -1256,7 +1256,16 @@ function stageWafaPdfImport(raw,fileName,reportRows=[]){
    renderPdfPreview(positions);
    document.getElementById('pdfPreviewSummary').textContent=positions.length+' position(s) · '+operations.length+' opération(s) détectée(s). '+(positions.length?'Total des titres détectés : '+fmt(positions.reduce((sum,row)=>sum+portfolioPositionValue(row),0))+' DH. ':'')+'Les doublons seront ignorés.';
   }
-  msg.textContent='Analyse terminée. Vérifiez les données avant validation.';
+  const analysisCompletedAt = new Intl.DateTimeFormat('fr-FR', {
+   timeZone: 'Africa/Casablanca',
+   day: '2-digit',
+   month: '2-digit',
+   year: 'numeric',
+   hour: '2-digit',
+   minute: '2-digit',
+   hourCycle: 'h23'
+  }).format(new Date());
+  msg.textContent = 'Analyse terminée le ' + analysisCompletedAt + '. Vérifiez les données avant validation.';
  }catch(e){msg.textContent=e.message;}
 }
 function invalidateWafaPdfPreview(){
