@@ -285,6 +285,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .portfolio-chart-tooltip{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
 .portfolio-chart-tooltip span,.portfolio-chart-tooltip strong{display:block}
 .portfolio-chart-tooltip.chart-multiple-selection{pointer-events:none}
+.portfolio-chart-tooltip.chart-range-summary{position:static;max-width:100%;margin:8px auto 0}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto;touch-action:pan-y}
 .chart-range-shade{fill:var(--mint);fill-opacity:.14;stroke:var(--mint);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
 </style></head>
@@ -1870,6 +1871,7 @@ function renderChart(){
  const nearestIndex=x=>rows.reduce((best,_,index)=>
   Math.abs(pointX(index)-x)<Math.abs(pointX(best)-x)?index:best,0);
  const placeTooltip=(x,anchorY)=>{
+  tooltip.classList.remove('chart-range-summary');
   tooltip.hidden=false;
   const gap=9;
   const left=Math.max(0,Math.min(x-tooltip.offsetWidth/2,el.clientWidth-tooltip.offsetWidth));
@@ -1894,9 +1896,8 @@ function renderChart(){
    '<span class="'+tone+'">'+signed(change)+' DH</span><span>'+
    (percent===null?'':signed(percent)+' % · ')+days+' jour'+(days===1?'':'s')+'</span>'+
    (selection?.size>2?'<span>'+selection.size+' points sélectionnés</span>':'');
-  const bounds=el.getBoundingClientRect(),plot=svg.getBoundingClientRect();
-  placeTooltip(plot.left-bounds.left+(from+to)/2*plot.width/w,
-   plot.top-bounds.top+top*plot.height/h);
+  tooltip.classList.add('chart-range-summary');
+  tooltip.hidden=false;
  };
  const dragSelection=(first,last)=>{
   const start=Math.min(first,last),end=Math.max(first,last);
