@@ -258,7 +258,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #portfolioFundChangeRows a,#portfolioFundChangeRows a:visited{color:var(--mint)}
 .holdings-ticker{margin-bottom:12px;min-width:0}
 .holdings-ticker[hidden],.holdings-ticker button[hidden]{display:none}
-.holdings-ticker-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.holdings-ticker-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .holdings-ticker-header h2{font-size:15px;margin:0}
 .holdings-ticker-viewport{overflow:hidden;container-type:inline-size}
 .holdings-ticker-track{display:flex;width:max-content;animation:holdings-scroll var(--ticker-duration,25s) linear infinite}
@@ -272,7 +272,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 @media(prefers-reduced-motion:reduce){
  .holdings-ticker-viewport{overflow-x:auto}
  .holdings-ticker-track{animation:none}
- .holdings-ticker-list[aria-hidden="true"],.holdings-ticker button{display:none}
+ .holdings-ticker-list[aria-hidden="true"],#holdingsTickerPause{display:none}
 }
 .chart-result-switch[hidden]{display:none}
 .chart-card .chart-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
@@ -295,8 +295,12 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <section class="card holdings-ticker" id="holdingsTicker" aria-labelledby="holdingsTickerTitle" hidden>
  <div class="holdings-ticker-header">
   <div><h2 id="holdingsTickerTitle">Actions de la Bourse de Casablanca</h2><div class="holdings-ticker-date" id="holdingsTickerDate"></div></div>
-  <button class="btn" type="button" onclick="toggleHoldingsTicker(this)">Pause</button>
+  <div class="actions">
+   <button class="btn" type="button" id="holdingsTickerRefresh" onclick="refreshHoldingsTicker(this)">Actualiser le ruban</button>
+   <button class="btn" type="button" id="holdingsTickerPause" onclick="toggleHoldingsTicker(this)">Pause</button>
+  </div>
  </div>
+ <p class="small" id="holdingsTickerStatus" role="status" hidden></p>
  <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
   <ul class="holdings-ticker-list"></ul><ul class="holdings-ticker-list" aria-hidden="true"></ul>
  </div></div>
@@ -2318,6 +2322,21 @@ function mergeWafaTickerQuotes(market,live){
   return liveQuote?{...quote,price:liveQuote.price,change:liveQuote.change,wafa:true}:quote;
  });
 }
+async function refreshHoldingsTicker(button){
+ const status=document.getElementById('holdingsTickerStatus');
+ button.disabled=true;
+ status.hidden=false;
+ status.textContent='Chargement des cours publiés…';
+ try{
+  const updated=await refreshMarketOpportunities(true);
+  const market=marketTickerQuotes(marketScan,publishedStockCloses);
+  status.textContent=updated
+   ? 'Dernière séance disponible : '+formatPositionDate(market.session)+' · Flux marché de Mon Portfolio.'
+   : 'Actualisation indisponible. Les derniers cours chargés restent affichés.';
+ }finally{
+  button.disabled=false;
+ }
+}
 function renderHoldingsTicker(){
  const host=document.getElementById('holdingsTicker');
  const track=document.getElementById('holdingsTickerTrack');
@@ -3340,14 +3359,19 @@ const marketPositionNames={
  LPH:['LAPROPHAN S A'], IAM:['ITTISSALAT AL MAGHRIB','ITISSALAT AL MAGHRIB'],
  MSA:['MARSA MAROC']
 };
-async function refreshMarketOpportunities(){
+async function refreshMarketOpportunities(preferLatest=false){
+ let updated=false;
  try{
-  const url=location.protocol==='file:'?'https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/opportunites-marche.json':'./opportunites-marche.json';
-  const response=await fetch(url,{cache:'no-store'});
-  if(!response.ok)throw Error('Flux indisponible');
-  const data=await response.json();
+  const data=await (preferLatest||location.protocol==='file:'
+   ? readPublishedMarketFile('opportunites-marche.json')
+   : fetch('./opportunites-marche.json',{cache:'no-store'}).then(response=>{
+      if(!response.ok)throw Error('Flux indisponible');
+      return response.json();
+     }));
   if(!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||!Array.isArray(data.rows)||data.rows.length<60)throw Error('Flux invalide');
-  marketScan=data;
+  if(!marketScan||data.date>=marketScan.date)marketScan=data;
+  marketScanError=false;
+  updated=true;
  }catch(error){
   marketScanError=true;
   console.warn('Opportunités du marché',error);
@@ -3355,6 +3379,7 @@ async function refreshMarketOpportunities(){
  renderMarketOpportunities();
  renderDividendCalendar();
  renderHoldingsTicker();
+ return updated;
 }
 function marketPercentile(value,values){
  const lower=values.filter(other=>other<value).length;
