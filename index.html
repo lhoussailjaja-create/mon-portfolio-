@@ -4587,6 +4587,13 @@ manualQuotePanel.addEventListener('toggle',()=>{
  if(!date.value)date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  clearManualQuotePreview();
 });
+function peaQuoteActionTime(){
+ const now=new Date();
+ const options={timeZone:'Africa/Casablanca'};
+ const date=new Intl.DateTimeFormat('fr-MA',{...options,day:'2-digit',month:'2-digit',year:'numeric'}).format(now);
+ const time=new Intl.DateTimeFormat('fr-MA',{...options,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+ return date+' à '+time.replace(':',' h ');
+}
 async function downloadLatestPeaQuotes(button){
  const status=document.getElementById('peaQuoteStatus');
  button.disabled=true;
@@ -4602,7 +4609,7 @@ async function downloadLatestPeaQuotes(button){
   const data={schema_version:1,currency:'MAD',quotes};
   planPeaQuotes(data,false,closingStockKey);
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'cours-pea-'+session+'.json');
-  status.textContent='Fichier prêt pour la séance du '+formatPositionDate(session)+'.';
+  status.textContent='Fichier préparé le '+peaQuoteActionTime()+' · Cours de la séance du '+formatPositionDate(session)+'.';
  }catch(error){
   status.textContent='Téléchargement indisponible : '+error.message;
  }finally{
@@ -4617,7 +4624,11 @@ async function refreshPeaQuotes(file,automatic=false){
  }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
   try{if(!file)await loadPublishedFundValues(automatic);}
-  finally{button.disabled=choose.disabled=false;document.getElementById('peaQuoteFile').value='';}
+  finally{
+   status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';
+   button.disabled=choose.disabled=false;
+   document.getElementById('peaQuoteFile').value='';
+  }
  }
 }
 
