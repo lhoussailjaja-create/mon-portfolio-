@@ -493,7 +493,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <details class="card" id="positionsRegister">
  <summary class="btn"><span class="positions-show">Afficher les positions</span><span class="positions-hide">Masquer les positions</span></summary>
  <label class="small"><input type="checkbox" id="showSoldPositions" onchange="renderPositionResults()"> Afficher les titres vendus</label>
- <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité restante</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Valeur d’achat</th><th>Coût d’acquisition restant</th><th>Gain / perte latente</th><th>Poids</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionRows"></tbody></table></div>
+ <p class="small" id="soldPositionCount" hidden></p><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité restante</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Valeur d’achat</th><th>Coût d’acquisition restant</th><th>Gain / perte latente</th><th>Poids</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionRows"></tbody></table></div>
  <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés. « Partiel » indique un calcul sur les montants connus. Un tiret signale une donnée indisponible ou sans objet.</p>
 </details></section>
 <section class="page" id="analyse">
@@ -3181,7 +3181,7 @@ function wafaJournalDisplayDate(state){
  return hasEdgeHistory&&validMasiDate(sourceDate)?sourceDate:null;
 }
 function journalSale(operation){
- return !!operation?.name&&/^vente(?: opcvm)?$/i.test(String(operation.type||'').trim());
+ return !!operation?.name&&/^(?:VENTE(?: (?:ACTIONS?|TITRES?|OPCVM))?|RACHAT(?: OPCVM)?)$/.test(quoteKey(operation.type||''));
 }
 function journalSalesWithCosts(operations){
  const groups=new Map();
@@ -3816,7 +3816,8 @@ function positionResults(){
  for(const operation of journalSalesWithCosts(reconcileWafaJournalRows(state.operations||[]))){
   if(!journalSale(operation))continue;
   const row=entry(operation.name);
-  row.type??=operation.category||(/opcvm/i.test(operation.type)?'OPCVM':null);
+  row.type??=operation.category||(/opcvm|rachat/i.test(operation.type)?'OPCVM':'Action');
+  (row.sales??=[]).push(operation);
   row.sale=true;
   row.appliedSale||=!!operation.recordedAt&&number(operation.realized)!==null;
   const realized=journalSaleRealized(operation);
@@ -3858,6 +3859,12 @@ function renderPositionResults(results=positionResults()){
  const signed=value=>Number.isFinite(value)?(value>0?'+':'')+fmt(value)+' DH':'—';
  const tone=value=>value>0?'positive':value<0?'negative':'';
  const visible=orderPositionRows([...byTitle.values()].filter(row=>row.qty>0||(includeSold&&row.sale)||(!row.sale&&groups.has(positionResultKey(row.name)))));
+ const saleSummary=document.getElementById('soldPositionCount');
+ saleSummary.hidden=!includeSold;
+ if(includeSold){
+  const sales=visible.reduce((sum,row)=>sum+(row.sales?.length||0),0);
+  saleSummary.textContent=sales?'Ventes et rachats au journal : '+sales+'.':'Aucune vente ni aucun rachat enregistré dans le journal du PEA.';
+ }
  document.getElementById('positionRows').innerHTML=visible.map(row=>{
   const items=groups.get(positionResultKey(row.name))||[];
   const held=items.filter(p=>Number(p.qty)>0);
@@ -3868,9 +3875,14 @@ function renderPositionResults(results=positionResults()){
    row.qty>0&&total>0&&row.value!=null?100*row.value/total:null;
   const perf=held.length===1&&first.sourcePerf!=null&&first.sourcePerf!==''?Number(first.sourcePerf):
    row.cost>0&&row.latent!=null?100*row.latent/row.cost:null;
-  const status=!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
+  const saleDetails=includeSold?(row.sales||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(op=>{
+   const qty=journalSaleAmount(op.qty);
+   const date=validMasiDate(op.date)?formatPositionDate(op.date):op.date||'Date inconnue';
+   return '<br><small>'+esc(date)+' · '+(/rachat/i.test(op.type)?'Rachat':'Vente')+(qty===null?'':' · Qté '+fmt(Math.abs(qty),3))+'</small>';
+  }).join(''):'';
+  const status=includeSold&&row.qty>0&&row.sale?' <small class="tag">Vente au journal</small>':!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
   const realized=row.sale?row.realized:null;
-  return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
+  return `<tr><td><b>${esc(row.name)}</b>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
    <td>${formatPurchaseValue(held.length?row.quote:first?.price)}</td><td>${formatPurchaseValue(row.value)}</td><td>${formatPurchaseValue(prmp)}</td>
    <td>${formatPurchaseValue(row.qty?row.purchaseValue:null)}</td><td>${formatPurchaseValue(row.qty?row.cost:null)}</td>
    <td class="${tone(row.latent)}">${signed(row.qty?row.latent:null)}${Number.isFinite(perf)?'<br><small>'+fmt(perf)+' %</small>':''}</td>
