@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-11-30T21:36:58+00:00",
-  "last_success_at": "2026-11-30T21:36:58+00:00",
+  "checked_at": "2026-12-02T06:03:07+00:00",
+  "last_success_at": "2026-12-02T06:03:07+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -429,6 +429,55 @@
       "title": "SBM - CP relatif aux indicateurs du 3ème trimestre 2026",
       "published_on": "2026-11-30",
       "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-02T06:03:07+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_OCP_notation_Investment_grade_Moodys.pdf",
+      "title": "OCP - CP relatif au maintien de sa notation auprès de Moody's",
+      "published_on": "2026-12-01",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-02T06:03:07+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Immorente_paiement_4e_rendement_trimestriel_2026.pdf",
+      "title": "Immorente Invest - CP relatif au paiement du 4e rendement trimestriel de l'année 2026",
+      "published_on": "2026-12-01",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-02T06:03:07+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_CMT_resultats_OPA_obligatoire.pdf",
+      "title": "CMT - CP relatif aux résultats de l'OPA obligatoire portant sur les actions CMT",
+      "published_on": "2026-12-01",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-02T06:03:07+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_TGCC_T3_25_0.pdf",
+      "title": "TGCC - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-02T06:03:07+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_HPS_T3_26.pdf",
+      "title": "HPS - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-02T06:03:07+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_CDG_Capital_T3_26.pdf",
+      "title": "CDG Capital - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-02T06:03:07+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Al_Omrane_T3_26.pdf",
+      "title": "Holding Al Omrane - CP relatif aux indicateurs du 3ème trimestre 2026",
+      "published_on": "2026-11-30",
+      "source": "AMMC"
     }
   ],
   "net_debt": {
@@ -501,6 +550,13 @@
       "current_mdh": 2400,
       "prior_mdh": 156,
       "url": "https://www.ammc.ma/sites/default/files/CP_SGTM_T2_26.pdf"
+    },
+    "TGCC": {
+      "date": "2026-09-30",
+      "prior_date": "2025-12-31",
+      "current_mdh": 3831.4,
+      "prior_mdh": 554.0,
+      "url": "https://www.ammc.ma/sites/default/files/CP_TGCC_T3_25_0.pdf"
     }
   },
   "positive_signals": {
