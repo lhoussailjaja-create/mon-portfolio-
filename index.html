@@ -287,7 +287,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .portfolio-chart-tooltip.chart-multiple-selection{pointer-events:none}
 .portfolio-chart-tooltip.chart-range-summary{position:relative;max-width:100%;margin:0;padding:9px 13px;background:linear-gradient(135deg,#263616,#13231b);border-color:#b8f51b;border-radius:10px;box-shadow:0 4px 16px #b8f51b22;color:#f6faef}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto;touch-action:pan-y}
-.chart-range-shade{fill:var(--mint);fill-opacity:.14;stroke:var(--mint);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
+.chart-range-shade{fill:var(--mint);fill-opacity:.10;stroke:var(--mint);stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="pill">PEA</span></div></header>
@@ -1821,17 +1821,32 @@ function renderChart(){
  const lastTime=Math.max(todayTime,Date.parse(rows.at(-1).date));
  const pointX=index=>left+(w-left-right)*(Date.parse(rows[index].date)-firstTime)/(lastTime-firstTime||1);
  const dateFormat=new Intl.DateTimeFormat('fr-MA',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
- const monthFormat=new Intl.DateTimeFormat('fr-MA',{month:'long',timeZone:'UTC'});
- const dateLabels='<text x="'+left+'" y="'+(bottom+22)+'" fill="#b6cbd6" font-size="12">'+monthFormat.format(firstTime)+'</text>'+
-  '<text x="'+(w-right)+'" y="'+(bottom+22)+'" text-anchor="end" fill="#b6cbd6" font-size="12">'+dateFormat.format(todayTime)+'</text>';
+ const shortDate=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});
+ const dateTicks=[{x:left,time:firstTime,anchor:'start'}];
+ const tickSpacing=el.clientWidth<480?150:95;
+ rows.slice(1).forEach((row,index)=>{
+  const x=pointX(index+1);
+  if(x-dateTicks.at(-1).x>=tickSpacing&&w-right-x>=tickSpacing){
+   dateTicks.push({x,time:Date.parse(row.date),anchor:'middle'});
+  }
+ });
+ if(lastTime!==firstTime)dateTicks.push({x:w-right,time:lastTime,anchor:'end'});
+ const dateLabels=dateTicks.map(tick=>'<text x="'+tick.x+'" y="'+(bottom+22)+
+  '" text-anchor="'+tick.anchor+'" fill="#b6cbd6" font-size="11">'+shortDate.format(tick.time)+'</text>').join('');
  const ticks=Array.from({length:5},(_,i)=>low+(high-low)*i/4);
- const axes=ticks.map(v=>{const yy=y(v);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(w-right)+'" y2="'+yy+'" stroke="#355263" stroke-dasharray="4 5" opacity=".7"/><text x="'+(left-12)+'" y="'+(yy+4)+'" text-anchor="end" fill="#b6cbd6" font-size="9">'+fmt(v)+'</text>';}).join('')+
+ const axes=ticks.map(v=>{const yy=y(v);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(w-right)+'" y2="'+yy+'" stroke="#587789" opacity=".24" vector-effect="non-scaling-stroke"/><text x="'+(left-12)+'" y="'+(yy+4)+'" text-anchor="end" fill="#b6cbd6" font-size="9">'+fmt(v)+'</text>';}).join('')+
   '<line x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+bottom+'" stroke="#7c9aaa"/>'+
   '<line x1="'+left+'" y1="'+bottom+'" x2="'+(w-right)+'" y2="'+bottom+'" stroke="#7c9aaa"/>'+
   '<text x="'+left+'" y="'+(top-12)+'" fill="#b6cbd6" font-size="10">Valeur en DHS</text>'+
   dateLabels;
  const historyIndex=new Map(history.map((row,index)=>[row.date,index]));
- const curve=rows.length>1?'<polyline points="'+plotted.map((value,index)=>pointX(index)+','+y(value)).join(' ')+'" fill="none" stroke="#55e0bd" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>':'';
+ const coordinates=plotted.map((value,index)=>pointX(index)+','+y(value)).join(' ');
+ const area=rows.length>1?'<defs><linearGradient id="portfolio-value-fill" x2="0" y2="1">'+
+  '<stop stop-color="#55e0bd" stop-opacity=".20"/><stop offset="1" stop-color="#55e0bd" stop-opacity=".015"/>'+
+  '</linearGradient></defs><polygon fill="url(#portfolio-value-fill)" points="'+
+  pointX(0)+','+bottom+' '+coordinates+' '+pointX(rows.length-1)+','+bottom+'"/>':'';
+ const curve=rows.length>1?'<polyline points="'+coordinates+
+  '" fill="none" stroke="#55e0bd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>':'';
  const marks=plotted.map((value,index)=>{
   const row=rows[index],x=pointX(index);
   const hitLeft=index===0?left:(pointX(index-1)+x)/2;
@@ -1849,7 +1864,7 @@ function renderChart(){
  const delta=plotted.at(-1)-plotted[0],pct=delta/vals[0]*100,sign=delta>0?'+':delta<0?'−':'';
  const comparison=rows.length===1?'':'<text x="'+(w/2)+'" y="22" text-anchor="middle" fill="'+(delta<0?'#ff647c':'#55e0bd')+'" font-size="12">'+ (isValue?'Variation totale':'Écart') +' : '+sign+fmt(Math.abs(delta))+' DH'+(isValue?' ('+sign+fmt(Math.abs(pct))+' %)':'')+'</text>';
  el.className='chart-area chart-curve';
- el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Graphique interactif des valorisations">'+comparison+axes+'<rect class="chart-range-shade" y="'+top+'" height="'+(bottom-top)+'" width="0"/>'+curve+marks+'</svg><div class="portfolio-chart-tooltip" hidden></div>';
+ el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Graphique interactif des valorisations">'+comparison+area+axes+'<rect class="chart-range-shade" y="'+top+'" height="'+(bottom-top)+'" width="0"/>'+curve+marks+'</svg><div class="portfolio-chart-tooltip" hidden></div>';
  const tooltip=el.querySelector('.portfolio-chart-tooltip');
  const svg=el.querySelector('svg');
  const points=el.querySelectorAll('.chart-snapshot-bar');
