@@ -464,6 +464,11 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <thead><tr><th scope="col">Action</th><th scope="col">Clôture précédente</th><th scope="col">Cours actuel</th><th scope="col">Date du cours actuel</th><th scope="col">Statut</th></tr></thead>
 <tbody id="peaStockQuoteRows"></tbody></table>
 </div></details>
+<details id="outsidePeaQuotes" hidden>
+<summary id="outsidePeaTitle">Actions synchronisées hors PEA</summary>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Cours des actions hors PEA">
+<table style="min-width:540px"><thead><tr><th scope="col">Action</th><th scope="col">Date précédente</th><th scope="col">Clôture précédente</th><th scope="col">Date actuelle</th><th scope="col">Cours actuel</th></tr></thead><tbody id="outsidePeaRows"></tbody></table>
+</div></details>
 <p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
 <details id="manualQuotePanel">
  <summary>Saisir ou coller des cours</summary>
@@ -4577,6 +4582,23 @@ function previousPublishedStockClose(name,date){
   .filter(session=>session<date&&Number.isFinite(publishedStockCloses[session][key])).sort().at(-1);
  return previousDate?{date:previousDate,price:publishedStockCloses[previousDate][key]}:null;
 }
+function renderOutsidePeaQuotes(plan){
+ const panel=document.getElementById('outsidePeaQuotes');
+ const rows=document.getElementById('outsidePeaRows');
+ const held=new Set(state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0).map(p=>closingStockKey(p.name)));
+ rows.replaceChildren();
+ const quotes=Array.from(plan?.quotes||[]).sort(([a],[b])=>a.localeCompare(b,'fr'));
+ for(const [name,quote] of quotes){
+  if(held.has(name))continue;
+  const previous=previousPublishedStockClose(name,quote.quote_date);
+  const row=rows.insertRow();
+  const values=[name,previous?formatPositionDate(previous.date):'—',previous?fmt(previous.price)+' DH':'—',
+   formatPositionDate(quote.quote_date),fmt(quote.price_mad)+' DH'];
+  for(const value of values)row.insertCell().textContent=value;
+ }
+ document.getElementById('outsidePeaTitle').textContent='Actions synchronisées hors PEA ('+rows.rows.length+')';
+ panel.hidden=!plan;
+}
 function renderPeaStockQuoteDetails(plan){
  const changes=new Map(plan?.changes.map(change=>[change.id,change.before]));
  const rows=document.getElementById('peaStockQuoteRows');
@@ -4737,6 +4759,7 @@ async function refreshPeaQuotes(file,automatic=false){
  finally{
   try{
    renderPeaStockQuoteDetails(reportPlan);
+   renderOutsidePeaQuotes(reportPlan);
    await loadPublishedFundValues(automatic);
   }
   finally{
