@@ -473,7 +473,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="tablewrap" tabindex="0" role="region" aria-label="Cours des actions hors PEA">
 <table style="min-width:540px"><thead><tr><th scope="col">Action</th><th scope="col">Date précédente</th><th scope="col">Clôture précédente</th><th scope="col">Date actuelle</th><th scope="col">Cours actuel</th></tr></thead><tbody id="outsidePeaRows"></tbody></table>
 </div></details>
-<p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
+<p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><details id="peaFundDisclosure" hidden><summary>Détail des OPCVM</summary><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div></details>
 <details id="manualQuotePanel">
  <summary>Saisir ou coller des cours</summary>
  <div class="formrow">
@@ -2158,6 +2158,7 @@ function renderFundQuoteDetails(){
  const today=tradeEntryToday();
  const clock=new Intl.DateTimeFormat('fr-MA',{timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'short'});
  const funds=state.positions.filter(p=>p.type==='OPCVM'&&Number(p.qty)>0);
+ document.getElementById('peaFundDisclosure').hidden=!funds.length;
  host.innerHTML=funds.length?'<div class="tablewrap" tabindex="0" role="region" aria-label="Valeurs liquidatives des OPCVM"><table aria-label="Comparaison des VL"><thead><tr><th scope="col">OPCVM</th><th scope="col">VL en portefeuille</th><th scope="col">Dernière VL publiée</th><th scope="col">Statut</th></tr></thead><tbody>'+funds.map(position=>{
   const published=latestPublishedFundValue(publishedFundFor(position.name),today);
   const isPublished=position.marketQuoteSource==='VL publiée · OPCVM.ma';
