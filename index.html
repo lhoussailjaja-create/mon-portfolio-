@@ -1646,16 +1646,35 @@ function renderMasiCloseRange(){
   const local=point.matrixTransform(svg.getScreenCTM().inverse());
   return Math.max(0,Math.min(rows.length-1,Math.round((local.x-24)*(rows.length-1)/572)));
  };
+ let startIndex;
+ let startX;
+ let dragged=false;
  svg.addEventListener('pointerdown',event=>{
   if(!event.isPrimary||event.button!==0)return;
   activePointer=event.pointerId;
+  startIndex=indexAt(event);
+  startX=event.clientX;
+  dragged=false;
   svg.setPointerCapture(activePointer);
-  inputs[0].selectedIndex=inputs[1].selectedIndex=indexAt(event);
-  update();
  });
  svg.addEventListener('pointermove',event=>{
   if(activePointer!==event.pointerId)return;
-  inputs[1].selectedIndex=indexAt(event);
+  const end=indexAt(event);
+  if(!dragged&&Math.abs(event.clientX-startX)<5)return;
+  dragged=true;
+  if(end===startIndex)return;
+  inputs[0].selectedIndex=Math.min(startIndex,end);
+  inputs[1].selectedIndex=Math.max(startIndex,end);
+  update();
+ });
+ svg.addEventListener('pointerup',event=>{
+  if(activePointer!==event.pointerId||dragged)return;
+  const first=Math.min(inputs[0].selectedIndex,inputs[1].selectedIndex);
+  const last=Math.max(inputs[0].selectedIndex,inputs[1].selectedIndex);
+  if(startIndex===first||startIndex===last)return;
+  const moveStart=Math.abs(startIndex-first)<Math.abs(startIndex-last);
+  inputs[0].selectedIndex=moveStart?Math.min(startIndex,last):Math.min(first,startIndex);
+  inputs[1].selectedIndex=moveStart?Math.max(startIndex,last):Math.max(first,startIndex);
   update();
  });
  svg.addEventListener('lostpointercapture',()=>{activePointer=null;});
