@@ -401,7 +401,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
  <details class="masi-comparison">
   <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
-  <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les flux sont supposés intervenir en fin d’intervalle.</p>
+  <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les apports et retraits du Journal sont pris en compte automatiquement en fin d’intervalle.</p>
   <div id="masiComparisonResult" aria-live="polite"></div>
  </details>
 </div>
@@ -1528,10 +1528,8 @@ function chartPerformance(rows,dividends,withDividends,journalFlows){
   const previous=rows[i-1],current=rows[i];
   const manual=snapshotFlowConfirmed(previous,current)?current.netExternalFlow:null;
   if(!journalFlows&&manual===null)return null;
-  const automatic=journalFlows?.reduce((sum,flow)=>
-   sum+(flow.date>previous.date&&flow.date<=current.date?flow.net:0),0)??0;
-  // An explicit nonzero interval total can already include the journal movements.
-  external+=manual||automatic;
+  const movements=journalFlows?.filter(flow=>flow.date>previous.date&&flow.date<=current.date);
+  external+=movements?.length?movements.reduce((sum,flow)=>sum+flow.net,0):(manual??0);
   received+=payments.reduce((sum,d)=>sum+(d.date>previous.date&&d.date<=current.date?Number(d.amount):0),0);
   const result=Number(current.total)-Number(rows[0].total)-external-(withDividends?0:received);
   values.push(Math.round(result*100)/100);
@@ -1587,11 +1585,11 @@ const PORTFOLIO_MASI_VERIFIED_CLOSES = {
  '2026-11-24':{value:16764.82,source:'https://medias24.com/2026/11/24/bourse-de-casablanca-le-masi-recule-de-07-ce-24-novembre-1794658/'}
 };
 let selectedMasiComparisonDate='';
-function portfolioMasiSeries(rows,dividends,closes){
- const adjusted=chartPerformance(rows,dividends,false);
+function portfolioMasiSeries(rows,dividends,closes,journalFlows){
+ const adjusted=chartPerformance(rows,dividends,false,journalFlows);
  const sessions=rows.map(row=>masiSessionDate(row.date));
  const missing=[...new Set(sessions.filter(date=>!Number.isFinite(closes[date])||closes[date]<=0))];
- if(!adjusted||missing.length)return {missing,needsFlows:!adjusted};
+ if(missing.length)return {missing};
  const base=closes[sessions[0]];
  let pea=100;
  const points=rows.map((row,index)=>{
@@ -1602,7 +1600,7 @@ function portfolioMasiSeries(rows,dividends,closes){
   const session=sessions[index],close=closes[session];
   return {date:row.date,pea,masi:100*close/base,session,close};
  });
- return {points,missing,needsFlows:false};
+ return {points,missing};
 }
 let publishedMasiCloses={};
 let masiRefreshPromise;
@@ -1692,17 +1690,11 @@ function renderMasiComparison(rows){
   return;
  }
  const verified=Object.fromEntries(Object.entries(PORTFOLIO_MASI_VERIFIED_CLOSES).map(([date,row])=>[date,row.value]));
- const result=portfolioMasiSeries(rows,state.dividends,{...state.masiCloses,...verified,...publishedMasiCloses});
+ const journalFlows=journalSnapshotFlows(state.operations||[]);
+ const result=portfolioMasiSeries(rows,state.dividends,{...state.masiCloses,...verified,...publishedMasiCloses},journalFlows);
  const formatDate=date=>date.split('-').reverse().join('/');
  if(!result.points){
-  const messages=[];
-  if(result.needsFlows){
-   const pending=rows.slice(1).flatMap((row,index)=>snapshotFlowConfirmed(rows[index],row)?[]:[snapshotFlowPeriod(rows[index],row)]);
-   messages.push('Flux à renseigner : '+pending.join(' · ')+'.');
-  }
-  if(result.missing.length)messages.push('En attente des clôtures officielles du MASI pour le '+result.missing.map(formatDate).join(', ')+'. Actualisation automatique.');
-  host.innerHTML=messages.map(message=>'<p>'+esc(message)+'</p>').join('')+
-   (result.needsFlows?'<button type="button" class="btn" onclick="toggleSnapshotFlows(true)">Renseigner les apports / retraits</button>':'');
+  host.textContent='En attente des clôtures officielles du MASI pour le '+result.missing.map(formatDate).join(', ')+'. Actualisation automatique.';
   return;
  }
  const points=result.points,last=points.at(-1);
