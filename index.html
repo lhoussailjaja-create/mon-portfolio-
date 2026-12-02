@@ -285,7 +285,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .portfolio-chart-tooltip{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
 .portfolio-chart-tooltip span,.portfolio-chart-tooltip strong{display:block}
 .portfolio-chart-tooltip.chart-multiple-selection{pointer-events:none}
-.portfolio-chart-tooltip.chart-range-summary{position:relative;max-width:100%;margin:8px 0 0;padding:9px 13px;background:linear-gradient(135deg,#263616,#13231b);border-color:#b8f51b;border-radius:10px;box-shadow:0 4px 16px #b8f51b22;color:#f6faef}
+.portfolio-chart-tooltip.chart-range-summary{position:relative;max-width:100%;margin:0;padding:9px 13px;background:linear-gradient(135deg,#263616,#13231b);border-color:#b8f51b;border-radius:10px;box-shadow:0 4px 16px #b8f51b22;color:#f6faef}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto;touch-action:pan-y}
 .chart-range-shade{fill:var(--mint);fill-opacity:.14;stroke:var(--mint);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
 </style></head>
@@ -1893,7 +1893,9 @@ function renderChart(){
   const maxLeft=Math.max(0,el.clientWidth-tooltip.offsetWidth);
   const left=Math.max(0,Math.min(centerX-tooltip.offsetWidth/2,maxLeft));
   tooltip.style.left=left+'px';
-  tooltip.style.top='0';
+  center.y=bottom+22;
+  const dateBaseline=matrix?center.matrixTransform(matrix).y:svg.getBoundingClientRect().bottom;
+  tooltip.style.top=(dateBaseline-svg.getBoundingClientRect().bottom+6)+'px';
  };
  const dragSelection=(first,last)=>{
   const start=Math.min(first,last),end=Math.max(first,last);
