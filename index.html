@@ -287,9 +287,9 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .portfolio-chart-tooltip{position:absolute;z-index:2;width:max-content;max-width:calc(100% - 16px);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;pointer-events:none}
 .portfolio-chart-tooltip span,.portfolio-chart-tooltip strong{display:block}
 .portfolio-chart-tooltip.chart-multiple-selection{pointer-events:none}
-.portfolio-chart-tooltip.chart-range-summary{position:relative;max-width:100%;margin:0;padding:9px 13px;background:linear-gradient(135deg,#263616,#13231b);border-color:#b8f51b;border-radius:10px;box-shadow:0 4px 16px #b8f51b22;color:#f6faef}
+.portfolio-chart-tooltip.chart-range-summary{position:relative;max-width:100%;margin:0;padding:9px 13px;background:linear-gradient(135deg,#30224c,#1b1933);border-color:#ffb86b;border-radius:10px;box-shadow:0 4px 16px #100b22aa;color:#f8f5ff}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto;touch-action:pan-y}
-.chart-range-shade{fill:var(--mint);fill-opacity:.10;stroke:var(--mint);stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.chart-range-shade{fill:#a78bfa;fill-opacity:.17;stroke:#ffb86b;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="pill">PEA</span></div></header>
@@ -1864,7 +1864,7 @@ function renderChart(){
   const label=row.date.split('-').reverse().join('/')+' · '+fmt(value)+' DH'+(percentLabel?' · '+percentLabel:'');
   return '<g class="chart-snapshot-bar" role="button" tabindex="0" aria-pressed="false" aria-label="'+esc(label)+'">'+
    '<rect class="chart-snapshot-hit" x="'+hitLeft+'" y="'+(top-22)+'" width="'+(hitRight-hitLeft)+'" height="'+(bottom-top+53)+'" fill="transparent" rx="4"/>'+
-   '<circle class="chart-selected-point" cx="'+x+'" cy="'+y(value)+'" r="3" fill="#b8f51b"/></g>';
+   '<circle class="chart-selected-point" cx="'+x+'" cy="'+y(value)+'" r="3" fill="#ffb86b"/></g>';
  }).join('');
  const delta=plotted.at(-1)-plotted[0],pct=delta/vals[0]*100,sign=delta>0?'+':delta<0?'−':'';
  const comparison=rows.length===1?'':'<text x="'+(w/2)+'" y="22" text-anchor="middle" fill="'+(delta<0?'#ff647c':'#55e0bd')+'" font-size="12">'+ (isValue?'Variation totale':'Écart') +' : '+sign+fmt(Math.abs(delta))+' DH'+(isValue?' ('+sign+fmt(Math.abs(pct))+' %)':'')+'</text>';
