@@ -493,7 +493,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <details class="card" id="positionsRegister">
  <summary class="btn"><span class="positions-show">Afficher les positions</span><span class="positions-hide">Masquer les positions</span></summary>
  <label class="small"><input type="checkbox" id="showSoldPositions" onchange="renderPositionResults()"> Afficher les titres vendus</label>
- <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité restante</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Valeur d’achat</th><th>Coût d’acquisition restant</th><th>Gain / perte latente</th><th>Poids</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th><th>Action</th></tr></thead><tbody id="positionRows"></tbody></table></div>
+ <div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité restante</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Valeur d’achat</th><th>Coût d’acquisition restant</th><th>Gain / perte latente</th><th>Poids</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionRows"></tbody></table></div>
  <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés. « Partiel » indique un calcul sur les montants connus. Un tiret signale une donnée indisponible ou sans objet.</p>
 </details></section>
 <section class="page" id="analyse">
@@ -3869,15 +3869,14 @@ function renderPositionResults(results=positionResults()){
   const perf=held.length===1&&first.sourcePerf!=null&&first.sourcePerf!==''?Number(first.sourcePerf):
    row.cost>0&&row.latent!=null?100*row.latent/row.cost:null;
   const status=!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
-  const buttons=items.map((p,i)=>'<button class="btn danger" data-position="'+esc(p.id)+'" onclick="deletePosition(this.dataset.position)">Supprimer'+(items.length>1?' la ligne '+(i+1):'')+'</button>').join(' ');
   const realized=row.sale?row.realized:null;
   return `<tr><td><b>${esc(row.name)}</b>${status}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
    <td>${formatPurchaseValue(held.length?row.quote:first?.price)}</td><td>${formatPurchaseValue(row.value)}</td><td>${formatPurchaseValue(prmp)}</td>
    <td>${formatPurchaseValue(row.qty?row.purchaseValue:null)}</td><td>${formatPurchaseValue(row.qty?row.cost:null)}</td>
    <td class="${tone(row.latent)}">${signed(row.qty?row.latent:null)}${Number.isFinite(perf)?'<br><small>'+fmt(perf)+' %</small>':''}</td>
    <td>${Number.isFinite(weight)?fmt(weight)+' %':'—'}</td><td class="${tone(realized)}">${signed(realized)}</td>
-   <td>${formatPurchaseValue(row.dividends)}</td>${positionTotalResultCell(row)}<td>${buttons||'—'}</td></tr>`;
- }).join('')||'<tr><td colspan="14" class="empty">Aucun titre à afficher.</td></tr>';
+   <td>${formatPurchaseValue(row.dividends)}</td>${positionTotalResultCell(row)}</tr>`;
+ }).join('')||'<tr><td colspan="13" class="empty">Aucun titre à afficher.</td></tr>';
 }
 
 function render(){
