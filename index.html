@@ -472,7 +472,9 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small" id="manualQuoteStatus" role="status"></p>
  <div id="manualQuotePreview" class="tablewrap"></div>
 </details>
-<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><details id="peaStockQuoteDetails" hidden>
+<div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div>
+<div class="card hidden" id="positionForm"><h3>Nouvelle position</h3><div class="formrow"><div class="field"><label>Valeur</label><input id="pName" placeholder="Nom de l'action ou OPCVM"></div><div class="field"><label>Catégorie</label><select id="pType"><option>Action</option><option>OPCVM</option><option>À classifier</option></select></div><div class="field"><label>Quantité</label><input id="pQty" type="number" min="0" step="0.001"></div><div class="field"><label>Cours / VL (DH)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>PRMP (DH)</label><input id="pCmp" type="number" min="0" step="0.01"></div><div class="field"><label>Frais d'achat (DH)</label><input id="pBuyFees" type="number" min="0" step="0.01" placeholder="Optionnel"></div><div class="field"><label>Date de mise à jour</label><input id="pUpdated" type="date"></div></div><button class="btn primary" onclick="addPosition()">Enregistrer la ligne</button></div></details>
+<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><details id="peaStockQuoteDetails" hidden>
 <summary>Détail de l’actualisation des actions</summary>
 <p class="small" id="peaStockQuoteSummary" aria-live="polite"></p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Détail des cours par action">
@@ -486,7 +488,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <table style="min-width:540px"><thead><tr><th scope="col">Action</th><th scope="col">Date précédente</th><th scope="col">Clôture précédente</th><th scope="col">Date actuelle</th><th scope="col">Cours actuel</th></tr></thead><tbody id="outsidePeaRows"></tbody></table>
 </div></details>
 <p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><details id="peaFundDisclosure" hidden><summary>Détail des OPCVM</summary><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div></details>
-</div><div class="card hidden" id="positionForm"><h3>Nouvelle position</h3><div class="formrow"><div class="field"><label>Valeur</label><input id="pName" placeholder="Nom de l'action ou OPCVM"></div><div class="field"><label>Catégorie</label><select id="pType"><option>Action</option><option>OPCVM</option><option>À classifier</option></select></div><div class="field"><label>Quantité</label><input id="pQty" type="number" min="0" step="0.001"></div><div class="field"><label>Cours / VL (DH)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>PRMP (DH)</label><input id="pCmp" type="number" min="0" step="0.01"></div><div class="field"><label>Frais d'achat (DH)</label><input id="pBuyFees" type="number" min="0" step="0.01" placeholder="Optionnel"></div><div class="field"><label>Date de mise à jour</label><input id="pUpdated" type="date"></div></div><button class="btn primary" onclick="addPosition()">Enregistrer la ligne</button></div></details>
+</div>
 <details class="card" id="positionResultsPanel">
  <summary class="btn"><span class="positions-show">Afficher le résultat par titre</span><span class="positions-hide">Masquer le résultat par titre</span></summary>
  <label class="small"><input type="checkbox" id="showSoldPositions" onchange="renderPositionResults()"> Afficher les titres vendus</label>
@@ -2740,7 +2742,7 @@ function renderDashboardMetrics(received){
 function openPortfolioQuotes(){
  go('positions');
  document.getElementById('positionCommands').open=true;
- const panel=document.getElementById('peaQuotePanel');
+ const panel=document.getElementById('peaQuoteRefresh');
  panel.focus({preventScroll:true});
  panel.scrollIntoView({block:'start'});
 }
