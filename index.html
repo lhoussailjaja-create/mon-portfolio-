@@ -404,7 +404,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les flux sont supposés intervenir en fin d’intervalle.</p>
   <div id="masiComparisonResult" aria-live="polite"></div>
   <details class="masi-import-disclosure">
-   <summary>Saisir des clôtures MASI</summary>
+   <summary>Saisie manuelle de secours</summary>
    <form id="masiImportForm" onsubmit="saveMasiCloses(event)">
     <div class="field"><label for="masiClosesInput">Clôtures du MASI (date ; points)</label>
      <textarea id="masiClosesInput" placeholder="AAAA-MM-JJ ; points" required></textarea>
@@ -1645,6 +1645,18 @@ function portfolioMasiSeries(rows,dividends,closes){
  return {points,missing,needsFlows:false};
 }
 let publishedMasiCloses={};
+let masiRefreshPromise;
+let lastMasiRefresh=0;
+function refreshPublishedMasi(){
+ if(masiRefreshPromise)return masiRefreshPromise;
+ if(Date.now()-lastMasiRefresh<60000)return Promise.resolve();
+ lastMasiRefresh=Date.now();
+ masiRefreshPromise=readPublishedMarketFile('clotures-masi.json')
+  .then(data=>{publishedMasiCloses={...publishedMasiCloses,...validateMasiCloses(data)};})
+  .catch(()=>{})
+  .finally(()=>{masiRefreshPromise=null;renderChart();});
+ return masiRefreshPromise;
+}
 let publishedStockCloses={};
 async function readPublishedMarketFile(name){
   const source='https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name;
@@ -1661,8 +1673,7 @@ async function readPublishedMarketFile(name){
 }
 async function loadPublishedCloses(automatic=false){
  const savedBeforeFetch=localStorage.getItem(KEY);
- const [masi,stocks]=await Promise.allSettled([readPublishedMarketFile('clotures-masi.json'),readPublishedMarketFile('clotures-actions.json')]);
- if(masi.status==='fulfilled')publishedMasiCloses=validateMasiCloses(masi.value);
+ const [,stocks]=await Promise.allSettled([refreshPublishedMasi(),readPublishedMarketFile('clotures-actions.json')]);
  if(stocks.status==='fulfilled'&&stocks.value&&typeof stocks.value==='object'){
   publishedStockCloses=Object.fromEntries(Object.entries(stocks.value)
    .filter(([date,rows])=>validMasiDate(date)&&rows&&typeof rows==='object'&&!Array.isArray(rows))
@@ -1728,13 +1739,10 @@ function renderMasiComparison(rows){
   if(result.needsFlows){
    const pending=rows.slice(1).flatMap((row,index)=>snapshotFlowConfirmed(rows[index],row)?[]:[snapshotFlowPeriod(rows[index],row)]);
    messages.push('Flux à renseigner : '+pending.join(' · ')+'.');
-   if(!result.missing.length){
-    host.innerHTML='<p>'+esc(messages[0])+'</p><button type="button" class="btn" onclick="toggleSnapshotFlows(true)">Renseigner les apports / retraits</button>';
-    return;
-   }
   }
-  if(result.missing.length)messages.push('Clôtures MASI à saisir : '+result.missing.map(formatDate).join(', ')+'.');
-  host.textContent=messages.join(' ');
+  if(result.missing.length)messages.push('En attente des clôtures officielles du MASI pour le '+result.missing.map(formatDate).join(', ')+'. Actualisation automatique.');
+  host.innerHTML=messages.map(message=>'<p>'+esc(message)+'</p>').join('')+
+   (result.needsFlows?'<button type="button" class="btn" onclick="toggleSnapshotFlows(true)">Renseigner les apports / retraits</button>':'');
   return;
  }
  const points=result.points,last=points.at(-1);
@@ -4463,6 +4471,13 @@ renderDividendAnalytics();
 refreshAnalysisPublications();
 refreshAnalysisMarketBulletin();
 refreshPeaQuotes(null,true);
+const masiComparison=document.getElementById('masiComparisonToggle').parentElement;
+function refreshVisibleMasi(){
+ if(!document.hidden&&masiComparison.open)refreshPublishedMasi();
+}
+masiComparison.addEventListener('toggle',refreshVisibleMasi);
+document.addEventListener('visibilitychange',refreshVisibleMasi);
+setInterval(refreshVisibleMasi,5*60*1000);
 refreshMarketOpportunities();
 function refreshVisibleAnalysis(){
  if(!document.hidden&&document.getElementById('analyse').classList.contains('active')){
