@@ -290,6 +290,10 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .portfolio-chart-tooltip.chart-range-summary{position:relative;max-width:100%;margin:0;padding:9px 13px;background:linear-gradient(135deg,#30224c,#1b1933);border-color:#ffb86b;border-radius:10px;box-shadow:0 4px 16px #100b22aa;color:#f8f5ff}
 #portfolioChart.chart-curve svg{max-height:none;max-width:100%;height:auto;touch-action:pan-y}
 .chart-range-shade{fill:#a78bfa;fill-opacity:.17;stroke:#ffb86b;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+#peaFundQuoteDetails table{min-width:485px;width:100%}
+#peaFundQuoteDetails th,#peaFundQuoteDetails td{padding:8px;vertical-align:top}
+#peaFundQuoteDetails th:first-child{position:sticky;left:0;white-space:normal;width:112px;background:var(--panel2);text-align:left}
+#peaFundQuoteDetails small{display:block;color:var(--muted);font-weight:400}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="pill">PEA</span></div></header>
@@ -2154,19 +2158,21 @@ function renderFundQuoteDetails(){
  const today=tradeEntryToday();
  const clock=new Intl.DateTimeFormat('fr-MA',{timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'short'});
  const funds=state.positions.filter(p=>p.type==='OPCVM'&&Number(p.qty)>0);
- host.innerHTML=funds.length?'<ul>'+funds.map(position=>{
+ host.innerHTML=funds.length?'<div class="tablewrap" tabindex="0" role="region" aria-label="Valeurs liquidatives des OPCVM"><table aria-label="Comparaison des VL"><thead><tr><th scope="col">OPCVM</th><th scope="col">VL en portefeuille</th><th scope="col">Dernière VL publiée</th><th scope="col">Statut</th></tr></thead><tbody>'+funds.map(position=>{
   const published=latestPublishedFundValue(publishedFundFor(position.name),today);
   const isPublished=position.marketQuoteSource==='VL publiée · OPCVM.ma';
   const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
   const value=parseWafaNumber(position.price);
-  const current=(value>0?fmt(value)+' DH':'—')+(date?' · '+(isPublished?'VL du ':'Relevé du ')+formatPositionDate(date):'');
-  const latest=published?fmt(published[1])+' DH · VL du '+formatPositionDate(published[0]):'—';
+  const current=value>0?fmt(value)+' DH':'—';
+  const currentDate=date?(isPublished?'VL du ':'Relevé du ')+formatPositionDate(date):'';
+  const latest=published?fmt(published[1])+' DH':'—';
+  const latestDate=published?'VL du '+formatPositionDate(published[0]):'';
   const status=fundQuoteStatus(published,date,value);
   const stamp=Date.parse(position.marketUpdatedAt);
   const update=isPublished&&Number.isFinite(stamp)?'<br>Appliquée le '+esc(clock.format(new Date(stamp)))+' (heure du Maroc)':'';
-  return '<li><strong>'+esc(position.name)+'</strong> · <span class="'+(status==='À jour'?'positive':'neutral')+'">'+status+'</span>'+
-   '<br>Dans Positions : '+esc(current)+'<br>Dernière publication : '+esc(latest)+update+'</li>';
- }).join('')+'</ul>':'';
+  return '<tr><th scope="row">'+esc(position.name)+'</th><td>'+esc(current)+'<small>'+esc(currentDate)+'</small></td>'+
+   '<td>'+esc(latest)+'<small>'+esc(latestDate)+'</small></td><td class="'+(status==='À jour'?'positive':'neutral')+'">'+esc(status)+update+'</td></tr>';
+ }).join('')+'</tbody></table></div>':'';
 }
 function planPublishedFundValues(positions,archive,today,automatic=true){
  const changes=[];
