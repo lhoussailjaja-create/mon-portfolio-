@@ -2172,7 +2172,9 @@ function planPublishedFundValues(positions,archive,today,automatic=true){
   if(!latest)return position;
   const [date,value]=latest;
   const storedDate=[position.marketQuoteDate,position.sourceDate].map(positionDateIso).filter(Boolean).sort().at(-1);
-  if(storedDate&&date<=storedDate)return position;
+  if(storedDate&&date<storedDate)return position;
+  if(date===positionDateIso(position.marketQuoteDate)&&position.marketQuoteSource==='VL publiée · OPCVM.ma'&&
+   Math.abs(parseWafaNumber(position.price)-value)<0.005)return position;
   const quote={price_mad:value,quote_date:date,source:'VL publiée · OPCVM.ma',source_url:fund.source,update_mode:automatic?'automatic':'manual'};
   changes.push({id:position.id,name:position.name,before:position,quote});
   return positionWithQuote(position,quote);
@@ -2195,7 +2197,10 @@ async function loadPublishedFundValues(automatic=true){
     status.textContent=(automatic?'VL des OPCVM actualisées automatiquement':'VL des OPCVM actualisées')+' · '+plan.changes.length+' ligne(s) · '+dates.join(', ')+'.';
     return;
    }
-   status.textContent='Aucune VL publiée plus récente que les VL enregistrées.';
+   const funds=state.positions.filter(p=>p.type==='OPCVM'&&Number(p.qty)>0);
+   const covered=funds.filter(p=>latestPublishedFundValue(publishedFundFor(p.name),tradeEntryToday())).length;
+   status.textContent=funds.length?covered+' OPCVM vérifié(s) sur '+funds.length+
+    ' · Aucune nouvelle VL à appliquer.':'Aucun OPCVM détenu dans le PEA.';
   }
   renderFundQuoteDetails();
   if(heatmapMode==='daily')renderFundChanges(true);
@@ -4487,7 +4492,18 @@ renderOfficialDividendHistory();
 renderDividendAnalytics();
 refreshAnalysisPublications();
 refreshAnalysisMarketBulletin();
-refreshPeaQuotes(null,true);
+let lastVisiblePeaQuoteCheck=0;
+function refreshVisiblePeaQuotes(){
+ if(document.hidden||document.getElementById('peaQuoteRefresh').disabled||
+  Date.now()-lastVisiblePeaQuoteCheck<30000)return;
+ lastVisiblePeaQuoteCheck=Date.now();
+ refreshPeaQuotes(null,true);
+}
+refreshVisiblePeaQuotes();
+document.addEventListener('visibilitychange',refreshVisiblePeaQuotes);
+window.addEventListener('pageshow',refreshVisiblePeaQuotes);
+window.addEventListener('online',refreshVisiblePeaQuotes);
+setInterval(refreshVisiblePeaQuotes,5*60*1000);
 const masiComparison=document.getElementById('masiComparisonToggle').parentElement;
 function refreshVisibleMasi(){
  if(!document.hidden&&masiComparison.open)refreshPublishedMasi();
@@ -4714,7 +4730,7 @@ async function refreshPeaQuotes(file,automatic=false){
  finally{
   try{
    renderPeaStockQuoteDetails(reportPlan);
-   if(!file)await loadPublishedFundValues(automatic);
+   await loadPublishedFundValues(automatic);
   }
   finally{
    status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';
