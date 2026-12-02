@@ -360,6 +360,13 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioEvolution" aria-expanded="false" onclick="togglePortfolioGroup(this)">Évolution et valorisations</button>
  <div class="portfolio-group-content" id="portfolioEvolution">
 <div class="card chart-card">
+ <details class="masi-comparison" open>
+  <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
+  <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les apports et retraits du Journal sont pris en compte automatiquement en fin d’intervalle.</p>
+  <div id="masiComparisonResult" aria-live="polite"></div>
+ </details>
+</div>
+<div class="card chart-card">
  <div class="chart-head"><div><h3>Évolution du portefeuille</h3><p class="small">Historique basé exclusivement sur les snapshots enregistrés</p></div><button class="btn" onclick="openSnapshotForm()">＋ Enregistrer un snapshot</button><button type="button" class="btn" id="snapshotManagerToggle" aria-controls="snapshotManager" aria-expanded="false" onclick="toggleSnapshotManager()">Gérer les snapshots</button><button type="button" class="btn" id="snapshotFlowsToggle" aria-controls="snapshotFlowsForm" aria-expanded="false" onclick="toggleSnapshotFlows()">Renseigner les apports / retraits</button></div>
  <form id="snapshotForm" class="hidden" onsubmit="event.preventDefault(); captureSnapshot()">
   <div class="formrow">
@@ -399,11 +406,6 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small">Cliquez et glissez sur le graphique pour sélectionner une zone.</p>
  <div id="portfolioChart" class="empty">Aucun historique enregistré. Le graphique apparaîtra après plusieurs snapshots.</div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
- <details class="masi-comparison" open>
-  <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
-  <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les apports et retraits du Journal sont pris en compte automatiquement en fin d’intervalle.</p>
-  <div id="masiComparisonResult" aria-live="polite"></div>
- </details>
 </div>
  </div>
 </div>
