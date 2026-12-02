@@ -461,7 +461,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <p class="small" id="peaStockQuoteSummary" aria-live="polite"></p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Détail des cours par action">
 <table style="min-width:560px" aria-label="Actualisation des actions du PEA">
-<thead><tr><th scope="col">Action</th><th scope="col">Cours précédent</th><th scope="col">Cours enregistré</th><th scope="col">Séance du cours enregistré</th><th scope="col">Statut</th></tr></thead>
+<thead><tr><th scope="col">Action</th><th scope="col">Clôture précédente</th><th scope="col">Cours actuel</th><th scope="col">Date du cours actuel</th><th scope="col">Statut</th></tr></thead>
 <tbody id="peaStockQuoteRows"></tbody></table>
 </div></details>
 <p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
@@ -1642,16 +1642,19 @@ async function readPublishedMarketFile(name){
   }
   throw Error('Clôtures indisponibles');
 }
-async function loadPublishedCloses(automatic,report){
- const savedBeforeFetch=localStorage.getItem(KEY);
- const [,stocks]=await Promise.allSettled([refreshPublishedMasi(),readPublishedMarketFile('clotures-actions.json')]);
- if(stocks.status==='fulfilled'&&stocks.value&&typeof stocks.value==='object'){
-  publishedStockCloses=Object.fromEntries(Object.entries(stocks.value)
+function rememberPublishedStockCloses(data){
+ if(data&&typeof data==='object'&&!Array.isArray(data)){
+  publishedStockCloses=Object.fromEntries(Object.entries(data)
    .filter(([date,rows])=>validMasiDate(date)&&rows&&typeof rows==='object'&&!Array.isArray(rows))
    .map(([date,rows])=>[date,Object.fromEntries(Object.entries(rows)
     .filter(([,price])=>Number.isFinite(price)&&price>0)
     .map(([name,price])=>[closingStockKey(name),price]))]));
  }
+}
+async function loadPublishedCloses(automatic,report){
+ const savedBeforeFetch=localStorage.getItem(KEY);
+ const [,stocks]=await Promise.allSettled([refreshPublishedMasi(),readPublishedMarketFile('clotures-actions.json')]);
+ if(stocks.status==='fulfilled')rememberPublishedStockCloses(stocks.value);
  const session=Object.keys(publishedStockCloses).sort().at(-1);
  let message='Clôtures officielles indisponibles.';
  if(stocks.status==='fulfilled'&&session){
@@ -4544,6 +4547,13 @@ function planPeaQuotes(data,strict=false,keyFor=quoteKey){
  });
  return {changes,next,quotes,keyFor};
 }
+function previousPublishedStockClose(name,date){
+ if(!date)return null;
+ const key=closingStockKey(name);
+ const previousDate=Object.keys(publishedStockCloses)
+  .filter(session=>session<date&&Number.isFinite(publishedStockCloses[session][key])).sort().at(-1);
+ return previousDate?{date:previousDate,price:publishedStockCloses[previousDate][key]}:null;
+}
 function renderPeaStockQuoteDetails(plan){
  const changes=new Map(plan?.changes.map(change=>[change.id,change.before]));
  const rows=document.getElementById('peaStockQuoteRows');
@@ -4566,7 +4576,8 @@ function renderPeaStockQuoteDetails(plan){
   name.scope='row';
   name.textContent=position.name;
   row.append(name);
-  const values=[price(previous?previous.price:position.price),price(position.price),
+  const priorClose=previousPublishedStockClose(position.name,date);
+  const values=[priorClose?price(priorClose.price)+' · '+formatPositionDate(priorClose.date):'—',price(position.price),
    date?formatPositionDate(date):'—',labels[status]];
   for(const value of values)row.insertCell().textContent=value;
  }
@@ -4693,7 +4704,12 @@ async function refreshPeaQuotes(file,automatic=false){
  let reportPlan;
  const report=plan=>{reportPlan=plan;};
  try{
-  status.textContent=file?applyPeaQuotes(JSON.parse(await file.text()),report):await loadPublishedCloses(automatic,report);
+  if(file){
+   status.textContent=applyPeaQuotes(JSON.parse(await file.text()),report);
+   await readPublishedMarketFile('clotures-actions.json').then(rememberPublishedStockCloses).catch(()=>{});
+  }else{
+   status.textContent=await loadPublishedCloses(automatic,report);
+  }
  }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
   try{
