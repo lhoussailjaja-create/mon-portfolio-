@@ -4,28 +4,33 @@
     "values": {
       "2026-11-24": 851.44,
       "2026-11-25": 843.44,
-      "2026-11-26": 843.37
+      "2026-11-26": 843.37,
+      "2026-11-27": 848.18,
+      "2026-11-30": 854.32
     }
   },
   "ATTIJARI AL MOUCHARAKA": {
     "source": "https://opcvm.ma/fonds/attijari-al-moucharaka-76/",
     "values": {
       "2026-11-13": 1291.84,
-      "2026-11-20": 1251.17
+      "2026-11-20": 1251.17,
+      "2026-11-27": 1220.61
     }
   },
   "ATTIJARI DIVIDEND FUND": {
     "source": "https://opcvm.ma/fonds/attijari-dividend-fund-79/",
     "values": {
       "2026-11-13": 1040.25,
-      "2026-11-20": 1024.94
+      "2026-11-20": 1024.94,
+      "2026-11-27": 1009.48
     }
   },
   "WG LOW VOLATILITY FACTOR FUND": {
     "source": "https://opcvm.ma/fonds/wg-low-volatility-factor-fund-613/",
     "values": {
       "2026-11-13": 146.55,
-      "2026-11-20": 143.56
+      "2026-11-20": 143.56,
+      "2026-11-27": 141.15
     }
   }
 }
