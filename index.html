@@ -399,7 +399,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small">Cliquez et glissez sur le graphique pour sélectionner une zone.</p>
  <div id="portfolioChart" class="empty">Aucun historique enregistré. Le graphique apparaîtra après plusieurs snapshots.</div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
- <details class="masi-comparison">
+ <details class="masi-comparison" open>
   <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
   <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les apports et retraits du Journal sont pris en compte automatiquement en fin d’intervalle.</p>
   <div id="masiComparisonResult" aria-live="polite"></div>
@@ -1691,10 +1691,17 @@ function renderMasiComparison(rows){
  }
  const verified=Object.fromEntries(Object.entries(PORTFOLIO_MASI_VERIFIED_CLOSES).map(([date,row])=>[date,row.value]));
  const journalFlows=journalSnapshotFlows(state.operations||[]);
- const result=portfolioMasiSeries(rows,state.dividends,{...state.masiCloses,...verified,...publishedMasiCloses},journalFlows);
+ const closes={...state.masiCloses,...verified,...publishedMasiCloses};
  const formatDate=date=>date.split('-').reverse().join('/');
+ const full=portfolioMasiSeries(rows,state.dividends,closes,journalFlows);
+ const pending=full.missing.length?
+  'En attente des clôtures officielles du MASI pour le '+full.missing.map(formatDate).join(', ')+'. Actualisation automatique.':'';
+ let available=rows.length;
+ while(available>0&&full.missing.includes(masiSessionDate(rows[available-1].date)))available--;
+ const result=available===rows.length?full:
+  available>=2?portfolioMasiSeries(rows.slice(0,available),state.dividends,closes,journalFlows):{};
  if(!result.points){
-  host.textContent='En attente des clôtures officielles du MASI pour le '+result.missing.map(formatDate).join(', ')+'. Actualisation automatique.';
+  host.textContent=pending;
   return;
  }
  const points=result.points,last=points.at(-1);
@@ -1737,7 +1744,7 @@ function renderMasiComparison(rows){
  const period='<p class="small">Du '+formatDate(points[0].date)+' au '+formatDate(last.date)+' · Base 100</p>';
  const sameSession=points.every(point=>point.session===last.session)?
   '<p class="small">Même clôture MASI pour toute la période ('+formatDate(last.session)+').</p>':'';
- host.innerHTML=period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
+ host.innerHTML=(pending?'<p class="small">'+esc(pending)+'</p>':'')+period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
   '<div class="chart-area"><svg class="masi-time-svg" viewBox="0 0 800 220" role="group" aria-label="Évolution du PEA et du MASI par date, base 100">'+
    grid+series('pea','#55e0bd')+series('masi','#83b5ff')+dateAxis+marks+'</svg></div>'+
   '<label for="masiComparisonDate">Date du détail</label><select id="masiComparisonDate" class="masi-date-select">'+
