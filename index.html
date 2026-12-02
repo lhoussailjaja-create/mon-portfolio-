@@ -2138,6 +2138,12 @@ function latestPublishedFundValue(fund,today){
   validMasiDate(date)&&date<=today&&Number.isFinite(value)&&value>0
  ).sort(([a],[b])=>a.localeCompare(b)).at(-1);
 }
+function fundQuoteStatus(published,date,value){
+ if(!published)return 'Publication non disponible';
+ if(!date||!(value>0)||published[0]>date)return 'VL plus récente disponible';
+ if(date===published[0]&&Math.abs(value-published[1])>=0.005)return 'Écart à vérifier';
+ return 'À jour';
+}
 function renderFundQuoteDetails(){
  const host=document.getElementById('peaFundQuoteDetails');
  const today=tradeEntryToday();
@@ -2150,12 +2156,7 @@ function renderFundQuoteDetails(){
   const value=parseWafaNumber(position.price);
   const current=(value>0?fmt(value)+' DH':'—')+(date?' · '+(isPublished?'VL du ':'Relevé du ')+formatPositionDate(date):'');
   const latest=published?fmt(published[1])+' DH · VL du '+formatPositionDate(published[0]):'—';
-  let status='Publication non disponible';
-  if(published){
-   if(!date||!(value>0)||published[0]>date)status='VL plus récente disponible';
-   else if(date===published[0]&&Math.abs(value-published[1])>=0.005)status='Écart à vérifier';
-   else status='À jour';
-  }
+  const status=fundQuoteStatus(published,date,value);
   const stamp=Date.parse(position.marketUpdatedAt);
   const update=isPublished&&Number.isFinite(stamp)?'<br>Appliquée le '+esc(clock.format(new Date(stamp)))+' (heure du Maroc)':'';
   return '<li><strong>'+esc(position.name)+'</strong> · <span class="'+(status==='À jour'?'positive':'neutral')+'">'+status+'</span>'+
@@ -2191,16 +2192,22 @@ async function loadPublishedFundValues(automatic=true){
    status.textContent='VL non appliquées : les positions ont changé pendant le chargement.';
   }else{
    const plan=planPublishedFundValues(state.positions,publishedFundValues,tradeEntryToday(),automatic);
-   if(plan.changes.length){
-    savePeaQuotes(plan);
-    const dates=[...new Set(plan.changes.map(change=>formatPositionDate(change.quote.quote_date)))];
-    status.textContent=(automatic?'VL des OPCVM actualisées automatiquement':'VL des OPCVM actualisées')+' · '+plan.changes.length+' ligne(s) · '+dates.join(', ')+'.';
-    return;
-   }
+   if(plan.changes.length)savePeaQuotes(plan);
    const funds=state.positions.filter(p=>p.type==='OPCVM'&&Number(p.qty)>0);
-   const covered=funds.filter(p=>latestPublishedFundValue(publishedFundFor(p.name),tradeEntryToday())).length;
-   status.textContent=funds.length?covered+' OPCVM vérifié(s) sur '+funds.length+
-    ' · Aucune nouvelle VL à appliquer.':'Aucun OPCVM détenu dans le PEA.';
+   const today=tradeEntryToday();
+   const current=funds.filter(position=>{
+    const published=latestPublishedFundValue(publishedFundFor(position.name),today);
+    const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
+    return fundQuoteStatus(published,date,parseWafaNumber(position.price))==='À jour';
+   }).length;
+   if(!funds.length)status.textContent='Aucun OPCVM détenu dans le PEA.';
+   else if(current===funds.length){
+    status.textContent=current+' OPCVM à jour · '+(current===1?'Synchronisé':'Synchronisés')+
+     ' le '+peaQuoteActionTime()+' (heure du Maroc).';
+   }else{
+    status.textContent=current+' OPCVM à jour sur '+funds.length+
+     ' · Vérification le '+peaQuoteActionTime()+' (heure du Maroc).';
+   }
   }
   renderFundQuoteDetails();
   if(heatmapMode==='daily')renderFundChanges(true);
