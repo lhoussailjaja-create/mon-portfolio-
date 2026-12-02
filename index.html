@@ -357,15 +357,23 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </div>
 </div>
 <div class="portfolio-group">
+ <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioMasiPanel" aria-expanded="false" onclick="togglePortfolioGroup(this)">MASI · Marché de Casablanca</button>
+ <div class="portfolio-group-content" id="portfolioMasiPanel">
+  <div class="card">
+   <div class="card-title-row">
+    <h3>Indice MASI</h3>
+    <div class="actions"><span class="tag">Données différées</span><button class="btn" type="button" onclick="refreshMasiWidgets()">↻ Actualiser le MASI</button></div>
+   </div>
+   <p class="small" id="masiRefreshStatus" role="status" hidden></p>
+   <iframe class="portfolio-masi-quote" title="MASI : dernière valeur et variation de la séance" src="https://www.tradingview-widget.com/embed-widget/single-quote/?locale=fr#%7B%22symbol%22%3A%22CSEMA%3AMASI%22%2C%22width%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%2C%22locale%22%3A%22fr%22%7D" loading="lazy" referrerpolicy="no-referrer"></iframe>
+   <iframe class="portfolio-masi-chart" title="Graphique MASI sur 12 mois avec échelle en points" src="https://www.tradingview-widget.com/embed-widget/symbol-overview/?locale=fr#%7B%22symbols%22%3A%5B%5B%22MASI%22%2C%22CSEMA%3AMASI%7C1D%22%5D%5D%2C%22colorTheme%22%3A%22dark%22%2C%22locale%22%3A%22fr%22%2C%22autosize%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22chartOnly%22%3Atrue%2C%22hideDateRanges%22%3Atrue%2C%22hideMarketStatus%22%3Afalse%2C%22hideSymbolLogo%22%3Afalse%2C%22scalePosition%22%3A%22right%22%2C%22scaleMode%22%3A%22Normal%22%2C%22noTimeScale%22%3Afalse%2C%22valuesTracking%22%3A%221%22%2C%22chartType%22%3A%22area%22%2C%22lineWidth%22%3A2%2C%22topColor%22%3A%22rgba(85%2C224%2C189%2C0.28)%22%2C%22bottomColor%22%3A%22rgba(85%2C224%2C189%2C0)%22%2C%22lineColor%22%3A%22%2355e0bd%22%2C%22dateRanges%22%3A%5B%2212m%7C1D%22%5D%2C%22fontColor%22%3A%22%23b6cbd6%22%2C%22fontSize%22%3A%2212%22%2C%22gridLineColor%22%3A%22rgba(140%2C165%2C180%2C0.22)%22%7D" loading="lazy" referrerpolicy="no-referrer"></iframe>
+   <p class="small"><a href="https://fr.tradingview.com/symbols/CSEMA-MASI/" target="_blank" rel="noopener noreferrer">Indice MASI sur TradingView ↗</a></p>
+  </div>
+ </div>
+</div>
+<div class="portfolio-group">
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioEvolution" aria-expanded="false" onclick="togglePortfolioGroup(this)">Évolution et valorisations</button>
  <div class="portfolio-group-content" id="portfolioEvolution">
-<div class="card chart-card">
- <details class="masi-comparison" open>
-  <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
-  <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les apports et retraits du Journal sont pris en compte automatiquement en fin d’intervalle.</p>
-  <div id="masiComparisonResult" aria-live="polite"></div>
- </details>
-</div>
 <div class="card chart-card">
  <div class="chart-head"><div><h3>Évolution du portefeuille</h3><p class="small">Historique basé exclusivement sur les snapshots enregistrés</p></div><button class="btn" onclick="openSnapshotForm()">＋ Enregistrer un snapshot</button><button type="button" class="btn" id="snapshotManagerToggle" aria-controls="snapshotManager" aria-expanded="false" onclick="toggleSnapshotManager()">Gérer les snapshots</button><button type="button" class="btn" id="snapshotFlowsToggle" aria-controls="snapshotFlowsForm" aria-expanded="false" onclick="toggleSnapshotFlows()">Renseigner les apports / retraits</button></div>
  <form id="snapshotForm" class="hidden" onsubmit="event.preventDefault(); captureSnapshot()">
@@ -406,6 +414,11 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small">Cliquez et glissez sur le graphique pour sélectionner une zone.</p>
  <div id="portfolioChart" class="empty">Aucun historique enregistré. Le graphique apparaîtra après plusieurs snapshots.</div>
  <div class="chart-foot" id="chartFoot">Les valeurs historiques ne sont pas reconstituées à partir des données actuelles.</div>
+ <details class="masi-comparison" open>
+  <summary id="masiComparisonToggle">Comparer le PEA au MASI</summary>
+  <p class="small">Même période que le graphique · Base 100 · PEA sans dividendes ni flux externes. Les apports et retraits du Journal sont pris en compte automatiquement en fin d’intervalle.</p>
+  <div id="masiComparisonResult" aria-live="polite"></div>
+ </details>
 </div>
  </div>
 </div>
@@ -416,21 +429,6 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <button type="button" class="chart-mode" data-heatmap-mode="daily" aria-pressed="false" onclick="setHeatmapMode('daily')">Résultat du jour</button>
  <button type="button" class="chart-mode active" data-heatmap-mode="total" aria-pressed="true" onclick="setHeatmapMode('total')">Résultat total</button>
 </div><div id="portfolioHeatmap" class="heatmap"><div class="heat-empty">Les tuiles apparaîtront après l’importation des positions détaillées.</div></div><details id="portfolioHeatmapMissing" class="small hidden"><summary></summary><p></p></details><p id="portfolioHeatmapCaption" class="small" style="margin:10px 0 0"></p><details id="portfolioFundChanges" class="small hidden" open><summary>Variation des OPCVM</summary><div id="portfolioFundChangeRows" class="tablewrap"></div></details></div>
- </div>
-</div>
-<div class="portfolio-group">
- <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioMasiPanel" aria-expanded="false" onclick="togglePortfolioGroup(this)">MASI · Marché de Casablanca</button>
- <div class="portfolio-group-content" id="portfolioMasiPanel">
-  <div class="card">
-   <div class="card-title-row">
-    <h3>Indice MASI</h3>
-    <div class="actions"><span class="tag">Données différées</span><button class="btn" type="button" onclick="refreshMasiWidgets()">↻ Actualiser le MASI</button></div>
-   </div>
-   <p class="small" id="masiRefreshStatus" role="status" hidden></p>
-   <iframe class="portfolio-masi-quote" title="MASI : dernière valeur et variation de la séance" src="https://www.tradingview-widget.com/embed-widget/single-quote/?locale=fr#%7B%22symbol%22%3A%22CSEMA%3AMASI%22%2C%22width%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%2C%22locale%22%3A%22fr%22%7D" loading="lazy" referrerpolicy="no-referrer"></iframe>
-   <iframe class="portfolio-masi-chart" title="Graphique MASI sur 12 mois avec échelle en points" src="https://www.tradingview-widget.com/embed-widget/symbol-overview/?locale=fr#%7B%22symbols%22%3A%5B%5B%22MASI%22%2C%22CSEMA%3AMASI%7C1D%22%5D%5D%2C%22colorTheme%22%3A%22dark%22%2C%22locale%22%3A%22fr%22%2C%22autosize%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22chartOnly%22%3Atrue%2C%22hideDateRanges%22%3Atrue%2C%22hideMarketStatus%22%3Afalse%2C%22hideSymbolLogo%22%3Afalse%2C%22scalePosition%22%3A%22right%22%2C%22scaleMode%22%3A%22Normal%22%2C%22noTimeScale%22%3Afalse%2C%22valuesTracking%22%3A%221%22%2C%22chartType%22%3A%22area%22%2C%22lineWidth%22%3A2%2C%22topColor%22%3A%22rgba(85%2C224%2C189%2C0.28)%22%2C%22bottomColor%22%3A%22rgba(85%2C224%2C189%2C0)%22%2C%22lineColor%22%3A%22%2355e0bd%22%2C%22dateRanges%22%3A%5B%2212m%7C1D%22%5D%2C%22fontColor%22%3A%22%23b6cbd6%22%2C%22fontSize%22%3A%2212%22%2C%22gridLineColor%22%3A%22rgba(140%2C165%2C180%2C0.22)%22%7D" loading="lazy" referrerpolicy="no-referrer"></iframe>
-   <p class="small"><a href="https://fr.tradingview.com/symbols/CSEMA-MASI/" target="_blank" rel="noopener noreferrer">Indice MASI sur TradingView ↗</a></p>
-  </div>
  </div>
 </div>
 <div class="portfolio-group">
