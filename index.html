@@ -456,7 +456,15 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <section class="page" id="positions"><div class="pagehead"><div><h2>Positions</h2><p>Registre des lignes du portefeuille PEA.</p></div></div><div class="card positions-total-card"><span>Total des titres</span><strong id="positionsTotalValue">—</strong><small class="small" id="positionsTotalUpdatedAt"></small></div>
 <span id="wafaBridgeVersion" hidden>2</span><details class="card" id="positionCommands"><summary class="btn"><span class="positions-show">Afficher les commandes</span><span class="positions-hide">Masquer les commandes</span></summary>
 <div class="actions position-actions"><button type="button" class="btn" onclick="exportPositions()">Exporter CSV</button><button type="button" class="btn primary" id="positionFormToggle" aria-controls="positionForm" aria-expanded="false" onclick="togglePositionForm()">＋ Ajouter une ligne</button></div>
-<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
+<div class="card" id="peaQuotePanel" tabindex="-1"><h3>Cours et VL du PEA</h3><div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><details id="peaStockQuoteDetails" hidden>
+<summary>Détail de l’actualisation des actions</summary>
+<p class="small" id="peaStockQuoteSummary" aria-live="polite"></p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Détail des cours par action">
+<table style="min-width:560px" aria-label="Actualisation des actions du PEA">
+<thead><tr><th scope="col">Action</th><th scope="col">Cours précédent</th><th scope="col">Cours enregistré</th><th scope="col">Séance du cours enregistré</th><th scope="col">Statut</th></tr></thead>
+<tbody id="peaStockQuoteRows"></tbody></table>
+</div></details>
+<p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div>
 <details id="manualQuotePanel">
  <summary>Saisir ou coller des cours</summary>
  <div class="formrow">
@@ -1634,7 +1642,7 @@ async function readPublishedMarketFile(name){
   }
   throw Error('Clôtures indisponibles');
 }
-async function loadPublishedCloses(automatic=false){
+async function loadPublishedCloses(automatic,report){
  const savedBeforeFetch=localStorage.getItem(KEY);
  const [,stocks]=await Promise.allSettled([refreshPublishedMasi(),readPublishedMarketFile('clotures-actions.json')]);
  if(stocks.status==='fulfilled'&&stocks.value&&typeof stocks.value==='object'){
@@ -1662,8 +1670,10 @@ async function loadPublishedCloses(automatic=false){
      quotes[closingStockKey(position.name)]);
     if(plan.changes.length){
      savePeaQuotes(plan);
+     report(plan);
      return closingQuoteNotice(matching,session,plan.changes.length);
     }
+    report(plan);
     message=matching.length?closingQuoteNotice(matching,session,0):'Aucun cours officiel applicable aux positions actuelles.';
    }
   }
@@ -4532,10 +4542,48 @@ function planPeaQuotes(data,strict=false,keyFor=quoteKey){
   changes.push({id:p.id,name:p.name,before:p,quote:q});
   return positionWithQuote(p,q);
  });
- return {changes,next};
+ return {changes,next,quotes,keyFor};
 }
-function applyPeaQuotes(data){
- return savePeaQuotes(planPeaQuotes(data,false,closingStockKey));
+function renderPeaStockQuoteDetails(plan){
+ const changes=new Map(plan?.changes.map(change=>[change.id,change.before]));
+ const rows=document.getElementById('peaStockQuoteRows');
+ const summary=document.getElementById('peaStockQuoteSummary');
+ const details=document.getElementById('peaStockQuoteDetails');
+ const counts={updated:0,current:0,unavailable:0,older:0};
+ const labels={updated:'Actualisée',current:'Déjà à jour',unavailable:'Cours indisponible',older:'Cours plus récent conservé'};
+ const price=value=>Number(value)>0?fmt(Number(value))+' DH':'—';
+ rows.replaceChildren();
+ for(const position of state.positions){
+  if(position.type!=='Action'||!(Number(position.qty)>0))continue;
+  const previous=changes.get(position.id);
+  const quote=plan?.quotes.get(plan.keyFor(position.name));
+  const date=positionDateIso(position.marketQuoteDate);
+  const savedDate=[date,positionDateIso(position.sourceDate)].filter(Boolean).sort().at(-1);
+  const status=previous?'updated':!quote?'unavailable':savedDate>quote.quote_date?'older':'current';
+  counts[status]++;
+  const row=rows.insertRow();
+  const name=document.createElement('th');
+  name.scope='row';
+  name.textContent=position.name;
+  row.append(name);
+  const values=[price(previous?previous.price:position.price),price(position.price),
+   date?formatPositionDate(date):'—',labels[status]];
+  for(const value of values)row.insertCell().textContent=value;
+ }
+ const parts=[
+  counts.updated+' actualisée(s)',counts.current+' déjà à jour',
+  counts.unavailable+' sans cours disponible',
+  ...(counts.older?[counts.older+' avec un cours plus récent conservé']:[])
+ ];
+ summary.textContent=rows.rows.length?parts.join(' · '):'Aucune action détenue dans le PEA.';
+ rows.closest('.tablewrap').hidden=!rows.rows.length;
+ details.hidden=false;
+}
+function applyPeaQuotes(data,report){
+ const plan=planPeaQuotes(data,false,closingStockKey);
+ const message=savePeaQuotes(plan);
+ report(plan);
+ return message;
 }
 function savePeaQuotes({changes,next}){
  if(!changes.length)return 'Aucun nouveau cours applicable. Les positions sont conservées.';
@@ -4640,12 +4688,18 @@ async function downloadLatestPeaQuotes(button){
 }
 async function refreshPeaQuotes(file,automatic=false){
  const status=document.getElementById('peaQuoteStatus'),button=document.getElementById('peaQuoteRefresh');const choose=document.getElementById('peaQuoteChoose');
+ if(button.disabled)return;
  button.disabled=choose.disabled=true;status.textContent=automatic?'Actualisation automatique en cours…':'Lecture et validation des cours…';
+ let reportPlan;
+ const report=plan=>{reportPlan=plan;};
  try{
-  status.textContent=file?applyPeaQuotes(JSON.parse(await file.text())):await loadPublishedCloses(automatic);
+  status.textContent=file?applyPeaQuotes(JSON.parse(await file.text()),report):await loadPublishedCloses(automatic,report);
  }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
-  try{if(!file)await loadPublishedFundValues(automatic);}
+  try{
+   renderPeaStockQuoteDetails(reportPlan);
+   if(!file)await loadPublishedFundValues(automatic);
+  }
   finally{
    status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';
    button.disabled=choose.disabled=false;
