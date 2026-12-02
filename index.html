@@ -366,6 +366,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
    </div>
    <p class="small" id="masiRefreshStatus" role="status" hidden></p>
    <iframe class="portfolio-masi-quote" title="MASI : dernière valeur et variation de la séance" src="https://www.tradingview-widget.com/embed-widget/single-quote/?locale=fr#%7B%22symbol%22%3A%22CSEMA%3AMASI%22%2C%22width%22%3A%22100%25%22%2C%22colorTheme%22%3A%22dark%22%2C%22isTransparent%22%3Atrue%2C%22locale%22%3A%22fr%22%7D" loading="lazy" referrerpolicy="no-referrer"></iframe>
+   <div id="masiCloseRange" class="chart-area"></div>
    <iframe class="portfolio-masi-chart" title="Graphique MASI sur 12 mois avec échelle en points" src="https://www.tradingview-widget.com/embed-widget/symbol-overview/?locale=fr#%7B%22symbols%22%3A%5B%5B%22MASI%22%2C%22CSEMA%3AMASI%7C1D%22%5D%5D%2C%22colorTheme%22%3A%22dark%22%2C%22locale%22%3A%22fr%22%2C%22autosize%22%3Atrue%2C%22width%22%3A%22100%25%22%2C%22height%22%3A%22100%25%22%2C%22chartOnly%22%3Atrue%2C%22hideDateRanges%22%3Atrue%2C%22hideMarketStatus%22%3Afalse%2C%22hideSymbolLogo%22%3Afalse%2C%22scalePosition%22%3A%22right%22%2C%22scaleMode%22%3A%22Normal%22%2C%22noTimeScale%22%3Afalse%2C%22valuesTracking%22%3A%221%22%2C%22chartType%22%3A%22area%22%2C%22lineWidth%22%3A2%2C%22topColor%22%3A%22rgba(85%2C224%2C189%2C0.28)%22%2C%22bottomColor%22%3A%22rgba(85%2C224%2C189%2C0)%22%2C%22lineColor%22%3A%22%2355e0bd%22%2C%22dateRanges%22%3A%5B%2212m%7C1D%22%5D%2C%22fontColor%22%3A%22%23b6cbd6%22%2C%22fontSize%22%3A%2212%22%2C%22gridLineColor%22%3A%22rgba(140%2C165%2C180%2C0.22)%22%7D" loading="lazy" referrerpolicy="no-referrer"></iframe>
    <p class="small"><a href="https://fr.tradingview.com/symbols/CSEMA-MASI/" target="_blank" rel="noopener noreferrer">Indice MASI sur TradingView ↗</a></p>
   </div>
@@ -1602,6 +1603,64 @@ function portfolioMasiSeries(rows,dividends,closes,journalFlows){
  });
  return {points,missing};
 }
+function renderMasiCloseRange(){
+ const host=document.getElementById('masiCloseRange');
+ const rows=Object.entries(publishedMasiCloses).sort(([a],[b])=>a.localeCompare(b));
+ if(rows.length<2){
+  host.textContent='Deux clôtures officielles sont nécessaires pour comparer une période.';
+  return;
+ }
+ const selected=[host.querySelector('#masiRangeStart')?.value,host.querySelector('#masiRangeEnd')?.value];
+ const closes=rows.map(([,value])=>value);
+ const low=Math.min(...closes),span=Math.max(...closes)-low||1;
+ const x=index=>24+572*index/(rows.length-1);
+ const y=value=>135-110*(value-low)/span;
+ const format=date=>date.split('-').reverse().join('/');
+ const options=rows.map(([date])=>'<option value="'+date+'">'+format(date)+'</option>').join('');
+ const line='<line y1="14" y2="145" stroke="#b8f51b" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>';
+ host.innerHTML='<h4>Clôtures officielles du MASI</h4><p class="small">Sélectionnez deux dates ou faites glisser sur la courbe.</p>'+
+  '<svg viewBox="0 0 620 156" role="img" aria-label="Clôtures du MASI et repères de sélection" style="touch-action:pan-y">'+
+  '<rect width="620" height="156" fill="transparent"/><rect class="chart-range-shade" y="14" height="131"/>'+
+  '<polyline fill="none" stroke="#55e0bd" stroke-width="2" vector-effect="non-scaling-stroke" points="'+rows.map(([,value],i)=>x(i)+','+y(value)).join(' ')+'"/>'+line+line+'</svg>'+
+  '<div class="actions"><label>Début <select id="masiRangeStart">'+options+'</select></label>'+
+  '<label>Fin <select id="masiRangeEnd">'+options+'</select></label></div><p class="small" role="status"></p>';
+ const svg=host.querySelector('svg'),shade=svg.querySelector('.chart-range-shade');
+ const lines=svg.querySelectorAll('line'),inputs=[...host.querySelectorAll('select')];
+ inputs.forEach((input,i)=>{if(rows.some(([date])=>date===selected[i]))input.value=selected[i];});
+ if(!selected[1]||!rows.some(([date])=>date===selected[1]))inputs[1].selectedIndex=rows.length-1;
+ const update=()=>{
+  const [first,last]=inputs.map(input=>input.selectedIndex).sort((a,b)=>a-b);
+  lines.forEach((line,i)=>{const pos=x(i===0?first:last);line.setAttribute('x1',pos);line.setAttribute('x2',pos);});
+  shade.setAttribute('x',x(first));
+  shade.setAttribute('width',x(last)-x(first));
+  const change=(closes[last]/closes[first]-1)*100;
+  host.querySelector('[role="status"]').textContent=format(rows[first][0])+' → '+format(rows[last][0])+
+   ' · '+fmt(closes[first])+' → '+fmt(closes[last])+' points · '+(change>0?'+':'')+fmt(change)+' %';
+ };
+ inputs.forEach(input=>input.addEventListener('change',update));
+ let activePointer=null;
+ const indexAt=event=>{
+  const point=svg.createSVGPoint();
+  point.x=event.clientX;
+  point.y=event.clientY;
+  const local=point.matrixTransform(svg.getScreenCTM().inverse());
+  return Math.max(0,Math.min(rows.length-1,Math.round((local.x-24)*(rows.length-1)/572)));
+ };
+ svg.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0)return;
+  activePointer=event.pointerId;
+  svg.setPointerCapture(activePointer);
+  inputs[0].selectedIndex=inputs[1].selectedIndex=indexAt(event);
+  update();
+ });
+ svg.addEventListener('pointermove',event=>{
+  if(activePointer!==event.pointerId)return;
+  inputs[1].selectedIndex=indexAt(event);
+  update();
+ });
+ svg.addEventListener('lostpointercapture',()=>{activePointer=null;});
+ update();
+}
 let publishedMasiCloses={};
 let masiRefreshPromise;
 let lastMasiRefresh=0;
@@ -1612,7 +1671,7 @@ function refreshPublishedMasi(){
  masiRefreshPromise=readPublishedMarketFile('clotures-masi.json')
   .then(data=>{publishedMasiCloses={...publishedMasiCloses,...validateMasiCloses(data)};})
   .catch(()=>{})
-  .finally(()=>{masiRefreshPromise=null;renderChart();});
+  .finally(()=>{masiRefreshPromise=null;renderChart();renderMasiCloseRange();});
  return masiRefreshPromise;
 }
 let publishedStockCloses={};
