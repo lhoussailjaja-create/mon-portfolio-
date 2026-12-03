@@ -719,7 +719,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <summary class="btn"><span class="positions-show">Afficher les annonces</span><span class="positions-hide">Masquer les annonces</span></summary>
  <div id="marketNotificationRows"><div class="empty">Chargement…</div></div>
 </details></div><div class="card"><p class="small">Une annonce générale ne signifie pas que le PEA détient cette action. Les revenus personnels restent enregistrés séparément dans Dividendes.</p></div></section>
-<section class="page" id="parametres"><div class="pagehead"><div><h2>Paramètres</h2><p>Sauvegarde et gestion des données locales.</p></div><button type="button" class="btn" onclick="go('accueil')">← Retour au portefeuille</button></div><div class="sectiongrid"><div class="card"><h3>Sauvegarde</h3><p class="small">Exporter les données locales V2 dans un fichier JSON.</p><button class="btn primary" onclick="backup()">Télécharger la sauvegarde</button><div class="field"><label>Restaurer une sauvegarde JSON</label><input type="file" id="restoreFile" accept="application/json"></div><button class="btn" onclick="restoreBackup()">Restaurer</button><p id="backupMsg" class="small"></p></div><div class="card" id="gdPanel"><h3>Synchronisation Google Drive</h3><p class="small">Sauvegardes privées et datées. Utilisez le même compte Google sur vos appareils.</p><div class="field"><label>ID client OAuth (pas le code secret)</label><input id="gdClient" placeholder="…apps.googleusercontent.com" autocomplete="off"></div><button class="btn" onclick="gdConnect()">Connecter Google Drive</button> <button class="btn" onclick="gdSave()">Sauvegarder sur Google Drive</button> <button class="btn" onclick="gdRestore()">Restaurer depuis Google Drive</button><p id="gdStatus" class="small" role="status"></p></div><div class="card"><h3>Configuration</h3><div class="allocrow"><span>Compte</span><b class="positive">PEA</b></div><div class="allocrow"><span>Architecture</span><b>V2 indépendante</b></div><div class="allocrow"><span>Stockage</span><b>Local au navigateur</b></div><div class="notice">Conserver une sauvegarde avant toute réinitialisation du navigateur.</div></div></div></section>
+<section class="page" id="parametres"><div class="pagehead"><div><h2>Paramètres</h2><p>Sauvegarde et gestion des données locales.</p></div><button type="button" class="btn" onclick="go('accueil')">← Retour au portefeuille</button></div><div class="sectiongrid"><div class="card"><h3>Sauvegarde</h3><p class="small">Exporter les données locales V2 dans un fichier JSON.</p><button class="btn primary" onclick="backup()">Télécharger la sauvegarde</button><div class="field"><label>Restaurer une sauvegarde JSON</label><input type="file" id="restoreFile" accept="application/json"></div><button class="btn" onclick="restoreBackup()">Restaurer</button><p id="backupMsg" class="small"></p></div><div class="card" id="gdPanel"><h3>Synchronisation Google Drive</h3><p class="small">Sauvegardes privées et datées. Utilisez le même compte Google sur vos appareils.</p><div class="field"><label>ID client OAuth (pas le code secret)</label><input id="gdClient" placeholder="…apps.googleusercontent.com" autocomplete="off"></div><button class="btn" onclick="gdConnect()">Connecter Google Drive</button> <button class="btn" onclick="gdSave()">Sauvegarder sur Google Drive</button> <button class="btn" onclick="gdRestore()">Restaurer depuis Google Drive</button><div class="field"><label><input type="checkbox" id="gdAuto"> Synchronisation automatique</label></div><p id="gdAutoStatus" class="small" role="status"></p><p id="gdStatus" class="small" role="status"></p></div><div class="card"><h3>Configuration</h3><div class="allocrow"><span>Compte</span><b class="positive">PEA</b></div><div class="allocrow"><span>Architecture</span><b>V2 indépendante</b></div><div class="allocrow"><span>Stockage</span><b>Local au navigateur</b></div><div class="notice">Conserver une sauvegarde avant toute réinitialisation du navigateur.</div></div></div></section>
 </main></div><div class="footer">Mon portefeuille 2J · PEA</div></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -4938,7 +4938,7 @@ function gdConnect(){
  if(!/^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(id)){gdStatus('Saisissez un ID client OAuth valide.');return;}
  if(!window.google?.accounts?.oauth2){gdStatus('Google Identity indisponible. Rechargez la page.');return;}
  gdToken='';
- try{google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error||!r.access_token){gdStatus('Connexion refusée : '+(r.error||'jeton absent'));return;}gdToken=r.access_token;localStorage.setItem(KEY+'_gdClient',id);gdStatus('Google Drive connecté.');},error_callback:e=>gdStatus('Connexion interrompue : '+e.type)}).requestAccessToken({prompt:'select_account'});}catch(e){gdStatus(e.message);}
+ try{google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error||!r.access_token){gdStatus('Connexion refusée : '+(r.error||'jeton absent'));return;}gdToken=r.access_token;localStorage.setItem(KEY+'_gdClient',id);gdStatus('Google Drive connecté.');gdAutoTick();},error_callback:e=>gdStatus('Connexion interrompue : '+e.type)}).requestAccessToken({prompt:'select_account'});}catch(e){gdStatus(e.message);}
 }
 async function gdRequest(url,options={}){
  const r=await fetch(url,{...options,headers:{...options.headers,Authorization:'Bearer '+gdToken}});
@@ -4970,4 +4970,36 @@ function gdRestore(){return gdRun(async()=>{
  localStorage.setItem(KEY,JSON.stringify(j.data));
  location.reload();
 });}
+
+const gdAuto=document.getElementById('gdAuto');
+const gdAutoMsg=m=>document.getElementById('gdAutoStatus').textContent=m;
+const gdBaseKey=KEY+'_gdAutoBase';
+gdAuto.checked=localStorage.getItem(KEY+'_gdAuto')==='1';
+gdAuto.onchange=()=>{localStorage.setItem(KEY+'_gdAuto',gdAuto.checked?'1':'0');gdAutoTick();};
+async function gdHash(v){const sort=x=>Array.isArray(x)?x.map(sort):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sort(x[k])])):x;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(sort(v)))))).map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function gdLatest(){const q=new URLSearchParams({q:"trashed = false and appProperties has { key='monPortfolio' and value='PEA-v1' }",orderBy:'createdTime desc',pageSize:'1',fields:'files(id,createdTime,size)'});const l=await gdRequest('https://www.googleapis.com/drive/v3/files?'+q);const f=l.files?.[0];if(!f)return null;if(Number(f.size)>10000000)throw Error('Sauvegarde trop volumineuse');const j=await gdRequest('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media');if(j.account!=='PEA'||j.app!=='Mon Portfolio 2J'||!j.data||!['positions','operations','dividends','snapshots'].every(k=>Array.isArray(j.data[k])))throw Error('Sauvegarde incompatible');return {f,data:j.data,hash:await gdHash(j.data)};}
+function gdMark(hash,id){localStorage.setItem(gdBaseKey,JSON.stringify({hash,id}));const d=new Date().toLocaleString('fr-FR');localStorage.setItem(KEY+'_gdLast',d);gdAutoMsg('Dernière synchronisation : '+d);}
+async function gdAutoTick(){
+ if(!gdAuto.checked){gdAutoMsg('Synchronisation automatique désactivée.');return;}
+ if(!gdToken){gdAutoMsg('Reconnectez Google Drive. Dernière synchronisation : '+(localStorage.getItem(KEY+'_gdLast')||'—'));return;}
+ if(gdBusy||document.hidden)return;
+ gdBusy=true;
+ try{
+ const raw=localStorage.getItem(KEY), data=JSON.parse(JSON.stringify(state)), hash=await gdHash(data), remote=await gdLatest(), base=JSON.parse(localStorage.getItem(gdBaseKey)||'null');
+ if(raw!==localStorage.getItem(KEY)||hash!==await gdHash(state)||!gdAuto.checked)return;
+ if(remote&&hash===remote.hash){if(base?.id!==remote.f.id||base?.hash!==hash)gdMark(hash,remote.f.id);else gdAutoMsg('À jour · '+(localStorage.getItem(KEY+'_gdLast')||''));return;}
+ if(!base||!remote){gdAutoMsg('Initialisation requise : rapprochez les deux appareils avec la sauvegarde et restauration manuelles.');return;}
+ if(hash===base.hash&&remote.hash!==base.hash){gdAutoMsg('Nouvelle version Drive disponible. Restaurer manuellement pour éviter toute perte.');return;}
+ if(remote.hash!==base.hash){gdAutoMsg('Conflit : modifications locales et distantes. Aucune donnée remplacée.');return;}
+ if(hash===base.hash)return;
+ const check=await gdLatest();if(!check||check.f.id!==remote.f.id||raw!==localStorage.getItem(KEY)||hash!==await gdHash(state)||!gdAuto.checked)return;
+ const date=new Date().toISOString(),body=new FormData();
+ body.append('metadata',new Blob([JSON.stringify({name:'Mon_Portfolio_2J_PEA_'+date+'.json',mimeType:'application/json',appProperties:{monPortfolio:'PEA-v1'}})],{type:'application/json'}));
+ body.append('file',new Blob([JSON.stringify({app:'Mon Portfolio 2J',account:'PEA',exportedAt:date,data})],{type:'application/json'}));
+ const saved=await gdRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',{method:'POST',body});gdMark(hash,saved.id);
+ }catch(e){gdAutoMsg('Synchronisation suspendue : '+e.message);}finally{gdBusy=false;}
+}
+gdAutoMsg(gdAuto.checked?'Reconnectez Google Drive.':'Synchronisation automatique désactivée.');
+setInterval(gdAutoTick,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)gdAutoTick();});
 </script><script src="https://accounts.google.com/gsi/client" async defer></script></body></html>
