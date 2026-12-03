@@ -4938,7 +4938,7 @@ function gdConnect(){
  if(!/^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(id)){gdStatus('Saisissez un ID client OAuth valide.');return;}
  if(!window.google?.accounts?.oauth2){gdStatus('Google Identity indisponible. Rechargez la page.');return;}
  gdToken='';
- try{google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error||!r.access_token){gdStatus('Connexion refusée : '+(r.error||'jeton absent'));return;}gdToken=r.access_token;localStorage.setItem(KEY+'_gdClient',id);gdStatus('Google Drive connecté.');gdAutoTick();},error_callback:e=>gdStatus('Connexion interrompue : '+e.type)}).requestAccessToken({prompt:'select_account'});}catch(e){gdStatus(e.message);}
+ try{google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error||!r.access_token){gdStatus('Connexion refusée : '+(r.error||'jeton absent'));return;}gdToken=r.access_token;localStorage.setItem(KEY+'_gdClient',id);gdStatus('Google Drive connecté.');gdAutoTick();},error_callback:e=>gdStatus('Connexion interrompue : '+e.type)}).requestAccessToken({prompt:''});}catch(e){gdStatus(e.message);}
 }
 async function gdRequest(url,options={}){
  const r=await fetch(url,{...options,headers:{...options.headers,Authorization:'Bearer '+gdToken}});
