@@ -5006,8 +5006,11 @@ async function gdAutoTick(){
  if(localStorage.getItem(KEY)!==raw)return;
  localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),raw||JSON.stringify(data));
  localStorage.setItem(KEY,JSON.stringify(check.data));
+ for(const key of Object.keys(state))if(!Object.prototype.hasOwnProperty.call(check.data,key))delete state[key];
+ Object.assign(state,check.data);
  gdMark(check.hash,check.f.id);
- location.reload();
+ try{render();}catch(e){gdAutoMsg('Données restaurées. Affichage à actualiser manuellement : '+e.message);return;}
+ gdAutoMsg('Restauration automatique · '+(localStorage.getItem(KEY+'_gdLast')||''));
  return;
  }
  if(remote.hash!==base.hash){gdAutoMsg('Conflit : modifications locales et distantes. Aucune donnée remplacée.');return;}
