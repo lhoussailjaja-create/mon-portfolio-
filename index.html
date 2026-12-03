@@ -5000,7 +5000,16 @@ async function gdAutoTick(){
  if(raw!==localStorage.getItem(KEY)||hash!==await gdHash(state)||!gdAuto.checked)return;
  if(remote&&hash===remote.hash){if(base?.id!==remote.f.id||base?.hash!==hash)gdMark(hash,remote.f.id);else gdAutoMsg('À jour · '+(localStorage.getItem(KEY+'_gdLast')||''));return;}
  if(!base||!remote){gdAutoMsg('Initialisation requise : rapprochez les deux appareils avec la sauvegarde et restauration manuelles.');return;}
- if(hash===base.hash&&remote.hash!==base.hash){gdAutoMsg('Nouvelle version Drive disponible. Restaurer manuellement pour éviter toute perte.');return;}
+ if(hash===base.hash&&remote.hash!==base.hash){
+ const check=await gdLatest();
+ if(!check||check.f.id!==remote.f.id||check.hash!==remote.hash||hash!==await gdHash(state)||raw!==localStorage.getItem(KEY)||!gdAuto.checked)return;
+ if(localStorage.getItem(KEY)!==raw)return;
+ localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),raw||JSON.stringify(data));
+ localStorage.setItem(KEY,JSON.stringify(check.data));
+ gdMark(check.hash,check.f.id);
+ location.reload();
+ return;
+ }
  if(remote.hash!==base.hash){gdAutoMsg('Conflit : modifications locales et distantes. Aucune donnée remplacée.');return;}
  if(hash===base.hash)return;
  const check=await gdLatest();if(!check||check.f.id!==remote.f.id||raw!==localStorage.getItem(KEY)||hash!==await gdHash(state)||!gdAuto.checked)return;
