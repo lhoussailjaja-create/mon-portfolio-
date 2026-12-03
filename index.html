@@ -4933,12 +4933,14 @@ window.addEventListener('monportfolio-wafa-preview',event=>{
 let gdToken='',gdBusy=false;
 const gdStatus=m=>document.getElementById('gdStatus').textContent=m;
 document.getElementById('gdClient').value=localStorage.getItem(KEY+'_gdClient')||'';
-function gdConnect(){
+function gdConnect(automatic=false){
+ automatic=automatic===true;
+ const failed=m=>gdStatus(automatic?'Connexion automatique indisponible. Cliquez sur Connecter Google Drive.':m);
  const id=document.getElementById('gdClient').value.trim();
  if(!/^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(id)){gdStatus('Saisissez un ID client OAuth valide.');return;}
  if(!window.google?.accounts?.oauth2){gdStatus('Google Identity indisponible. Rechargez la page.');return;}
  gdToken='';
- try{google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error||!r.access_token){gdStatus('Connexion refusée : '+(r.error||'jeton absent'));return;}gdToken=r.access_token;localStorage.setItem(KEY+'_gdClient',id);gdStatus('Google Drive connecté.');gdAutoTick();},error_callback:e=>gdStatus('Connexion interrompue : '+e.type)}).requestAccessToken({prompt:''});}catch(e){gdStatus(e.message);}
+ try{google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error||!r.access_token){failed('Connexion refusée : '+(r.error||'jeton absent'));return;}gdToken=r.access_token;localStorage.setItem(KEY+'_gdClient',id);gdStatus('Google Drive connecté.');gdAutoTick();},error_callback:e=>failed('Connexion interrompue : '+e.type)}).requestAccessToken({prompt:automatic?'none':''});}catch(e){failed(e.message);}
 }
 async function gdRequest(url,options={}){
  const r=await fetch(url,{...options,headers:{...options.headers,Authorization:'Bearer '+gdToken}});
@@ -5023,6 +5025,9 @@ async function gdAutoTick(){
  }catch(e){gdAutoMsg('Synchronisation suspendue : '+e.message);}finally{gdBusy=false;}
 }
 gdAutoMsg(gdAuto.checked?'Reconnectez Google Drive.':'Synchronisation automatique désactivée.');
+window.addEventListener('load',()=>{
+ if(gdAuto.checked&&!gdToken&&document.getElementById('gdClient').value.trim())gdConnect(true);
+},{once:true});
 setInterval(gdAutoTick,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)gdAutoTick();});
 </script><script src="https://accounts.google.com/gsi/client" async defer></script></body></html>
