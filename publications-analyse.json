@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-03T10:32:43+00:00",
-  "last_success_at": "2026-12-03T10:32:43+00:00",
+  "checked_at": "2026-12-04T07:26:50+00:00",
+  "last_success_at": "2026-12-04T07:26:50+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -478,6 +478,34 @@
       "title": "Holding Al Omrane - CP relatif aux indicateurs du 3ème trimestre 2026",
       "published_on": "2026-11-30",
       "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-04T07:26:50+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Marsa_Maroc_acquisistion_SNTL_SOSIPO.pdf",
+      "title": "Marsa Maroc - CP relatif à l'acquisition de la SNTL et de la SOSIPO",
+      "published_on": "2026-12-03",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-04T07:26:50+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_Laprophan_obtention_autorisation_acquisition_Polymedic.pdf",
+      "title": "Laprophan - CP relatif à l'obtention de l'autorisation du conseil de la concurrence pour l'acquisition de Polymedic",
+      "published_on": "2026-12-03",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-04T07:26:50+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_SGTM_operation_titrisation.pdf",
+      "title": "SGTM - CP relatif à la mise en place d'une opération de titrisation de créances commerciales de 2,2 milliards de dhs",
+      "published_on": "2026-12-03",
+      "source": "AMMC"
+    },
+    {
+      "first_seen": "2026-12-04T07:26:50+00:00",
+      "url": "https://www.ammc.ma/sites/default/files/CP_TGCC_signature_accord_INMAR_Group.pdf",
+      "title": "TGCC - CP relatif à la signature d'un accord avec INMAR Group",
+      "published_on": "2026-12-03",
+      "source": "AMMC"
     }
   ],
   "net_debt": {
@@ -646,5 +674,42 @@
       "published_on": "2026-11-30",
       "url": "https://www.ammc.ma/sites/default/files/CP_Laprophan_T3_26.pdf"
     }
-  }
+  },
+  "fundamental_signals": {},
+  "fundamental_processed": [
+    "https://www.ammc.ma/sites/default/files/CP_AFG_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_ALM_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Afma_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Akdital_T3_26_0.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Aradei_capital_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Auto_Nejma_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Balima_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_CDM_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_CMGP_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_CTM_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Cartier_Saada_T2_2025_2026_0.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Cosumar_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Fenie_Brossette_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_HPS_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Immorente_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Jet_Energy_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_LabelVie_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Laprophan_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_MLE_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_MOX_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Marsa_Maroc_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Med_Paper_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Oulmes_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Promopharm_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_RDS_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Risma_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_S2M_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_SGTM_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Salafin_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_T2S_group_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_TGCC_T3_25_0.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Unimer_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Wafa_Assurance_T3_26.pdf",
+    "https://www.ammc.ma/sites/default/files/CP_Zellidja_T3_26.pdf"
+  ]
 }
