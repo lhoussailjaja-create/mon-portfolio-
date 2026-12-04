@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-04T07:32:18+00:00",
-  "last_success_at": "2026-12-04T07:32:18+00:00",
+  "checked_at": "2026-12-04T07:34:51+00:00",
+  "last_success_at": "2026-12-04T07:34:51+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -723,6 +723,46 @@
         "period": "T3 2026",
         "published_on": "2026-11-27",
         "url": "https://www.ammc.ma/sites/default/files/CP_Oulmes_T3_26.pdf"
+      }
+    ],
+    "BCP": [
+      {
+        "kind": "revenue",
+        "percent": -3.2,
+        "period": "9 mois 2026",
+        "published_on": "2026-11-12",
+        "url": "https://www.ammc.ma/sites/default/files/CP_BCP_T3_26.pdf",
+        "verified": true,
+        "metric": "PNB consolide"
+      },
+      {
+        "kind": "earnings",
+        "percent": 12.8,
+        "period": "9 mois 2026",
+        "published_on": "2026-11-12",
+        "url": "https://www.ammc.ma/sites/default/files/CP_BCP_T3_26.pdf",
+        "verified": true,
+        "metric": "RNPG"
+      }
+    ],
+    "CIH": [
+      {
+        "kind": "revenue",
+        "percent": 6.7,
+        "period": "9 mois 2026",
+        "published_on": "2026-11-28",
+        "url": "https://www.ammc.ma/sites/default/files/CP_CIH_Bank_T3_26.pdf",
+        "verified": true,
+        "metric": "PNB consolide"
+      },
+      {
+        "kind": "earnings",
+        "percent": 9.2,
+        "period": "9 mois 2026",
+        "published_on": "2026-11-28",
+        "url": "https://www.ammc.ma/sites/default/files/CP_CIH_Bank_T3_26.pdf",
+        "verified": true,
+        "metric": "RNPG"
       }
     ]
   },
