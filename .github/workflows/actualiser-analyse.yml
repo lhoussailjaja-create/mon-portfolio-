@@ -1,13 +1,12 @@
 name: Actualiser les publications pour Analyse
 on:
-  schedule:
-    - cron: '30 8,12,17 * * 1-5'
   workflow_dispatch:
   push:
+    branches: [test-analyse-v11]
     paths:
       - .github/workflows/actualiser-analyse.yml
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: actualiser-analyse
   cancel-in-progress: false
@@ -18,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: test-analyse-v11
           fetch-depth: 0
       - name: Installer pdftotext
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
@@ -847,17 +846,5 @@ jobs:
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
-      - name: Publier le résultat
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add publications-analyse.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Actualiser les publications de l’analyse"
-          git fetch origin main
-          if ! git rebase origin/main; then
-            git rebase --abort
-            echo "::error::Publications modifiées pendant le calcul. Relancer sur main à jour, sans écraser les données."
-            exit 1
-          fi
-          git push origin HEAD:main
+      - name: Vérifier le résultat sans publication
+        run: python3 -m json.tool publications-analyse.json > /dev/null
