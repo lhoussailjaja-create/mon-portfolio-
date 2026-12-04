@@ -1,12 +1,16 @@
 {
-  "checked_at": "2026-12-04T07:29:53+00:00",
-  "last_success_at": "2026-12-04T07:29:53+00:00",
+  "checked_at": "2026-12-04T07:32:18+00:00",
+  "last_success_at": "2026-12-04T07:32:18+00:00",
   "sources": {
     "AMMC": {
       "ok": true
     },
     "Bourse de Casablanca": {
       "ok": false
+    },
+    "AMMC - Etats financiers": {
+      "ok": true,
+      "count": 90
     }
   },
   "publications": [
@@ -758,5 +762,457 @@
     "https://www.ammc.ma/sites/default/files/CP_Wafa_Assurance_T3_26.pdf",
     "https://www.ammc.ma/sites/default/files/CP_Zellidja_T3_26.pdf"
   ],
-  "fundamental_parser_version": 2
+  "fundamental_parser_version": 2,
+  "financial_reports": {
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/addoha-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/addoha-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/adi-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/adi-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/adm-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/adm-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/afma-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/afma-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/afric-industries-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/afric-industries-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/afriquia-gaz-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/afriquia-gaz-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/agma-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/agma-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/akdital-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/akdital-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/alliances-darna-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/alliances-darna-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/aluminium-du-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/aluminium-du-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/anp-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/anp-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/aradei-capital-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/aradei-capital-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/atlantasanad-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/atlantasanad-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/attijariwafa-bank-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/attijariwafa-bank-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/auto-hall-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/auto-hall-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/auto-nejma-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/auto-nejma-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/balima-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/balima-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bank-africa-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bank-africa-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bcp-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bcp-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bmci-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bmci-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cash-plus-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cash-plus-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cdg-capital-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cdg-capital-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cfg-bank-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cfg-bank-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cih-bank-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cih-bank-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ciments-du-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ciments-du-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cmt-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cmt-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/colorado-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/colorado-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cosumar-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cosumar-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/credit-agricole-du-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/credit-agricole-du-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/credit-du-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/credit-du-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ctm-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ctm-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/dari-couspate-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/dari-couspate-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/delta-holding-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/delta-holding-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/disty-technologies-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/disty-technologies-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/disway-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/disway-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ennakl-automobiles-rfs-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ennakl-automobiles-rfs-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/eqdom-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/eqdom-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/fec-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/fec-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/holding-al-omrane-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/holding-al-omrane-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/hps-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/hps-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/immorente-invest-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/immorente-invest-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/involys-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/involys-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/jaida-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/jaida-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/jet-contractors-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/jet-contractors-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/labelvie-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/labelvie-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/lesieur-cristal-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/lesieur-cristal-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/m2m-group-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/m2m-group-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maghreb-oxygene-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maghreb-oxygene-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maghreb-steel-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maghreb-steel-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maghrebail-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maghrebail-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/managem-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/managem-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maroc-leasing-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maroc-leasing-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maroc-telecom-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/maroc-telecom-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/marsa-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/marsa-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/microdata-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/microdata-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/mutandis-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/mutandis-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ocp-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ocp-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/oncf-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/oncf-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/oulmes-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/oulmes-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/promopharm-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/promopharm-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/rci-finance-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/rci-finance-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/rds-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/rds-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/rebab-company-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/rebab-company-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/risma-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/risma-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/s2m-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/s2m-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/saham-bank-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/saham-bank-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/saham-leasing-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/saham-leasing-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/salafin-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/salafin-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sanlam-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sanlam-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sbm-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sbm-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sgtm-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sgtm-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/smi-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/smi-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/snep-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/snep-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sofac-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sofac-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sonasid-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sonasid-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sothema-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/sothema-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/srm-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/srm-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/stokvis-nord-afrique-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/stokvis-nord-afrique-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/stroc-industrie-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/stroc-industrie-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/t2s-group-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/t2s-group-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/taqa-morocco-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/taqa-morocco-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/tgcc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/tgcc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/tmpa-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/tmpa-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/totalenergies-marketing-maroc-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/totalenergies-marketing-maroc-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/unimer-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/unimer-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/vicenne-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/vicenne-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafa-assurance-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafa-assurance-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafabail-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafabail-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafasalaf-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafasalaf-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    },
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/zellidja-rfs-juin-2026": {
+      "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/zellidja-rfs-juin-2026",
+      "source": "AMMC",
+      "discovered_at": "2026-12-04T07:32:18+00:00"
+    }
+  }
 }
