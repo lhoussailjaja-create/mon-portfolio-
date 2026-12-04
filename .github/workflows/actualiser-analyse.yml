@@ -1084,6 +1084,36 @@ jobs:
               market["dividend_calendar_checked_at"] = dividend_data.get("updatedAt")
               market["dividend_calendar_annual_completeness"] = "unknown"
 
+          import math
+          # Payout ratio requires an explicitly complete annual distribution and verified RNPG.
+          for issuer, market in corporate_market.items():
+              inputs = market.get("valuation_inputs", {})
+              market["payout_ratio_pct"] = None
+              market["payout_status"] = "insufficient_data"
+              year = inputs.get("dividend_year")
+              total = inputs.get("annual_distribution_total_mdh")
+              if type(year) is not int or type(total) not in (int, float) or not math.isfinite(total) or total < 0:
+                  continue
+              if inputs.get("dividend_status") != "approved" or not inputs.get("annual_distribution_complete") or not inputs.get("dividend_url"):
+                  continue
+              earnings = set()
+              for report in corporate_reports.get(issuer, []):
+                  if report.get("period_end") != f"{year}-12-31" or report.get("scope") != "consolidated" or report.get("unit") != "M DH":
+                      continue
+                  value = report.get("net_income_group")
+                  proof = report.get("verified_fields", {}).get("net_income_group", {})
+                  if "net_income_group" not in report.get("extraction_conflicts", {}) and type(value) in (int, float) and math.isfinite(value) and proof.get("value") == value and proof.get("url"):
+                      earnings.add(value)
+              if len(earnings) != 1:
+                  continue
+              profit = next(iter(earnings))
+              if profit <= 0:
+                  market["payout_status"] = "non_positive_earnings"
+                  continue
+              market["payout_ratio_pct"] = round(100 * total / profit, 2)
+              market["payout_status"] = "review_above_100" if total > profit else "available"
+              market["payout_year"] = year
+
           # Explainable alerts, not investment recommendations.
           corporate_alerts = {}
           for issuer, reports in corporate_reports.items():
