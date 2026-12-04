@@ -3599,6 +3599,7 @@ async function refreshAnalysisMarketBulletin(){
 }
 let analysisPublications=[];
 let marketSignals={};
+let fundamentalSignals={};
 let analysisCheckedAt='';
 let analysisUnavailable=[];
 const ANALYSIS_MOVE_THRESHOLD=3;
@@ -3624,6 +3625,7 @@ async function refreshAnalysisPublications(){
   analysisPublications=data.publications;
   analysisPublishedDebt=data.net_debt||{};
   marketSignals=data.positive_signals||{};
+  fundamentalSignals=data.fundamental_signals||{};
   analysisCheckedAt=data.checked_at;
   analysisUnavailable=Object.entries(data.sources||{}).filter(([,source])=>!source.ok).map(([name])=>name);
   renderAnalysis();
@@ -3765,7 +3767,15 @@ function renderAnalysis(){
  const price=parseWafaNumber(p.price), ratioDate=m?.year?' · '+esc(String(m.year)):'';
  const peers=(marketScan?.rows||[]).filter(x=>m?.sector&&m.year&&x.sector===m.sector&&x.year===m.year&&x.per>0).map(x=>x.per).sort((a,b)=>a-b);
  const mid=Math.floor(peers.length/2), median=peers.length<2?null:peers.length%2?peers[mid]:(peers[mid-1]+peers[mid])/2;
- const growth=kind=>signal?.kind===kind&&Number.isFinite(signal.percent)&&/^https:\/\/www\.ammc\.ma\//.test(signal.url||'')?marketLinkedText(signal.url,/^https:\/\/www\.ammc\.ma\//,fmt(signal.percent,1)+' % · '+formatPositionDate(signal.published_on)):'—';
+ const growth=kind=>{
+ const aliases=[key,quoteKey(p.name),quoteKey(m?.symbol||''),...(analysisIssuerAliases[key]||[]).map(quoteKey)];
+ const official=/^https:\/\/(?:www\.)?(?:ammc\.ma|casablanca-bourse\.com)\//;
+ const complementary=/^https:\/\/(?:www\.)?(?:tradingview\.com|zonebourse\.com|leboursier\.ma)\//;
+ const candidates=aliases.flatMap(k=>[...(Array.isArray(fundamentalSignals[k])?fundamentalSignals[k]:[]),marketSignals[k]]).filter(x=>x?.kind===kind&&Number.isFinite(x.percent)&&Number.isFinite(Date.parse(x.published_on))&&Date.parse(x.published_on)<=Date.now()&&(official.test(x.url)||complementary.test(x.url))&&(official.test(x.url)||x.verified===true)&&x.period);
+ candidates.sort((a,b)=>Number(official.test(b.url))-Number(official.test(a.url))||Date.parse(b.published_on)-Date.parse(a.published_on));
+ const x=candidates[0];
+ return x?marketLinkedText(x.url,official.test(x.url)?official:complementary,fmt(x.percent,1)+' % · '+x.period+' · '+formatPositionDate(x.published_on))+'<br><small>'+ (official.test(x.url)?'Source officielle':'Source complémentaire vérifiée')+'</small>':'—';
+ };
  const today=dividendCalendarToday(), cutoff=new Date(Date.parse(today+'T00:00:00Z')-365*86400000).toISOString().slice(0,10);
  const events=(state.officialDividendHistory||[]).filter(d=>quoteKey(d.company)===key||quoteKey(d.company)===quoteKey(p.name)).filter(d=>/^https:\/\/(www\.)?casablanca-bourse\.com\//.test(d.source||'')&&/^\d{4}-\d{2}-\d{2}$/.test(marketIsoDate(d.exDate))&&marketIsoDate(d.exDate)<=today&&marketIsoDate(d.exDate)>cutoff&&parseWafaNumber(d.amount)>0);
  const unique=[...new Map(events.map(d=>[marketIsoDate(d.exDate)+'|'+parseWafaNumber(d.amount),d])).values()];
