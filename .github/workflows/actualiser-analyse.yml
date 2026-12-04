@@ -614,6 +614,31 @@ jobs:
                       target["warnings"] = list(dict.fromkeys(target.get("warnings", []) + ["Valeurs divergentes à vérifier : " + field]))
               target.setdefault("verified_fields", {}).update({field: {"url": iam["url"], "page": 11, "value": value, "unit": "%" if field.endswith("_pct") else "M DH"} for field, value in values.items()})
 
+          # VICENNE official activity report, pp. 3-4; rounded management KPIs.
+          vicenne_url = "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf"
+          for period, values in {
+              "2025-06-30": {"revenue_management": 527, "ebitda": 126, "equipment_revenue": 308, "implantables_reagents_revenue": 165, "services_revenue": 53, "gross_profit_management": 197},
+              "2026-06-30": {"revenue_management": 591, "ebitda": 144, "equipment_revenue": 347, "implantables_reagents_revenue": 182, "services_revenue": 63, "net_debt_excluding_leasing": -211}
+          }.items():
+              rows = corporate_reports.setdefault("VICENNE", [])
+              target = next((x for x in rows if x.get("period_end") == period and x.get("url") == vicenne_url and x.get("scope") == "consolidated"), None)
+              if target is None:
+                  target = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": vicenne_url}
+                  rows.append(target)
+              for field, value in values.items():
+                  if target.get(field) is None:
+                      target[field] = value
+                  elif target[field] != value:
+                      target.setdefault("extraction_conflicts", {})[field] = sorted(set(target.get("extraction_conflicts", {}).get(field, []) + [target[field], value]))
+                      target["warnings"] = list(dict.fromkeys(target.get("warnings", []) + ["Valeurs divergentes à vérifier : " + field]))
+              target.setdefault("verified_fields", {}).update({field: {"url": vicenne_url, "page": 3, "value": value, "unit": "M DH", "precision": "rounded"} for field, value in values.items()})
+              if period == "2026-06-30":
+                  target.setdefault("extraction_conflicts", {})["gross_profit_management"] = [233, 239]
+                  target["gross_profit_source_candidates"] = [{"value": 239, "page": 3, "url": vicenne_url}, {"value": 233, "page": 4, "url": vicenne_url}]
+                  target["warnings"] = list(dict.fromkeys(target.get("warnings", []) + ["Marge brute : divergence entre pages 3 et 4.", "Dette nette hors leasing, non comparable à une dette nette incluant le leasing."]))
+                  target["annual_revenue_target_management"] = 1200
+                  target.setdefault("verified_fields", {})["annual_revenue_target_management"] = {"url": vicenne_url, "page": 4, "value": 1200, "unit": "M DH", "definition": "objectif 2026 approximatif à périmètre constant"}
+
           def extract_corporate(document, pdf):
               plain = normalized(document)
               labels = {
