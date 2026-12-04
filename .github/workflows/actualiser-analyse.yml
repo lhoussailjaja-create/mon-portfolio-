@@ -900,8 +900,11 @@ jobs:
                   prior_period = str(int(period[:4])-1) + period[4:]
                   prior = by_period.get(prior_period, [])
                   for field in ("revenue", "ebitda", "operating_income", "net_income", "net_income_group", "operating_cash_flow", "capex", "net_debt", "equity"):
-                      cv = {x[field] for x in current if isinstance(x.get(field), (int, float))}
-                      pv = {x[field] for x in prior if isinstance(x.get(field), (int, float))}
+                      import math
+                      if any(field in x.get("extraction_conflicts", {}) for x in current + prior):
+                          continue
+                      cv = {x[field] for x in current if type(x.get(field)) in (int, float) and math.isfinite(x[field])}
+                      pv = {x[field] for x in prior if type(x.get(field)) in (int, float) and math.isfinite(x[field])}
                       if len(cv) != 1 or len(pv) != 1:
                           continue
                       c, p = next(iter(cv)), next(iter(pv))
@@ -911,6 +914,25 @@ jobs:
                                           "current_sources": sorted({x["url"] for x in current if x.get(field) == c and x.get("url")}),
                                           "prior_sources": sorted({x["url"] for x in prior if x.get(field) == p and x.get("url")})})
               corporate_comparisons[issuer] = comparisons
+
+          # Preserve source-level history; never silently select conflicting values.
+          corporate_history = {}
+          for issuer, reports in corporate_reports.items():
+              periods = {}
+              for report in reports:
+                  period = report.get("period_end")
+                  if not isinstance(period, str) or not re.fullmatch(r"20\d{2}-(?:06-30|12-31)", period):
+                      continue
+                  if report.get("scope") != "consolidated" or report.get("unit") != "M DH":
+                      continue
+                  periods.setdefault(period, []).append(report)
+              corporate_history[issuer] = [
+                  {"period_end": period, "period_type": "S1" if period.endswith("-06-30") else "FY",
+                   "source_count": len({r.get("url") for r in rows if r.get("url")}),
+                   "sources": sorted({r["url"] for r in rows if r.get("url")}),
+                   "review_required": any(r.get("warnings") or r.get("extraction_conflicts") for r in rows)}
+                  for period, rows in sorted(periods.items())
+              ]
 
           # Ratios computed only from compatible values in the same report.
           corporate_ratios = {}
@@ -1040,7 +1062,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 11, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "corporate_freshness": corporate_freshness},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 11, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "corporate_freshness": corporate_freshness, "corporate_history": corporate_history},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
