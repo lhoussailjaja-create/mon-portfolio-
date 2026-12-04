@@ -371,7 +371,36 @@ jobs:
                       values = {v for p, v in matches if p == period}
                       if len(values) == 1:
                           output.append({"kind": kind, "unit": unit, "value": next(iter(values)), "period_end": period, "scope": "consolidated", "url": pdf})
-              return output
+              # Layout tables: accept only an explicit consolidated label and a single
+              # dated column, with an explicit unit on the same row.
+              for line in document.splitlines():
+                  row = normalized(line)
+                  date_matches = list(re.finditer(r"\b(30/06|31/12|30/09|31/03)/(20\d{2})\b", row))
+                  if len(date_matches) != 1:
+                      continue
+                  dm = date_matches[0]
+                  period = dm.group(2) + "-" + dm.group(1)[3:5] + "-" + dm.group(1)[:2]
+                  if period > now[:10]:
+                      continue
+                  row = row[:dm.start()] + " " + row[dm.end():]
+                  for kind, unit, label, pattern in [
+                      ("solvency", "%", r"(?:ratio|coefficient) de solvabilite consolide[e]?", rf"({numeric})\s*%"),
+                      ("cost_of_risk", "M DH", r"cout du risque consolide", rf"({numeric})\s*({unit_pattern})\b")
+                  ]:
+                      if not re.search(label, row):
+                          continue
+                      values = list(re.finditer(pattern, row))
+                      if len(values) != 1:
+                          continue
+                      v = values[0]
+                      value = amount(v.group(1), "mdh" if kind == "solvency" else v.group(2))
+                      if kind == "solvency" and not 0 < value <= 100:
+                          continue
+                      output.append({"kind": kind, "unit": unit, "value": value, "period_end": period, "scope": "consolidated", "url": pdf})
+              grouped = {}
+              for item in output:
+                  grouped.setdefault((item["kind"], item["period_end"]), []).append(item)
+              return [items[0] for items in grouped.values() if len({x["value"] for x in items}) == 1]
 
           def collect_metrics(task):
               issuer, article = task
@@ -432,7 +461,7 @@ jobs:
                       signals[issuer] = signal
 
           # Read bank reports independently of press releases; do not invent publication dates.
-          bank_reports_done = set(previous.get("bank_reports_done", []))
+          bank_reports_done = set(previous.get("bank_reports_done", [])) if previous.get("bank_parser_version") == 2 else set()
           def collect_bank_report(url):
               issuer = "BCP" if re.search(r"/bcp-", url) else "CIH"
               try:
@@ -452,14 +481,14 @@ jobs:
           bank_reports = [url for url in report_index if re.search(r"/(?:bcp|cih-bank)-", url) and url not in bank_reports_done]
           with ThreadPoolExecutor(max_workers=2) as executor:
               for issuer, url, metrics, ok in executor.map(collect_bank_report, sorted(bank_reports)[:6]):
-                  if ok:
+                  if ok and {"solvency", "cost_of_risk"} <= {x["kind"] for x in metrics}:
                       bank_reports_done.add(url)
                   if metrics:
                       existing = bank_metrics.get(issuer, [])
                       bank_metrics[issuer] = list({(x["kind"], x["period_end"], x["url"]): x for x in existing + metrics}.values())
 
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done)},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
