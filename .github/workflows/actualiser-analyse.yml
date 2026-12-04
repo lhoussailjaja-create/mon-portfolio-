@@ -1,5 +1,5 @@
 name: Actualiser les publications pour Analyse
-# Mon Portfolio V36.3 — validation manuelle
+# Mon Portfolio V36.4 — validation manuelle
 on:
   workflow_dispatch:
     inputs:
@@ -8,7 +8,7 @@ on:
         required: false
         type: string
       history_artifact:
-        description: Nom de l'artefact historique (v36-2 pour le run 70)
+        description: Nom de l’artefact historique (v36-3 pour le run 72)
         required: false
         default: publications-analyse-v36-3
         type: string
@@ -16,7 +16,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: actualiser-analyse-v36-3
+  group: actualiser-analyse-v36-4
   cancel-in-progress: false
 jobs:
   publications:
@@ -42,14 +42,19 @@ jobs:
           sudo update-ca-certificates
           command -v pdftotext || sudo apt-get install -y poppler-utils
       - name: Lire les publications officielles
+        env:
+          BOURSE_INTERMEDIATE_PEM: ${{ vars.BOURSE_INTERMEDIATE_PEM }}
         run: |
           python3 - <<'PY'
           from datetime import datetime, timezone
           from html.parser import HTMLParser
           import json
+          import os
+          import ssl
+          import subprocess
           from pathlib import Path
           from urllib.parse import urljoin, urlsplit
-          from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
+          from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener, urlopen
 
           sources = {
               "AMMC": "https://www.ammc.ma/fr/communiques-presse-emetteurs",
@@ -151,32 +156,70 @@ jobs:
           class BourseRedirects(HTTPRedirectHandler):
               def redirect_request(self, request, fp, code, message, headers, new_url):
                   target = urlsplit(new_url)
-                  if target.scheme != "https" or target.hostname not in bourse_hosts:
+                  if target.scheme != "https" or target.hostname not in bourse_hosts or target.port not in (None, 443):
                       raise ValueError("Redirection hors HTTPS officiel de la Bourse")
                   return super().redirect_request(request, fp, code, message, headers, new_url)
 
+          def bourse_opener(intermediate=None):
+              context = ssl.create_default_context()
+              # An additional CA can only complete a chain to an existing trusted root.
+              if hasattr(ssl, "VERIFY_X509_PARTIAL_CHAIN"):
+                  context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+              if intermediate:
+                  context.load_verify_locations(cadata=intermediate)
+              return build_opener(BourseRedirects(), HTTPSHandler(context=context))
+
           def collect_bourse(url):
               # Both official hostnames are tried with the runner's updated trust store.
-              opener = build_opener(BourseRedirects())
-              last_error = None
-              for endpoint in (url, url.replace("://www.", "://", 1)):
-                  try:
-                      request = Request(endpoint, headers={"User-Agent": "MonPortfolio/1.0"})
-                      with opener.open(request, timeout=15) as response:
-                          final = urlsplit(response.geturl())
-                          if final.scheme != "https" or final.hostname not in bourse_hosts:
-                              raise ValueError("Redirection hors Bourse de Casablanca")
-                          html = response.read(2_000_001)
-                      if len(html) > 2_000_000:
-                          raise ValueError("Page Bourse trop volumineuse")
-                      links = Links(response.geturl(), "Bourse de Casablanca")
-                      links.feed(html.decode("utf-8", errors="replace"))
-                      if links.items:
-                          return links.items
+              opener = bourse_opener()
+              errors = []
+              intermediate = os.environ.get("BOURSE_INTERMEDIATE_PEM", "").strip()
+              retry = []
+              endpoints = (url, url.replace("://www.", "://", 1))
+              def fetch(endpoint, client):
+                  request = Request(endpoint, headers={"User-Agent": "MonPortfolio/1.0"})
+                  with client.open(request, timeout=15) as response:
+                      final_url = response.geturl()
+                      final = urlsplit(final_url)
+                      if final.scheme != "https" or final.hostname not in bourse_hosts or final.port not in (None, 443):
+                          raise ValueError("Redirection hors Bourse de Casablanca")
+                      html = response.read(2_000_001)
+                  if len(html) > 2_000_000:
+                      raise ValueError("Page Bourse trop volumineuse")
+                  links = Links(final_url, "Bourse de Casablanca")
+                  links.feed(html.decode("utf-8", errors="replace"))
+                  if not links.items:
                       raise ValueError("Aucune publication Bourse reconnue")
+                  return links.items
+
+              for endpoint in endpoints:
+                  try:
+                      return fetch(endpoint, opener)
                   except (OSError, ValueError) as error:
-                      last_error = error
-              raise OSError(f"Collecte HTTPS Bourse : {last_error}")
+                      errors.append(f"{urlsplit(endpoint).hostname}: {error}")
+                      reason = getattr(error, "reason", error)
+                      if isinstance(reason, ssl.SSLCertVerificationError) and getattr(reason, "verify_code", None) in (2, 20, 21):
+                          retry.append(endpoint)
+              if retry and intermediate:
+                  try:
+                      # Retry only a missing issuer; expiry and hostname checks are unchanged.
+                      if len(intermediate) > 16000 or intermediate.count("-----BEGIN CERTIFICATE-----") != 1:
+                          raise ValueError("Un seul certificat intermédiaire PEM est attendu")
+                      # Self-issued roots must not be injected into the trust store.
+                      names = subprocess.run(["openssl", "x509", "-noout", "-subject", "-issuer", "-nameopt", "RFC2253"],
+                                             input=intermediate, text=True, capture_output=True, timeout=5, check=True).stdout.splitlines()
+                      if len(names) != 2 or names[0].partition("=")[2] == names[1].partition("=")[2]:
+                          raise ValueError("Certificat intermédiaire non admissible")
+                      completed = bourse_opener(intermediate)
+                      for endpoint in retry:
+                          try:
+                              return fetch(endpoint, completed)
+                          except (OSError, ValueError) as error:
+                              errors.append(f"{urlsplit(endpoint).hostname} (intermédiaire): {error}")
+                  except (OSError, ValueError, subprocess.SubprocessError) as error:
+                      errors.append(f"Intermédiaire TLS: {error}")
+              raise OSError("Collecte HTTPS Bourse : " + " | ".join(errors))
+
 
           for key, item in list(articles.items()):
               link = urlsplit(key)
@@ -223,7 +266,6 @@ jobs:
           from math import isfinite
           from concurrent.futures import ThreadPoolExecutor
           import re
-          import subprocess
           import unicodedata
 
           def normalized(value):
@@ -796,7 +838,7 @@ jobs:
               existing["pdf_urls"] = sorted(set(existing.get("pdf_urls", [])) | {pdf})
 
           issuer_sections = {
-              "income": r"compte(?:s)? de resultat consolide|etat du resultat consolide|comptes de produits et charges",
+              "income": r"compte(?:s)? de resultat consolide|etat du resultat consolide|compte(?:s)? de produits et (?:de )?charges(?: consolide)?|etat de resultat global des premiers semestres",
               "balance": r"etat de la situation financiere|bilan consolide|bilan\s*[-–]\s*passif",
               "cash_flow": r"tableau (?:de|des) flux de tresorerie consolide|tableau de flux de tresorerie",
               "equity_change": r"variation des capitaux propres",
@@ -805,18 +847,18 @@ jobs:
               "income": {
                   "revenue": r"chiffre d['’]affaires(?: consolide)?",
                   "operating_income": r"resultat operationnel(?: courant)?|resultat d['’]exploitation(?: iii \(i\s*-\s*ii\))?",
-                  "net_income": r"resultat net(?: de l['’]ensemble)? consolide|resultat net de l['’]exercice|resultat net",
+                  "net_income": r"resultat(?: net)?(?: de l['’]ensemble)? consolide|resultat net de l['’]exercice|resultat net",
                   "net_income_group": r"(?:resultat net(?: -)? )?part du groupe|resultat net attribuable aux proprietaires de la societe mere",
               },
               "balance": {
-                  "equity": r"total (?:des )?capitaux propres(?: consolides)?|capitaux propres",
+                  "equity": r"total (?:des )?capitaux propres(?: consolides)?|capitaux propres(?: de l[\'’]ensemble consolide)?",
                   "inventory": r"stocks(?: et en.cours)?",
                   "receivables": r"clients et comptes rattaches|creances clients(?: et comptes rattaches)?",
                   "cash_assets": r"tresorerie et equivalents de tresorerie",
               },
               "cash_flow": {
                   "operating_cash_flow": r"flux (?:nets? )?de tresorerie (?:d['’]exploitation|lies? aux activites operationnelles)",
-                  "capex": r"investissements corporels et incorporels|acquisitions? d['’]immobilisations corporelles et incorporelles",
+                  "capex": r"i\s*nv\s*estissements corporels et incorporels|acquisitions? d['’]immobilisations corporelles et incorporelles",
               },
           }
 
@@ -829,7 +871,8 @@ jobs:
               # Use section-local headers: a page can contain both the balance and income statement.
               from decimal import Decimal
               observations = {}
-              vicenne_s1 = urlsplit(pdf).path.rsplit("/", 1)[-1] == "Vicenne_RFS_S1_26_0.pdf"
+              filename = urlsplit(pdf).path.rsplit("/", 1)[-1]
+              vicenne_s1 = filename == "Vicenne_RFS_S1_26_0.pdf"
               date_cell = r"(?:(30|31)[ /.-]+)?(juin?|dec(?:embre)?|0?6|12)[ /.-]+(20\d{2}|\d{2})\b"
               for page_no, page in enumerate(document.split("\f"), 1):
                   section, unit, periods = None, None, ()
@@ -842,20 +885,24 @@ jobs:
                   for line in lines:
                       flat = normalized(line)
                       heading = next((key for key, pattern in issuer_sections.items() if re.search(pattern, flat)), None)
-                      if re.search(r"compte(?:s)? de resultat social|bilan social|comptes sociaux|etat du resultat global", flat):
+                      if re.search(r"compte(?:s)? de resultat social|bilan social|comptes sociaux|resultats financiers sociaux|etat du resultat global", flat):
                           section, unit, periods = None, None, ()
                       if heading:
-                          section = heading if consolidated or "consolide" in flat else None
+                          iam_income = filename == "Maroc_Telecom_RFS_S1_26.pdf" and flat.startswith("etat de resultat global des premiers semestres")
+                          section = heading if consolidated or "consolide" in flat or iam_income else None
                           unit, periods = None, ()
                       if section not in issuer_rows:
                           continue
-                      if re.search(r"milliers de (?:dirhams|dh|mad)|\bkdh\b", flat):
-                          unit = Decimal("0.001")
-                      elif re.search(r"millions de (?:dirhams|dh|mad)|\bmdh\b", flat):
-                          unit = Decimal(1)
-                      elif re.search(r"en (?:dirhams|dh|mad)\b|montants en (?:dirhams|dh|mad)", flat):
-                          unit = Decimal("0.000001")
+                      # Only explicit unit headers set the scale. Per-share rows do not.
+                      header = re.match(r"^\(?(?:montants |actif |passif )?en (milliers de |millions de )?(?:dirhams|dh|mad)\b", flat)
+                      if not periods and header:
+                          unit = {None: Decimal("0.000001"), "milliers de ": Decimal("0.001"),
+                                  "millions de ": Decimal(1)}[header.group(1)]
                       dates = tuple(issuer_table_date(*m.groups()) for m in re.finditer(date_cell, flat))
+                      if filename == "Maroc_Telecom_RFS_S1_26.pdf" and section == "income":
+                          semester_years = re.findall(r"\bs1[- ](20\d{2})\b", flat)
+                          if len(semester_years) == 2:
+                              dates = tuple(year + "-06-30" for year in semester_years)
                       if len(dates) == 2 and len(set(dates)) == 2 and max(dates) <= now[:10] and all(
                               date[5:] in ("06-30", "12-31") for date in dates):
                           periods = dates
@@ -870,6 +917,8 @@ jobs:
                       if unit is None or not periods:
                           continue
                       cells = re.split(r"\s{2,}", line.strip())
+                      if len(cells) == 4 and filename == "Maroc_Telecom_RFS_S1_26.pdf" and re.fullmatch(r"\d{1,2}", cells[1]):
+                          cells.pop(1)
                       if len(cells) != 3:
                           continue
                       field = next((key for key, label in issuer_rows[section].items()
@@ -888,7 +937,7 @@ jobs:
                           if field == "capex":
                               value = abs(value)
                           values = observations.setdefault(period, {}).setdefault(field, {})
-                          values.setdefault(value, {"url": pdf, "page": page_no, "section": section, "label": cells[0]})
+                          values.setdefault(value, {"url": pdf, "page": page_no, "section": section, "label": cells[0], "source_unit_mdh": float(unit)})
               return observations
 
           # Conservative extraction: only explicitly consolidated, dated, single-value statements.
@@ -1001,7 +1050,7 @@ jobs:
                               prior_value = values[prior_column-1] * scale
                               grouped.setdefault(older, {}).setdefault(kind,set()).add(prior_value)
               table_observations = {}
-              if urlsplit(pdf).path.rsplit("/", 1)[-1] in {"Total_Maroc_RFS_S1_26.pdf", "Vicenne_RFS_S1_26_0.pdf"}:
+              if urlsplit(pdf).path.rsplit("/", 1)[-1] in {"Total_Maroc_RFS_S1_26.pdf", "Vicenne_RFS_S1_26_0.pdf", "Marsa_RFS_S1_26.pdf", "Maroc_Telecom_RFS_S1_26.pdf"}:
                   table_observations = extract_issuer_tables(document, pdf)
                   for period, fields in table_observations.items():
                       for field, values in fields.items():
@@ -1086,6 +1135,17 @@ jobs:
               validations = old.get("conflict_validations", {})
               provenance = dict(old.get("verification", {}))
               resolutions = dict(old.get("resolved_conflicts", {}))
+              rounding = dict(old.get("rounding_differences", {}))
+              for field, candidates in list(conflicts.items()):
+                  if (len(candidates) > 1 and max(candidates) - min(candidates) <= 1e-9
+                          and len({round(value, 6) for value in candidates}) == 1
+                          and (not financial_number(merged.get(field))
+                               or round(merged[field], 6) == round(min(candidates), 6))):
+                      rounding[field] = sorted(set(rounding.get(field, [])) | candidates)
+                      del conflicts[field]
+              if rounding:
+                  merged["rounding_differences"] = rounding
+                  merged["rounding_basis"] = "Même montant au dirham et écart maximal de 0,001 DH, aucune validation ajoutée."
               for field, candidates in list(conflicts.items()):
                   if field in verified and financial_number(old.get(field)) and not any(
                           round(candidate, 6) == round(old[field], 6) for candidate in candidates):
@@ -1118,7 +1178,7 @@ jobs:
                   merged.pop("warnings", None)
               return merged
 
-          def register_audit_conflict(issuer, seed, period, field, candidates, evidence):
+          def register_audit_conflict(issuer, seed, period, field, candidates, evidence, category="documentary_discrepancy"):
               entries = corporate_reports[issuer]
               report = next((row for row in entries if (row["period_end"], row["url"]) == (period, seed["url"])), None)
               if report is None:
@@ -1126,6 +1186,7 @@ jobs:
                   entries.append(report)
               ledger = report.setdefault("documentary_evidence", {})
               ledger[field] = evidence
+              report.setdefault("audit_categories", {})[field] = category
               resolved = report.get("resolved_conflicts", {}).get(field, [])
               if not resolved or not set(candidates).issubset(resolved[-1].get("candidates", [])):
                   active = report.setdefault("extraction_conflicts", {})
@@ -1140,23 +1201,24 @@ jobs:
 
           current_period = "2026-06-30"
           register_audit_conflict("AKDITAL", baseline, "2025-06-30", "net_income", [210, 214.226312], [
-              {"value": 210, "url": "https://akdital.ma/wp-content/uploads/2026/09/CP-Akdital-S1-2026-29092202-22h16.pdf", "reference": "Graphique de résultat net S1 2025"},
+              {"value": 210, "url": "https://akdital.ma/wp-content/uploads/2026/10/Akdital-Presentation-investisseurs-Oct-20261007-19H59-VF.pdf#page=33", "reference": "Présentation de l’émetteur, page 33, résultat net S1 2025"},
               {"value": 214.226312, "url": baseline["url"], "reference": "Compte de résultat consolidé, colonne S1 2025"},
           ])
           register_audit_conflict("ITISSALAT AL MAGHRIB", iam, current_period, "revenue", [0.019009, 19009], [
               {"value": 0.019009, "url": iam["url"], "reference": "Extraction V36.2 du run 70, conflit d’échelle"},
-              {"value": 19009, **iam["verification"]["revenue"]},
-          ])
+              {"value": 19009, "url": iam["url"], "reference": "RFS S1 2026, p. 27 et note 2, en millions de MAD"},
+          ], category="unit_conversion_error")
           register_audit_conflict("VICENNE", vicenne, current_period, "gross_profit", [233, 239], [
               {"value": 233, "url": vicenne["url"], "reference": "Rapport d’activité, commentaire de la performance"},
               {"value": 239, "url": vicenne["url"], "reference": "Rapport d’activité, tableau de synthèse"},
           ])
-          register_audit_conflict("TOTALENERGIES MAROC", total, current_period, "equity", [1450.270, 1468.318], [
-              {"value": 1450.270, "url": total["url"], "reference": "Tableau de variation des capitaux propres à la clôture"},
-              {"value": 1468.318, **total["verification"]["equity"]},
-          ])
+          register_audit_conflict("TOTALENERGIES MAROC", total, current_period, "equity", [1450.270, 1450.290, 1468.318], [
+              {"value": 1450.270, "url": total["url"], "reference": "Candidat historique du run 72, non corroboré à la page 14"},
+              {"value": 1450.290, "url": total["url"], "reference": "RFS, page 14, tableau de variation des capitaux propres"},
+              {"value": 1468.318, "url": total["url"], "reference": "RFS, pages 10 et 18, bilan consolidé et examen limité"},
+                        ])
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 14 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 15 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -1207,6 +1269,13 @@ jobs:
                           status["status"] = "review_required"
 
           # Compare like-for-like consolidated periods; never infer missing values.
+          # Also review numeric artefacts already present in an imported, offline archive.
+          for issuer, reports in corporate_reports.items():
+              corporate_reports[issuer] = [
+                  merge_corporate_report(report, {}) if report.get("extraction_conflicts") else report
+                  for report in reports
+              ]
+
           def disputed_in_period(reports, period, field):
               records = [row for row in reports if row["period_end"] == period
                          and row.get("scope") == "consolidated" and row.get("unit") == "M DH"]
@@ -1298,6 +1367,20 @@ jobs:
                                      "period_end": report["period_end"], "url": report["url"]})
               corporate_alerts[issuer] = alerts
 
+          # Apply the same status vocabulary at field and report levels.
+          def verification_statuses(report, fields):
+              disputed = report.get("extraction_conflicts", {})
+              status = {field: ("disputed" if field in disputed else
+                                "verified" if usable_metric(report, field) is not None else
+                                "unverified" if financial_number(report.get(field)) else "missing")
+                        for field in sorted(set(fields) | set(disputed))}
+              observed = set(status.values()) - {"missing"}
+              summary = ("disputed" if "disputed" in observed else
+                         "partially_verified" if observed == {"verified", "unverified"} else
+                         "verified" if observed == {"verified"} else
+                         "unverified" if observed else "missing")
+              return status, summary
+
           # Completeness is not a reliability or investment score.
           corporate_quality = {}
           expected_fields = ("revenue", "ebitda", "operating_income", "net_income",
@@ -1308,15 +1391,21 @@ jobs:
               for report in reports:
                   if report.get("scope") != "consolidated" or report.get("unit") != "M DH":
                       continue
-                  present = [k for k in expected_fields if usable_metric(report, k) is not None]
+                  status, summary = verification_statuses(report, set(expected_fields) | {
+                      key for key, value in report.items() if financial_number(value)
+                  })
+                  report["field_verification_status"] = status
+                  report["verification_status"] = summary
+                  present = [k for k in expected_fields if status[k] == "verified"]
                   missing = [k for k in expected_fields if k not in present]
                   output.append({"period_end": report.get("period_end"), "url": report.get("url"),
                                  "present": present, "missing": missing,
+                                 "field_verification_status": status, "verification_status": summary,
                                  "unverified": [k for k in missing if financial_number(report.get(k))
                                                 and k not in report.get("extraction_conflicts", {})],
                                  "disputed": sorted(report.get("extraction_conflicts", {})),
                                  "completeness_pct": round(100*len(present)/len(expected_fields), 1),
-                                 "review_required": bool(report.get("warnings")),
+                                 "review_required": summary in {"disputed", "partially_verified", "unverified"} or bool(report.get("warnings")),
                                  "checked_at": now})
               corporate_quality[issuer] = output
 
@@ -1371,13 +1460,13 @@ jobs:
           decidable_report_metrics = filter_observations("verified_report_metrics", verified_report_metrics, "percent")
 
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": decidable_debts, "positive_signals": decidable_signals, "fundamental_signals": decidable_fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": decidable_banking, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": decidable_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 14, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "unverified_observations": observations},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": decidable_debts, "positive_signals": decidable_signals, "fundamental_signals": decidable_fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": decidable_banking, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": decidable_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 15, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "unverified_observations": observations},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
       - name: Joindre le JSON au résultat de l’analyse
         uses: actions/upload-artifact@v4
         with:
-          name: publications-analyse-v36-3
+          name: publications-analyse-v36-4
           path: publications-analyse.json
           if-no-files-found: error
