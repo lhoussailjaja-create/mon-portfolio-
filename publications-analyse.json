@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-04T07:37:41+00:00",
-  "last_success_at": "2026-12-04T07:37:41+00:00",
+  "checked_at": "2026-12-04T07:43:09+00:00",
+  "last_success_at": "2026-12-04T07:43:09+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -1255,5 +1255,9 @@
       "discovered_at": "2026-12-04T07:32:18+00:00"
     }
   },
-  "bank_metrics": {}
+  "bank_metrics": {},
+  "bank_reports_done": [
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bcp-rfs-juin-2026",
+    "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/cih-bank-rfs-juin-2026"
+  ]
 }
