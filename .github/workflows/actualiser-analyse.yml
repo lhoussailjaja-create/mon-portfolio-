@@ -1243,3 +1243,10 @@ jobs:
               assert len(keys) == len(set(keys)), ("Doublon exact", issuer)
           print("JSON valide, version 11, aucun doublon exact")
           CHECK
+      - name: Conserver le résultat pour audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: analyse-v11-audit
+          path: publications-analyse.json
+          if-no-files-found: error
+          retention-days: 7
