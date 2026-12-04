@@ -639,6 +639,28 @@ jobs:
                   target["annual_revenue_target_management"] = 1200
                   target.setdefault("verified_fields", {})["annual_revenue_target_management"] = {"url": vicenne_url, "page": 4, "value": 1200, "unit": "M DH", "definition": "objectif 2026 approximatif à périmètre constant"}
 
+          # AKDITAL official activity report, pp. 4-5; rounded management KPIs.
+          akdital_url = "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf"
+          for period, values in {
+              "2025-06-30": {"revenue_management": (2093, 4), "ebitda_management": (533, 4), "net_income_management": (210, 4), "oncology_share_pct": (31, 4), "admissions": (514118, 4)},
+              "2026-06-30": {"revenue_management": (2532, 4), "ebitda_management": (634, 4), "net_income_management": (252, 4), "net_income_group_management": (225, 4), "oncology_share_pct": (36, 4), "admissions": (590842, 4), "beds": (4864, 4), "investment_management": (875, 5), "international_investment": (477, 5), "net_debt_management": (4858, 5), "net_debt_change_since_2025_end_pct": (14, 5), "bond_outstanding": (1500, 5)}
+          }.items():
+              rows = corporate_reports.setdefault("AKDITAL", [])
+              target = next((x for x in rows if x.get("period_end") == period and x.get("url") == akdital_url and x.get("scope") == "consolidated"), None)
+              if target is None:
+                  target = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": akdital_url}
+                  rows.append(target)
+              for field, (value, page) in values.items():
+                  if target.get(field) is None:
+                      target[field] = value
+                  elif target[field] != value:
+                      target.setdefault("extraction_conflicts", {})[field] = sorted(set(target.get("extraction_conflicts", {}).get(field, []) + [target[field], value]))
+                      target["warnings"] = list(dict.fromkeys(target.get("warnings", []) + ["Valeurs divergentes à vérifier : " + field]))
+                  target.setdefault("verified_fields", {})[field] = {"url": akdital_url, "page": page, "value": value, "unit": "%" if field.endswith("_pct") else "count" if field in ("admissions", "beds") else "M DH"}
+              if period == "2026-06-30":
+                  target["net_debt_comparison_date"] = "2025-12-31"
+                  target["management_observations"] = [{"severity": "warning", "text": "Dette nette en hausse de 14 % depuis fin 2025 ; investissements internationaux de 477 M DH.", "page": 5, "url": akdital_url}]
+
           def extract_corporate(document, pdf):
               plain = normalized(document)
               labels = {
