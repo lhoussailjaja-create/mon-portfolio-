@@ -19,6 +19,16 @@ jobs:
         with:
           ref: test-analyse-v11
           fetch-depth: 0
+      - name: Vérifier la syntaxe Python avant extraction
+        run: |
+          python3 - <<'CHECK'
+          from pathlib import Path
+          import textwrap
+          source = Path(".github/workflows/actualiser-analyse.yml").read_text()
+          script = source.split("          python3 - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+          compile(textwrap.dedent(script), "actualiser-analyse.py", "exec")
+          print("Syntaxe Python valide")
+          CHECK
       - name: Installer pdftotext
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Lire les publications officielles
@@ -984,4 +994,14 @@ jobs:
           ) + "\n")
           PY
       - name: Vérifier le résultat sans publication
-        run: python3 -m json.tool publications-analyse.json > /dev/null
+        run: |
+          python3 - <<'CHECK'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("publications-analyse.json").read_text())
+          assert data["corporate_parser_version"] == 11
+          for issuer, reports in data["corporate_reports"].items():
+              keys = [(r.get("period_end"), r.get("scope"), r.get("url")) for r in reports]
+              assert len(keys) == len(set(keys)), ("Doublon exact", issuer)
+          print("JSON valide, version 11, aucun doublon exact")
+          CHECK
