@@ -647,13 +647,24 @@ jobs:
                   })
                   for line in lines:
                       cells = re.split(r"\s{2,}", line.strip())
+                      # Only discard explicitly marked trailing percentage columns.
+                      if len(cells) == 4 and re.fullmatch(r"[+-]?\d+(?:[,.]\d+)?\s*%", cells[-1]):
+                          cells = cells[:-1]
                       if len(cells) != 3:
                           continue
                       label = normalized(cells[0])
                       kind = next((k for k,p in table_labels.items() if re.fullmatch(p,label)), None)
-                      if not kind or not all(re.fullmatch(numeric, c.strip()) for c in cells[1:]):
+                      def table_amount(cell):
+                          cell = cell.strip().replace("\u202f", " ").replace("\u00a0", " ")
+                          if re.fullmatch(r"\(\s*" + numeric + r"\s*\)", cell):
+                              return -abs(amount(cell[1:-1].strip(), "mdh"))
+                          if re.fullmatch(numeric, cell):
+                              return amount(cell, "mdh")
+                          return None
+                      values = [table_amount(c) for c in cells[1:]]
+                      if not kind or any(v is None for v in values):
                           continue
-                      value = amount(cells[latest_column].strip(), "mdh") * scale
+                      value = values[latest_column-1] * scale
                       grouped.setdefault(max(periods), {}).setdefault(kind,set()).add(value)
                       # Comparative income statement columns only; balance sheet dates
                       # and cash flow periods must not be inferred from mixed tables.
@@ -662,7 +673,7 @@ jobs:
                           newer = max(periods)
                           if older[5:] == newer[5:] and int(newer[:4]) - int(older[:4]) == 1:
                               prior_column = 1 + periods.index(older)
-                              prior_value = amount(cells[prior_column].strip(), "mdh") * scale
+                              prior_value = values[prior_column-1] * scale
                               grouped.setdefault(older, {}).setdefault(kind,set()).add(prior_value)
               results = []
               for period, fields in grouped.items():
@@ -677,7 +688,7 @@ jobs:
                   results.append(report)
               return results
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 8 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 9 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -821,7 +832,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 8, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 9, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
