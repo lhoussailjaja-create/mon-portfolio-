@@ -1,5 +1,5 @@
 name: Actualiser les publications pour Analyse
-# Mon Portfolio V36.4 — validation manuelle
+# Mon Portfolio V36.5 — validation manuelle
 on:
   workflow_dispatch:
     inputs:
@@ -8,15 +8,15 @@ on:
         required: false
         type: string
       history_artifact:
-        description: Nom de l’artefact historique (v36-3 pour le run 72)
+        description: Nom de l’artefact historique (v36-4 pour le run 73)
         required: false
-        default: publications-analyse-v36-3
+        default: publications-analyse-v36-4
         type: string
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: actualiser-analyse-v36-4
+  group: actualiser-analyse-v36-5
   cancel-in-progress: false
 jobs:
   publications:
@@ -1133,6 +1133,11 @@ jobs:
                       merged[field] = old[field]
 
               validations = old.get("conflict_validations", {})
+              official_discrepancies = old.get("official_documentary_discrepancies", {})
+              for field, discrepancy in official_discrepancies.items():
+                  candidates = conflicts.setdefault(field, set())
+                  candidates.difference_update(entry["value"] for entry in discrepancy["historical_evidence"])
+                  candidates.update(discrepancy["official_values"])
               provenance = dict(old.get("verification", {}))
               resolutions = dict(old.get("resolved_conflicts", {}))
               rounding = dict(old.get("rounding_differences", {}))
@@ -1147,6 +1152,8 @@ jobs:
                   merged["rounding_differences"] = rounding
                   merged["rounding_basis"] = "Même montant au dirham et écart maximal de 0,001 DH, aucune validation ajoutée."
               for field, candidates in list(conflicts.items()):
+                  if field in official_discrepancies:
+                      continue
                   if field in verified and financial_number(old.get(field)) and not any(
                           round(candidate, 6) == round(old[field], 6) for candidate in candidates):
                       candidates.add(old[field])
@@ -1178,13 +1185,26 @@ jobs:
                   merged.pop("warnings", None)
               return merged
 
-          def register_audit_conflict(issuer, seed, period, field, candidates, evidence, category="documentary_discrepancy"):
+          def register_audit_conflict(issuer, seed, period, field, candidates, evidence,
+                                      category="documentary_discrepancy", historical_evidence=None):
               entries = corporate_reports[issuer]
               report = next((row for row in entries if (row["period_end"], row["url"]) == (period, seed["url"])), None)
               if report is None:
                   report = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": seed["url"]}
                   entries.append(report)
               ledger = report.setdefault("documentary_evidence", {})
+              if historical_evidence is not None:
+                  discrepancies = report.setdefault("official_documentary_discrepancies", {})
+                  old_history = discrepancies.get(field, {}).get("historical_evidence", [])
+                  history = list(historical_evidence)
+                  for entry in [*old_history, *ledger.get(field, [])]:
+                      if entry["value"] not in candidates and entry not in history:
+                          history.append(entry)
+                  discrepancies[field] = {
+                      "official_values": sorted(candidates),
+                      "difference_mdh": round(max(candidates) - min(candidates), 6),
+                      "historical_evidence": history,
+                  }
               ledger[field] = evidence
               report.setdefault("audit_categories", {})[field] = category
               resolved = report.get("resolved_conflicts", {}).get(field, [])
@@ -1212,11 +1232,17 @@ jobs:
               {"value": 233, "url": vicenne["url"], "reference": "Rapport d’activité, commentaire de la performance"},
               {"value": 239, "url": vicenne["url"], "reference": "Rapport d’activité, tableau de synthèse"},
           ])
-          register_audit_conflict("TOTALENERGIES MAROC", total, current_period, "equity", [1450.270, 1450.290, 1468.318], [
-              {"value": 1450.270, "url": total["url"], "reference": "Candidat historique du run 72, non corroboré à la page 14"},
-              {"value": 1450.290, "url": total["url"], "reference": "RFS, page 14, tableau de variation des capitaux propres"},
-              {"value": 1468.318, "url": total["url"], "reference": "RFS, pages 10 et 18, bilan consolidé et examen limité"},
-                        ])
+          register_audit_conflict("TOTALENERGIES MAROC", total, current_period, "equity", [1450.290, 1468.318], [
+              {"value": 1450.290, "url": total["url"] + "#page=14", "page": 14,
+               "reference": "RFS AMMC, tableau de variation des capitaux propres consolidés, total imprimé"},
+              {"value": 1468.318, "url": total["url"] + "#page=10", "page": 10,
+               "reference": "RFS AMMC, bilan consolidé, total des capitaux propres",
+               "corroboration": {"url": total["url"] + "#page=18", "page": 18,
+                                 "reference": "Attestation d’examen limité des comptes consolidés"}},
+          ], historical_evidence=[
+              {"value": 1450.270, "url": total["url"] + "#page=14", "page": 14,
+               "reference": "Candidat historique du run 72. Somme des postes de clôture, distincte du total imprimé."},
+          ])
 
           corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 15 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
@@ -1342,6 +1368,7 @@ jobs:
 
           # Explainable alerts, not investment recommendations.
           corporate_alerts = {}
+          official_discrepancy_message = "Divergence dans le rapport financier officiel"
           for issuer, reports in corporate_reports.items():
               alerts = []
               for item in corporate_comparisons.get(issuer, []):
@@ -1362,10 +1389,29 @@ jobs:
                   elif isinstance(cfo, (int, float)) and isinstance(earnings, (int, float)) and earnings > 0 and cfo < earnings * 0.5:
                       alerts.append({"code": "weak_cash_conversion", "severity": "watch",
                                      "period_end": report["period_end"], "cash_flow": cfo, "net_income": earnings, "url": report["url"]})
+                  official_discrepancies = report.get("official_documentary_discrepancies", {})
+                  for field, discrepancy in official_discrepancies.items():
+                      alerts.append({
+                          "code": "official_documentary_discrepancy", "severity": "high", "color": "red",
+                          "message": official_discrepancy_message, "field": field, "period_end": period,
+                          "url": report["url"], "difference_mdh": discrepancy["difference_mdh"],
+                          "sources": report["documentary_evidence"][field],
+                      })
                   for warning in report.get("warnings", []):
+                      if warning in {"Valeurs divergentes à vérifier : " + field for field in official_discrepancies}:
+                          continue
                       alerts.append({"code": "report_warning", "severity": "review", "message": warning,
                                      "period_end": report["period_end"], "url": report["url"]})
               corporate_alerts[issuer] = alerts
+
+          if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
+              with Path(summary_path).open("a", encoding="utf-8") as summary:
+                  for issuer, alerts in corporate_alerts.items():
+                      for alert in alerts:
+                          if alert["code"] == "official_documentary_discrepancy":
+                              difference = f'{alert["difference_mdh"]:.3f}'.replace(".", ",")
+                              summary.write(f'### 🔴 {alert["message"]}\n\n'
+                                            f'{issuer} · {alert["period_end"]} · Écart de {difference} MDH.\n\n')
 
           # Apply the same status vocabulary at field and report levels.
           def verification_statuses(report, fields):
@@ -1467,6 +1513,6 @@ jobs:
       - name: Joindre le JSON au résultat de l’analyse
         uses: actions/upload-artifact@v4
         with:
-          name: publications-analyse-v36-4
+          name: publications-analyse-v36-5
           path: publications-analyse.json
           if-no-files-found: error
