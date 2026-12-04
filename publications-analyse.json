@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-04T07:34:51+00:00",
-  "last_success_at": "2026-12-04T07:34:51+00:00",
+  "checked_at": "2026-12-04T07:37:41+00:00",
+  "last_success_at": "2026-12-04T07:37:41+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -802,7 +802,7 @@
     "https://www.ammc.ma/sites/default/files/CP_Wafa_Assurance_T3_26.pdf",
     "https://www.ammc.ma/sites/default/files/CP_Zellidja_T3_26.pdf"
   ],
-  "fundamental_parser_version": 2,
+  "fundamental_parser_version": 3,
   "financial_reports": {
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/addoha-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/addoha-rfs-juin-2026",
@@ -1254,5 +1254,6 @@
       "source": "AMMC",
       "discovered_at": "2026-12-04T07:32:18+00:00"
     }
-  }
+  },
+  "bank_metrics": {}
 }
