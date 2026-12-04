@@ -517,6 +517,16 @@ jobs:
           if not any(x.get("period_end") == baseline["period_end"] and x.get("url") == baseline["url"] for x in existing):
               corporate_reports["AKDITAL"] = existing + [baseline]
 
+          # Verified Marsa Maroc S1 2026: AMMC report, consolidated statements pp. 31-33.
+          marsa = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
+                   "url": "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf",
+                   "revenue": 3214.272, "ebitda": 1873, "operating_income": 1570.706,
+                   "net_income": 975.749, "operating_cash_flow": 803.717,
+                   "capex": 603.744, "net_debt": -1138, "equity": 4559.758}
+          existing = corporate_reports.get("MARSA MAROC", [])
+          if not any(x.get("period_end") == marsa["period_end"] and x.get("url") == marsa["url"] for x in existing):
+              corporate_reports["MARSA MAROC"] = existing + [marsa]
+
           # Conservative extraction: only explicitly consolidated, dated, single-value statements.
           def extract_corporate(document, pdf):
               plain = normalized(document)
