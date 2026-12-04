@@ -527,6 +527,15 @@ jobs:
           if not any(x.get("period_end") == marsa["period_end"] and x.get("url") == marsa["url"] for x in existing):
               corporate_reports["MARSA MAROC"] = existing + [marsa]
 
+          # IAM consolidated S1 2026: accounting cash flow and acquisitions, not management KPIs.
+          iam = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
+                 "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+                 "revenue": 19009, "ebitda": 9543, "operating_income": 5687,
+                 "net_income": 3030, "operating_cash_flow": 5511, "capex": 4725, "equity": 23396}
+          existing = corporate_reports.get("ITISSALAT AL MAGHRIB", [])
+          if not any(x.get("period_end") == iam["period_end"] and x.get("url") == iam["url"] for x in existing):
+              corporate_reports["ITISSALAT AL MAGHRIB"] = existing + [iam]
+
           # Conservative extraction: only explicitly consolidated, dated, single-value statements.
           def extract_corporate(document, pdf):
               plain = normalized(document)
