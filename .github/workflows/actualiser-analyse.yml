@@ -614,6 +614,14 @@ jobs:
                       continue
                   latest_column = 1 + periods.index(max(periods))
                   table_labels = {"revenue": r"chiffre d['’]affaires", "operating_income": r"resultat operationnel", "net_income": r"resultat net consolide", "equity": r"total capitaux propres|total des capitaux propres", "operating_cash_flow": r"flux net de tresorerie lie aux activites operationnelles", "ebitda": r"ebitda"}
+                  table_labels.update({
+                      "inventory": r"stocks|stocks et en-cours",
+                      "receivables": r"clients et comptes rattaches|creances clients",
+                      "cash": r"tresorerie et equivalents de tresorerie|disponibilites",
+                      "net_debt": r"endettement net consolide|dette nette consolidee",
+                      "financing_debt": r"dettes de financement",
+                      "operating_cash_flow": r"flux net de tresorerie lie aux activites operationnelles|flux nets de tresorerie lies aux activites operationnelles"
+                  })
                   for line in lines:
                       cells = re.split(r"\s{2,}", line.strip())
                       if len(cells) != 3:
@@ -637,7 +645,7 @@ jobs:
                        **{kind: next(iter(values)) for kind, values in fields.items() if len(values) == 1}}
                       for period, fields in grouped.items() if len(fields) >= 2 and all(len(v) == 1 for v in fields.values())]
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 5 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 6 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -702,7 +710,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 5, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 6, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
