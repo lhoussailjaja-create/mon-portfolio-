@@ -734,11 +734,37 @@ jobs:
                       output.append({"period_end": report.get("period_end"), "url": report.get("url"), "scope": "consolidated", **ratios})
               corporate_ratios[issuer] = output
 
+          # Explainable alerts, not investment recommendations.
+          corporate_alerts = {}
+          for issuer, reports in corporate_reports.items():
+              alerts = []
+              for item in corporate_comparisons.get(issuer, []):
+                  metric = item["metric"]
+                  pct = item.get("percent")
+                  if metric in ("revenue", "net_income", "net_income_group", "ebitda") and pct is not None and pct < 0:
+                      alerts.append({"code": "decline", "severity": "high" if pct <= -20 else "watch",
+                                     **item})
+                  if metric == "net_debt" and item["change"] > 0 and item["current"] > 0:
+                      alerts.append({"code": "net_debt_increase", "severity": "watch", **item})
+              for report in reports:
+                  cfo = report.get("operating_cash_flow")
+                  earnings = report.get("net_income")
+                  if isinstance(cfo, (int, float)) and cfo < 0:
+                      alerts.append({"code": "negative_operating_cash_flow", "severity": "high",
+                                     "period_end": report["period_end"], "value": cfo, "url": report["url"]})
+                  elif isinstance(cfo, (int, float)) and isinstance(earnings, (int, float)) and earnings > 0 and cfo < earnings * 0.5:
+                      alerts.append({"code": "weak_cash_conversion", "severity": "watch",
+                                     "period_end": report["period_end"], "cash_flow": cfo, "net_income": earnings, "url": report["url"]})
+                  for warning in report.get("warnings", []):
+                      alerts.append({"code": "report_warning", "severity": "review", "message": warning,
+                                     "period_end": report["period_end"], "url": report["url"]})
+              corporate_alerts[issuer] = alerts
+
           # Manually checked official AKDITAL report, p. 4; publication date not inferred.
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 6, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 6, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
