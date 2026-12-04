@@ -1040,6 +1040,25 @@ jobs:
                   "external_ratios_verified": False, "feed_ratios_available": market_data.get("ratios_available"),
                   "verified_per": None, "verified_pb": None, "verified_dividend_yield": None}
 
+          # Historical verified inputs, never imply a current share count.
+          valuation_inputs = {"TOTALENERGIES MARKETING MAROC": {
+              "shares": 8960000, "shares_date": "2025-12-31",
+              "shares_url": "https://www.ammc.ma/sites/default/files/Avis_Total_rectificatif_AGO_04_06_26_0.pdf",
+              "dividend": 89.57, "dividend_year": 2025, "dividend_status": "approved",
+              "dividend_url": "https://www.casablanca-bourse.com/sites/default/files/bulletins/2026-06/fr/Instructions_20260609.pdf",
+              "ex_date": "2026-06-18", "scheduled_payment_date": "2026-06-29"}}
+          for issuer, market in corporate_market.items():
+              inputs = valuation_inputs.get(issuer, {})
+              market["valuation_inputs"] = inputs
+              price = market.get("price")
+              if market.get("price_status") != "available" or not price:
+                  continue
+              if inputs.get("shares"):
+                  market["indicative_market_cap_mdh"] = round(price * inputs["shares"] / 1000000, 2)
+                  market["market_cap_status"] = "historical_share_count"
+              if inputs.get("dividend_status") == "approved":
+                  market["historical_dividend_yield_pct"] = round(100 * inputs["dividend"] / price, 2)
+
           # Explainable alerts, not investment recommendations.
           corporate_alerts = {}
           for issuer, reports in corporate_reports.items():
