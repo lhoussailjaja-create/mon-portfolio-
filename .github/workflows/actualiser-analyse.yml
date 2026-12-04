@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - name: Installer pdftotext
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Lire les publications officielles
@@ -794,5 +797,10 @@ jobs:
           git add publications-analyse.json
           git diff --cached --quiet && exit 0
           git commit -m "Actualiser les publications de l’analyse"
-          git pull --rebase
-          git push
+          git fetch origin main
+          if ! git rebase origin/main; then
+            git rebase --abort
+            echo "::error::Publications modifiées pendant le calcul. Relancer sur main à jour, sans écraser les données."
+            exit 1
+          fi
+          git push origin HEAD:main
