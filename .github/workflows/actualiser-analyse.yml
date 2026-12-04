@@ -538,11 +538,50 @@ jobs:
                       period = date_iso(day, month, year)
                       if period <= now[:10] and period[5:] in ("06-30", "12-31"):
                           grouped.setdefault(period, {}).setdefault(kind, set()).add(amount(raw, unit))
+              # Read explicitly dated, consolidated tables with a declared monetary unit.
+              for page in document.split("\f"):
+                  lines = page.splitlines()
+                  heading = normalized(" ".join(lines[:20]))
+                  if not re.search(r"consolide", heading) or re.search(r"comptes sociaux|etats sociaux", heading):
+                      continue
+                  units = set()
+                  for line in lines[:25]:
+                      u = normalized(line)
+                      if re.search(r"\ben (?:milliers de dirhams|kdh|kmad)\b", u):
+                          units.add(0.001)
+                      if re.search(r"\ben (?:millions de dirhams|mdh|mmad)\b", u):
+                          units.add(1)
+                      if re.search(r"\ben dirhams\b", u):
+                          units.add(0.000001)
+                  if len(units) != 1:
+                      continue
+                  scale = next(iter(units))
+                  dates = []
+                  for line in lines[:30]:
+                      found = re.findall(r"\b(30/06|31/12)/(20\d{2})\b", line)
+                      if len(found) == 2:
+                          dates.append(tuple(y+"-"+d[3:5]+"-"+d[:2] for d,y in found))
+                  if len(set(dates)) != 1:
+                      continue
+                  periods = dates[0]
+                  if periods[0] <= periods[1] or periods[0] > now[:10]:
+                      continue
+                  table_labels = {"revenue": r"chiffre d['’]affaires", "operating_income": r"resultat operationnel", "net_income": r"resultat net consolide", "equity": r"total capitaux propres|total des capitaux propres", "operating_cash_flow": r"flux net de tresorerie lie aux activites operationnelles", "ebitda": r"ebitda"}
+                  for line in lines:
+                      cells = re.split(r"\s{2,}", line.strip())
+                      if len(cells) != 3:
+                          continue
+                      label = normalized(cells[0])
+                      kind = next((k for k,p in table_labels.items() if re.fullmatch(p,label)), None)
+                      if not kind or not all(re.fullmatch(numeric, c.strip()) for c in cells[1:]):
+                          continue
+                      value = amount(cells[1].strip(), "mdh") * scale
+                      grouped.setdefault(periods[0], {}).setdefault(kind,set()).add(value)
               return [{"period_end": period, "scope": "consolidated", "unit": "M DH", "url": pdf,
                        **{kind: next(iter(values)) for kind, values in fields.items() if len(values) == 1}}
                       for period, fields in grouped.items() if len(fields) >= 2 and all(len(v) == 1 for v in fields.values())]
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 2 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 3 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           def collect_corporate(task):
               issuer, pdf = task
@@ -574,7 +613,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 2, "corporate_attempts": corporate_attempts},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 3, "corporate_attempts": corporate_attempts},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
