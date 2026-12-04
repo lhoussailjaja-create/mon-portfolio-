@@ -1114,6 +1114,31 @@ jobs:
               market["payout_status"] = "review_above_100" if total > profit else "available"
               market["payout_year"] = year
 
+          # Dividend coverage: descriptive indicators, not a forecast of future payments.
+          for issuer, market in corporate_market.items():
+              result = {"status": "insufficient_data", "warnings": []}
+              market["dividend_sustainability"] = result
+              if market.get("payout_status") not in ("available", "review_above_100"):
+                  continue
+              year = market.get("payout_year")
+              total = market.get("valuation_inputs", {}).get("annual_distribution_total_mdh")
+              if not total or total <= 0:
+                  continue
+              result["year"] = year
+              result["payout_ratio_pct"] = market["payout_ratio_pct"]
+              if market["payout_ratio_pct"] > 100:
+                  result["warnings"].append("Distribution supérieure au RNPG annuel")
+              rows = [r for r in corporate_ratios.get(issuer, []) if r.get("period_end") == f"{year}-12-31"]
+              for metric in ("free_cash_flow_mdh", "net_debt_annual_ebitda"):
+                  values = {r[metric] for r in rows if metric in r and math.isfinite(r[metric])}
+                  if len(values) == 1:
+                      result[metric] = next(iter(values))
+              if "free_cash_flow_mdh" in result:
+                  result["fcf_coverage_ratio"] = round(result["free_cash_flow_mdh"] / total, 2)
+                  if result["fcf_coverage_ratio"] < 1:
+                      result["warnings"].append("Flux de trésorerie disponible inférieur à la distribution annuelle")
+              result["status"] = "review" if result["warnings"] else "descriptive_only" if "fcf_coverage_ratio" in result and "net_debt_annual_ebitda" in result else "partial_data"
+
           # Explainable alerts, not investment recommendations.
           corporate_alerts = {}
           for issuer, reports in corporate_reports.items():
