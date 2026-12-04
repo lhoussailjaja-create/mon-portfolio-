@@ -944,6 +944,23 @@ jobs:
               report.setdefault("verified_fields", {})["revenue"] = {"value": expected, "unit": "M DH", "url": iam["url"], "page": 11}
               report["warnings"] = [w for w in report.get("warnings", []) if w != "Valeurs divergentes à vérifier : revenue"]
 
+          # VICENNE: conflicting figures within the same official report.
+          for report in corporate_reports.get("VICENNE", []):
+              if report.get("period_end") != "2026-06-30" or report.get("scope") != "consolidated" or "Vicenne_RFS_S1_26" not in report.get("url", ""):
+                  continue
+              report.setdefault("document_conflicts", {})["gross_profit"] = {
+                  "status": "awaiting_issuer_clarification", "unit": "M DH",
+                  "candidates": [{"value": 239, "page": 3, "growth_pct": 21}, {"value": 233, "page": 4, "growth_pct": 18, "margin_pct": 39.5}],
+                  "url": report["url"]}
+              report.setdefault("extraction_conflicts", {})["gross_profit"] = [233, 239]
+              report.setdefault("extraction_conflicts", {})["gross_profit_management"] = [233, 239]
+              report.setdefault("verified_fields", {}).pop("gross_profit", None)
+              report["gross_profit"] = None
+              report["gross_profit_management"] = None
+              warning = "Marge brute VICENNE : divergence interne au rapport officiel (p. 3 : 239 MDH ; p. 4 : 233 MDH)."
+              if warning not in report.setdefault("warnings", []):
+                  report["warnings"].append(warning)
+
           corporate_comparisons = {}
           for issuer, reports in corporate_reports.items():
               by_period = {}
