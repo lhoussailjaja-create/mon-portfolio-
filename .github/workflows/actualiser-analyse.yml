@@ -663,11 +663,37 @@ jobs:
                           merged[k] = {**report, **merged.get(k, {})}
                       corporate_reports[issuer] = list(merged.values())
 
+          # Compare like-for-like consolidated periods; never infer missing values.
+          corporate_comparisons = {}
+          for issuer, reports in corporate_reports.items():
+              by_period = {}
+              for report in reports:
+                  if report.get("scope") == "consolidated" and report.get("unit") == "M DH":
+                      by_period.setdefault(report.get("period_end", ""), []).append(report)
+              comparisons = []
+              for period, current in sorted(by_period.items()):
+                  if not re.fullmatch(r"20\d{2}-(?:06-30|12-31)", period):
+                      continue
+                  prior_period = str(int(period[:4])-1) + period[4:]
+                  prior = by_period.get(prior_period, [])
+                  for field in ("revenue", "ebitda", "operating_income", "net_income", "net_income_group", "operating_cash_flow", "capex", "net_debt", "equity"):
+                      cv = {x[field] for x in current if isinstance(x.get(field), (int, float))}
+                      pv = {x[field] for x in prior if isinstance(x.get(field), (int, float))}
+                      if len(cv) != 1 or len(pv) != 1:
+                          continue
+                      c, p = next(iter(cv)), next(iter(pv))
+                      comparisons.append({"metric": field, "period_end": period, "prior_period_end": prior_period,
+                                          "current": c, "prior": p, "change": round(c-p, 6),
+                                          "percent": round((c-p)/p*100, 2) if p > 0 and c >= 0 else None,
+                                          "current_sources": sorted({x["url"] for x in current if x.get(field) == c and x.get("url")}),
+                                          "prior_sources": sorted({x["url"] for x in prior if x.get(field) == p and x.get("url")})})
+              corporate_comparisons[issuer] = comparisons
+
           # Manually checked official AKDITAL report, p. 4; publication date not inferred.
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 4, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 4, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
