@@ -630,6 +630,7 @@ jobs:
 
           corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 4 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
+          corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
               issuer, pdf = task
               try:
@@ -645,6 +646,12 @@ jobs:
           with ThreadPoolExecutor(max_workers=4) as executor:
               for issuer, pdf, reports, ok in executor.map(collect_corporate, sorted(corporate_tasks, key=lambda task: corporate_attempts.get(task[1], ""))[:12]):
                   corporate_attempts[pdf] = now
+                  corporate_import_status[pdf] = {
+                      "issuer": issuer, "checked_at": now,
+                      "status": "extracted" if ok and reports else "review_required" if ok else "download_or_read_error",
+                      "report_count": len(reports),
+                      "fields": sorted({key for report in reports for key in report if key not in ("period_end", "scope", "unit", "url")})
+                  }
                   print("Extraction entreprise:", issuer, pdf, "rapports:", len(reports), "lecture:", ok)
                   if ok and reports:
                       corporate_done.add(pdf)
@@ -660,7 +667,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 4, "corporate_attempts": corporate_attempts},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 4, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
