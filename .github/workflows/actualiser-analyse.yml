@@ -907,6 +907,25 @@ jobs:
                   annual.setdefault("extraction_conflicts", {})[field] = sorted(set(annual.get("extraction_conflicts", {}).get(field, []) + [annual[field], value]))
               annual.setdefault("verified_fields", {})[field] = {"value": value, "page": page, "url": annual_url, "unit": "M DH"}
 
+          # Canonical issuer key used by the existing portfolio interface.
+          canonical = "TOTALENERGIES MAROC"
+          alias = "TOTALENERGIES MARKETING MAROC"
+          if alias in corporate_reports:
+              rows = corporate_reports.setdefault(canonical, [])
+              for incoming in corporate_reports.pop(alias):
+                  match = next((r for r in rows if all(r.get(k) == incoming.get(k) for k in ("period_end", "scope", "url"))), None)
+                  if match is None:
+                      rows.append(incoming)
+                  else:
+                      for field, value in incoming.items():
+                          if match.get(field) is None:
+                              match[field] = value
+                          elif match[field] != value:
+                              match.setdefault("alias_merge_review", {})[field] = value
+                              if type(value) in (int, float) and type(match[field]) in (int, float):
+                                  match.setdefault("extraction_conflicts", {})[field] = [match[field], value]
+          assert alias not in corporate_reports
+
           corporate_comparisons = {}
           for issuer, reports in corporate_reports.items():
               by_period = {}
@@ -996,7 +1015,7 @@ jobs:
 
           # Sector benchmark: explicit peer groups only; no cross-sector substitution.
           from statistics import median
-          sector_groups = {"ITISSALAT AL MAGHRIB": "telecommunications", "AKDITAL": "hospital_services", "VICENNE": "medical_equipment", "MARSA MAROC": "port_operations", "TOTALENERGIES MARKETING MAROC": "fuel_distribution"}
+          sector_groups = {"ITISSALAT AL MAGHRIB": "telecommunications", "AKDITAL": "hospital_services", "VICENNE": "medical_equipment", "MARSA MAROC": "port_operations", "TOTALENERGIES MAROC": "fuel_distribution"}
           corporate_sector_benchmark = {}
           for issuer, rows in corporate_ratios.items():
               sector = sector_groups.get(issuer)
@@ -1025,7 +1044,7 @@ jobs:
           corporate_market = {}
           market_file = Path("opportunites-marche.json")
           market_data = json.loads(market_file.read_text()) if market_file.exists() else {}
-          issuer_symbols = {"AKDITAL": "AKT", "ITISSALAT AL MAGHRIB": "IAM", "MARSA MAROC": "MSA", "VICENNE": "VCN", "TOTALENERGIES MARKETING MAROC": "TMA"}
+          issuer_symbols = {"AKDITAL": "AKT", "ITISSALAT AL MAGHRIB": "IAM", "MARSA MAROC": "MSA", "VICENNE": "VCN", "TOTALENERGIES MAROC": "TMA"}
           for issuer, symbol in issuer_symbols.items():
               matches = [row for row in market_data.get("rows", []) if row.get("symbol") == symbol]
               if len(matches) != 1:
@@ -1047,7 +1066,7 @@ jobs:
                   "verified_per": None, "verified_pb": None, "verified_dividend_yield": None}
 
           # Historical verified inputs, never imply a current share count.
-          valuation_inputs = {"TOTALENERGIES MARKETING MAROC": {
+          valuation_inputs = {"TOTALENERGIES MAROC": {
               "shares": 8960000, "shares_date": "2025-12-31",
               "shares_url": "https://www.ammc.ma/sites/default/files/Avis_Total_rectificatif_AGO_04_06_26_0.pdf",
               "dividend": 89.57, "dividend_year": 2025, "dividend_status": "approved",
@@ -1068,7 +1087,7 @@ jobs:
           # Reuse dividend calendar; only verified gross distributions, never assume annual completeness.
           dividend_file = Path("data/dividend-announcements.json")
           dividend_data = json.loads(dividend_file.read_text()) if dividend_file.exists() else {}
-          dividend_names = {"AKDITAL": ["AKDITAL"], "ITISSALAT AL MAGHRIB": ["ITISSALAT AL MAGHRIB", "MAROC TELECOM"], "MARSA MAROC": ["MARSA MAROC", "SODEP MARSA MAROC"], "VICENNE": ["VICENNE"], "TOTALENERGIES MARKETING MAROC": ["TOTALENERGIES MARKETING MAROC", "TOTALENERGIES MAROC"]}
+          dividend_names = {"AKDITAL": ["AKDITAL"], "ITISSALAT AL MAGHRIB": ["ITISSALAT AL MAGHRIB", "MAROC TELECOM"], "MARSA MAROC": ["MARSA MAROC", "SODEP MARSA MAROC"], "VICENNE": ["VICENNE"], "TOTALENERGIES MAROC": ["TOTALENERGIES MARKETING MAROC", "TOTALENERGIES MAROC"]}
           for issuer, market in corporate_market.items():
               events = {}
               for event in dividend_data.get("history", []) + dividend_data.get("announcements", []):
