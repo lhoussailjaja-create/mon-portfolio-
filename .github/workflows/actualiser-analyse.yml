@@ -596,6 +596,24 @@ jobs:
               corporate_reports["VICENNE"] = existing + [vicenne]
 
           # Conservative extraction: only explicitly consolidated, dated, single-value statements.
+          # Verified IAM management KPIs, official S1 2026 report, p. 11.
+          for period, values in {
+              "2026-06-30": {"net_income_group": 2482, "net_debt": 18194, "capex_operational": 3417, "cffo_management": 4605, "ebita": 5687, "net_income_group_change_pct": -39.7, "net_income_group_adjusted_change_pct": 8.1, "ebita_adjusted_change_pct": 6.8},
+              "2025-06-30": {"net_income_group": 4117, "net_debt": 17624, "capex_operational": 3184, "cffo_management": 4433, "ebita": 7827}
+          }.items():
+              rows = corporate_reports.setdefault("ITISSALAT AL MAGHRIB", [])
+              target = next((x for x in rows if x.get("period_end") == period and x.get("url") == iam["url"] and x.get("scope") == "consolidated"), None)
+              if target is None:
+                  target = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": iam["url"]}
+                  rows.append(target)
+              for field, value in values.items():
+                  if target.get(field) is None:
+                      target[field] = value
+                  elif target[field] != value:
+                      target.setdefault("extraction_conflicts", {})[field] = sorted(set(target.get("extraction_conflicts", {}).get(field, []) + [target[field], value]))
+                      target["warnings"] = list(dict.fromkeys(target.get("warnings", []) + ["Valeurs divergentes à vérifier : " + field]))
+              target.setdefault("verified_fields", {}).update({field: {"url": iam["url"], "page": 11, "value": value, "unit": "%" if field.endswith("_pct") else "M DH"} for field, value in values.items()})
+
           def extract_corporate(document, pdf):
               plain = normalized(document)
               labels = {
@@ -717,7 +735,7 @@ jobs:
                   results.append(report)
               return results
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 10 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 11 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -873,7 +891,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 10, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 11, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
