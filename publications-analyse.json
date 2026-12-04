@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-04T07:26:50+00:00",
-  "last_success_at": "2026-12-04T07:26:50+00:00",
+  "checked_at": "2026-12-04T07:29:53+00:00",
+  "last_success_at": "2026-12-04T07:29:53+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -675,7 +675,53 @@
       "url": "https://www.ammc.ma/sites/default/files/CP_Laprophan_T3_26.pdf"
     }
   },
-  "fundamental_signals": {},
+  "fundamental_signals": {
+    "LAPROPHAN": [
+      {
+        "kind": "revenue",
+        "percent": 59.3,
+        "period": "T3 2026",
+        "published_on": "2026-11-30",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Laprophan_T3_26.pdf"
+      }
+    ],
+    "CTM": [
+      {
+        "kind": "revenue",
+        "percent": 30.6,
+        "period": "T3 2026",
+        "published_on": "2026-11-30",
+        "url": "https://www.ammc.ma/sites/default/files/CP_CTM_T3_26.pdf"
+      }
+    ],
+    "ALUMINIUM DU MAROC": [
+      {
+        "kind": "revenue",
+        "percent": -2.0,
+        "period": "T3 2025",
+        "published_on": "2026-11-30",
+        "url": "https://www.ammc.ma/sites/default/files/CP_ALM_T3_26.pdf"
+      }
+    ],
+    "ZELLIDJA": [
+      {
+        "kind": "revenue",
+        "percent": 18.0,
+        "period": "Exercice 2025",
+        "published_on": "2026-11-27",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Zellidja_T3_26.pdf"
+      }
+    ],
+    "OULMES": [
+      {
+        "kind": "revenue",
+        "percent": 11.2,
+        "period": "T3 2026",
+        "published_on": "2026-11-27",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Oulmes_T3_26.pdf"
+      }
+    ]
+  },
   "fundamental_processed": [
     "https://www.ammc.ma/sites/default/files/CP_AFG_T3_26.pdf",
     "https://www.ammc.ma/sites/default/files/CP_ALM_T3_26.pdf",
@@ -711,5 +757,6 @@
     "https://www.ammc.ma/sites/default/files/CP_Unimer_T3_26.pdf",
     "https://www.ammc.ma/sites/default/files/CP_Wafa_Assurance_T3_26.pdf",
     "https://www.ammc.ma/sites/default/files/CP_Zellidja_T3_26.pdf"
-  ]
+  ],
+  "fundamental_parser_version": 2
 }
