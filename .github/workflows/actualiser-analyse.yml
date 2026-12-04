@@ -1011,7 +1011,15 @@ jobs:
               if len(matches) != 1:
                   continue
               row = matches[0]
-              corporate_market[issuer] = {"symbol": symbol, "price": row.get("price"),
+              import math
+              price = row.get("price")
+              price = price if type(price) in (int, float) and math.isfinite(price) and price > 0 else None
+              try:
+                  price_age = (datetime.now(timezone.utc).date() - datetime.fromisoformat(market_data["date"]).date()).days
+              except (KeyError, TypeError, ValueError):
+                  price_age = None
+              price_status = "unknown" if price_age is None or price_age < 0 or price is None else "review_age" if price_age > 7 else "available"
+              corporate_market[issuer] = {"symbol": symbol, "price": price, "price_age_days": price_age, "price_status": price_status,
                   "price_date": market_data.get("date"), "quote_url": row.get("quote_url"),
                   "external_eps": row.get("eps"), "external_per": row.get("per"),
                   "external_ratio_year": row.get("year"), "ratio_url": row.get("ratio_url"),
