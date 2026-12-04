@@ -926,6 +926,24 @@ jobs:
                                   match.setdefault("extraction_conflicts", {})[field] = [match[field], value]
           assert alias not in corporate_reports
 
+          # Resolve only the documented IAM revenue unit conflict, retain audit evidence.
+          for report in corporate_reports.get("ITISSALAT AL MAGHRIB", []):
+              if report.get("url") != iam["url"] or report.get("scope") != "consolidated" or report.get("unit") != "M DH":
+                  continue
+              expected = {"2025-06-30": 18041, "2026-06-30": 19009}.get(report.get("period_end"))
+              if expected is None:
+                  continue
+              conflicts = report.setdefault("extraction_conflicts", {})
+              candidates = conflicts.get("revenue", [])
+              observed = [v for v in [report.get("revenue"), *candidates] if v is not None]
+              if any(type(v) not in (int, float) or not (abs(v-expected)<0.01 or abs(v-expected/1000000)<0.00000001) for v in observed):
+                  continue
+              report.setdefault("resolved_conflicts", {})["revenue"] = {"previous_candidates": observed, "value": expected, "reason": "Unité confirmée en millions MAD, rapport S1 2026 p. 11"}
+              report["revenue"] = expected
+              conflicts.pop("revenue", None)
+              report.setdefault("verified_fields", {})["revenue"] = {"value": expected, "unit": "M DH", "url": iam["url"], "page": 11}
+              report["warnings"] = [w for w in report.get("warnings", []) if w != "Valeurs divergentes à vérifier : revenue"]
+
           corporate_comparisons = {}
           for issuer, reports in corporate_reports.items():
               by_period = {}
