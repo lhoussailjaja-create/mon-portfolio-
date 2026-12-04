@@ -661,6 +661,29 @@ jobs:
                   target["net_debt_comparison_date"] = "2025-12-31"
                   target["management_observations"] = [{"severity": "warning", "text": "Dette nette en hausse de 14 % depuis fin 2025 ; investissements internationaux de 477 M DH.", "page": 5, "url": akdital_url}]
 
+          # MARSA MAROC official consolidated financial communication, pp. 2-3.
+          marsa_source = "https://www.marsamaroc.co.ma/sites/default/files/2026-09/H1%202026%20Financial%20Statements.pdf"
+          for period, values in {
+              "2025-06-30": {"revenue": 2842.363, "ebitda": 1561.311, "operating_income": 1288.754, "net_income": 892.647, "net_income_group": 773.120},
+              "2026-06-30": {"revenue": 3214.272, "ebitda": 1872.936, "operating_income": 1570.706, "net_income": 975.749, "net_income_group": 869.475, "equity": 4559.758, "financial_debt": 1647.079, "cash_and_investment_securities": 2785.454, "receivables": 1000.232, "total_assets": 11125.399}
+          }.items():
+              rows = corporate_reports.setdefault("MARSA MAROC", [])
+              target = next((x for x in rows if x.get("period_end") == period and x.get("scope") == "consolidated" and x.get("unit") == "M DH"), None)
+              if target is None:
+                  target = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": marsa_source}
+                  rows.append(target)
+              for field, value in values.items():
+                  if target.get(field) is None:
+                      target[field] = value
+                  elif abs(target[field]-value) > 0.5:
+                      target.setdefault("extraction_conflicts", {})[field] = sorted(set(target.get("extraction_conflicts", {}).get(field, []) + [target[field], value]))
+                      target["warnings"] = list(dict.fromkeys(target.get("warnings", []) + ["Valeurs divergentes à vérifier : " + field]))
+                  target.setdefault("verified_fields", {})[field] = {"url": marsa_source, "page": 3, "value": value, "unit": "M DH", "source_unit": "K DH"}
+              if period == "2026-06-30":
+                  target["investment_committed_management"] = 3400
+                  target.setdefault("verified_fields", {})["investment_committed_management"] = {"url": marsa_source, "page": 2, "value": 3400, "unit": "M DH", "precision": "rounded"}
+                  target["management_observations"] = [{"severity": "warning", "text": "Investissements engagés de 3,4 milliards DH, principalement à Nador West Med.", "url": marsa_source, "page": 2}]
+
           def extract_corporate(document, pdf):
               plain = normalized(document)
               labels = {
