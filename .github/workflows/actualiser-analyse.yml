@@ -684,6 +684,24 @@ jobs:
                   target.setdefault("verified_fields", {})["investment_committed_management"] = {"url": marsa_source, "page": 2, "value": 3400, "unit": "M DH", "precision": "rounded"}
                   target["management_observations"] = [{"severity": "warning", "text": "Investissements engagés de 3,4 milliards DH, principalement à Nador West Med.", "url": marsa_source, "page": 2}]
 
+          # TOTALENERGIES: separate rounded press-release figures from accounting metrics.
+          total_source = "https://www.ammc.ma/fr/actualites/communique-presse/totalenergies-marketing-maroc-resultats-financiers-du-1er-semestre-3"
+          for period, values in {
+              "2025-06-30": {"net_income_consolidated_communication": 324, "net_income_social_communication": 360},
+              "2026-06-30": {"net_income_consolidated_communication": 284, "net_income_social_communication": 287, "service_stations": 386, "solar_service_stations": 114}
+          }.items():
+              rows = corporate_reports.setdefault("TOTALENERGIES MARKETING MAROC", [])
+              target = next((x for x in rows if x.get("period_end") == period and x.get("scope") == "consolidated"), None)
+              if target is None:
+                  target = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": total_source}
+                  rows.append(target)
+              for field, value in values.items():
+                  target.setdefault(field, value)
+                  target.setdefault("communication_fields", {})[field] = {"url": total_source, "value": value, "unit": "count" if field.endswith("stations") else "M DH", "publication_date": "2026-09-30", "precision": "rounded", "scope": "social" if "_social_" in field else "consolidated"}
+              if period == "2026-06-30":
+                  target["management_observations"] = [{"severity": "warning", "text": "Perturbations logistiques liées aux intempéries et baisse des marges commerciales liée aux cours internationaux élevés, partiellement compensée par les effets de stocks.", "url": total_source}]
+                  target["warnings"] = list(dict.fromkeys(target.get("warnings", []) + ["Rapprochement avec les états financiers détaillés requis."]))
+
           def extract_corporate(document, pdf):
               plain = normalized(document)
               labels = {
