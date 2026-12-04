@@ -238,6 +238,35 @@ jobs:
               "LABELVIE": "LABEL VIE", "GROUPE LABELVIE": "LABEL VIE",
               "IMMORENTE INVEST": "IMMORENTE",
           })
+          # Discover financial reports separately; their reporting period is not a publication date.
+          class ReportLinks(HTMLParser):
+              def __init__(self, base):
+                  super().__init__()
+                  self.base = base
+                  self.urls = set()
+              def handle_starttag(self, tag, attrs):
+                  if tag == "a":
+                      url = urljoin(self.base, dict(attrs).get("href") or "")
+                      p = urlsplit(url)
+                      if p.scheme == "https" and p.hostname == "www.ammc.ma" and p.path.startswith("/fr/espace-emetteurs/etats-financiers/"):
+                          self.urls.add(url)
+          report_base = "https://www.ammc.ma/fr/liste-etats-financiers-emetteurs"
+          report_urls = set()
+          def report_page(page):
+              parser = ReportLinks(report_base)
+              try:
+                  parser.feed(official_bytes(report_base + "?page=" + str(page), 2_000_000).decode("utf-8", errors="replace"))
+              except (OSError, ValueError) as error:
+                  print("Rapports AMMC:", error)
+              return parser.urls
+          with ThreadPoolExecutor(max_workers=4) as executor:
+              for urls in executor.map(report_page, range(6)):
+                  report_urls.update(urls)
+          report_index = previous.get("financial_reports", {})
+          for url in sorted(report_urls):
+              report_index[url] = {"url": url, "source": "AMMC", "discovered_at": report_index.get(url, {}).get("discovered_at", now)}
+          availability["AMMC - Etats financiers"] = {"ok": bool(report_urls), "count": len(report_urls)}
+
           debts = previous.get("net_debt", {})
 
           signals = previous.get("positive_signals", {})
@@ -358,7 +387,7 @@ jobs:
                       signals[issuer] = signal
 
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 2},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 2, "financial_reports": report_index},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
