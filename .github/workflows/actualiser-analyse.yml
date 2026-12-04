@@ -1,15 +1,11 @@
 name: Actualiser les publications pour Analyse
+# Mon Portfolio V36.2 — validation manuelle
 on:
-  schedule:
-    - cron: '30 8,12,17 * * 1-5'
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/actualiser-analyse.yml
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: actualiser-analyse
+  group: actualiser-analyse-v36-2
   cancel-in-progress: false
 jobs:
   publications:
@@ -18,8 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
-          fetch-depth: 0
+          persist-credentials: false
       - name: Installer pdftotext
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Lire les publications officielles
@@ -161,6 +156,7 @@ jobs:
                   print(f"{source}: {error}")
 
           from calendar import monthrange
+          from math import isfinite
           from concurrent.futures import ThreadPoolExecutor
           import re
           import subprocess
@@ -173,8 +169,8 @@ jobs:
           months = "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split()
           month_names = "|".join(months)
           date_pattern = r"(?:(\d{1,2})\s+)?(" + month_names + r")\s+(20\d{2})"
-          numeric = r"[−-]?\d+(?:[ .]\d{3})*(?:[,.]\d+)?"
-          unit_pattern = r"mmdh|mmad|mdh|m\s*mad|mds?\s*mad|milliards? de dirhams|millions? de dirhams"
+          numeric = r"[+−-]?\d+(?:[ .]\d{3})*(?:[,.]\d+)?"
+          unit_pattern = r"mmdh|mmad|m\s*dh|m\s*mad|mds?\s*mad|milliards? de dirhams|millions? de dirhams"
           money_pattern = rf"({numeric})\s*({unit_pattern})\b"
           debt_label = r"(?:endettement net|dette nette)(?: consolide[e]?)?"
           first_date = r"\s+(?:au|a fin)\s+" + date_pattern
@@ -189,14 +185,18 @@ jobs:
               number = raw.replace(" ", "").replace("−", "-")
               if "," in number:
                   number = number.replace(".", "").replace(",", ".")
-              elif re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+", number):
+              elif re.fullmatch(r"[+-]?\d{1,3}(?:\.\d{3})+", number):
                   number = number.replace(".", "")
-              return float(number) * (1000 if unit in ("mmdh", "md mad", "mds mad") or unit.startswith("milliard") else 1)
+              scale = 1000 if unit.replace(" ", "") in ("mmdh", "mdmad", "mdsmad") or unit.startswith("milliard") else 1
+              return float(number) * scale
 
           def date_iso(day, month, year):
               month = months.index(month) + 1
               year = int(year)
-              return datetime(year, month, int(day) if day else monthrange(year, month)[1]).date().isoformat()
+              try:
+                  return datetime(year, month, int(day) if day else monthrange(year, month)[1]).date().isoformat()
+              except ValueError:
+                  return None
 
           def extract_debt(document, url):
               matches = set()
@@ -210,7 +210,7 @@ jobs:
                   candidates.append((current, unit, day, month, year, positive_cash, prior, old_unit, old_day, old_month, old_year))
               for current, unit, day, month, year, positive_cash, prior, old_unit, old_day, old_month, old_year in candidates:
                   dates = date_iso(day, month, year), date_iso(old_day, old_month, old_year)
-                  if dates[1] < dates[0] <= now[:10]:
+                  if all(dates) and dates[1] < dates[0] <= now[:10]:
                       previous_amount = amount(prior, old_unit)
                       matches.add((*dates, amount(current, unit), -abs(previous_amount) if positive_cash else previous_amount))
               if len(matches) != 1:
@@ -281,7 +281,7 @@ jobs:
                   report_urls.update(urls)
           report_index = previous.get("financial_reports", {})
           for url in sorted(report_urls):
-              report_index[url] = {"url": url, "source": "AMMC", "discovered_at": report_index.get(url, {}).get("discovered_at", now)}
+              report_index.setdefault(url, {"url": url, "source": "AMMC", "discovered_at": now})
           availability["AMMC - Etats financiers"] = {"ok": bool(report_urls), "count": len(report_urls)}
 
           debts = previous.get("net_debt", {})
@@ -310,6 +310,32 @@ jobs:
                           return {"kind": kind, "percent": percent, "published_on": publication, "url": pdf}
               return None
 
+          def financial_number(value):
+              return type(value) in (int, float) and isfinite(value)
+
+          def approved_value(approval, candidates):
+              if not isinstance(approval, dict):
+                  return None
+              chosen, approved = approval.get("value"), approval.get("candidates")
+              if (financial_number(chosen) and isinstance(approved, list)
+                      and all(financial_number(item) for item in approved)
+                      and set(approved) == candidates and chosen in candidates):
+                  return chosen
+              return None
+
+          def merge_fundamental_metric(prior, observed):
+              if prior.get("verified") is not True:
+                  return observed
+              kept = dict(prior)
+              candidates = set(kept.get("divergent_percentages", []))
+              if candidates or kept["percent"] != observed["percent"]:
+                  candidates.update((kept["percent"], observed["percent"]))
+                  if approved_value(kept.get("conflict_validation"), candidates) == kept["percent"]:
+                      kept.pop("divergent_percentages", None)
+                  else:
+                      kept["divergent_percentages"] = sorted(candidates)
+              return kept
+
           fundamental = previous.get("fundamental_signals", {})
           # Verified baseline from AMMC issuer publications, retained across refreshes.
           for issuer, publication, filename, values in [
@@ -319,7 +345,10 @@ jobs:
               url = "https://www.ammc.ma/sites/default/files/" + filename
               existing = fundamental.get(issuer, [])
               for kind, value in values.items():
-                  existing = [x for x in existing if not (x["kind"] == kind and x["url"] == url and x["period"] == "9 mois 2026")]
+                  seed_key = (kind, "9 mois 2026", url)
+                  if any((x["kind"], x["period"], x["url"]) == seed_key and x.get("verified") is True for x in existing):
+                      continue
+                  existing = [x for x in existing if (x["kind"], x["period"], x["url"]) != seed_key]
                   existing.append({"kind": kind, "percent": value, "period": "9 mois 2026", "published_on": publication, "url": url, "verified": True, "metric": "RNPG" if kind == "earnings" else "PNB consolide"})
               fundamental[issuer] = existing
           processed = set(previous.get("fundamental_processed", [])) if previous.get("fundamental_parser_version") == 3 else set()
@@ -382,7 +411,7 @@ jobs:
                           raw, money_unit, day, month, year = groups
                           value = amount(raw, money_unit)
                       period = date_iso(day, month, year)
-                      if period <= now[:10]:
+                      if period and period <= now[:10]:
                           matches.add((period, value))
                   for period in {p for p, v in matches}:
                       values = {v for p, v in matches if p == period}
@@ -429,6 +458,8 @@ jobs:
                       pdfs = PdfLinks(url)
                       pdfs.feed(official_bytes(url, 2_000_000).decode("utf-8", errors="replace"))
                       candidates = sorted(pdfs.urls)[:3]
+                  if not candidates:
+                      return issuer, None, None, [], None, []
                   debt = signal = None
                   metrics = []
                   banking = []
@@ -470,11 +501,18 @@ jobs:
                       processed.add(completed_url)
                   if metrics:
                       existing = fundamental.get(issuer, [])
-                      merged = {(x["kind"], x["period"], x["url"]): x for x in existing + metrics}
+                      merged = {(x["kind"], x["period"], x["url"]): x for x in existing}
+                      for metric in metrics:
+                          key = (metric["kind"], metric["period"], metric["url"])
+                          merged[key] = merge_fundamental_metric(merged.get(key, {}), metric)
                       fundamental[issuer] = list(merged.values())
                   if debt and debt["date"] > debts.get(issuer, {}).get("date", ""):
                       debts[issuer] = debt
-                  if signal and signal["published_on"] > signals.get(issuer, {}).get("published_on", ""):
+                  blocked = {(x["kind"], x["url"]) for x in fundamental.get(issuer, []) if x.get("divergent_percentages")}
+                  saved_signal = signals.get(issuer, {})
+                  if (saved_signal.get("kind"), saved_signal.get("url")) in blocked:
+                      signals.pop(issuer, None)
+                  if signal and (signal["kind"], signal["url"]) not in blocked and signal["published_on"] > signals.get(issuer, {}).get("published_on", ""):
                       signals[issuer] = signal
 
           # Read bank reports independently of press releases; do not invent publication dates.
@@ -521,18 +559,58 @@ jobs:
               for result in executor.map(index_portfolio_report, sorted(report_index)):
                   if result:
                       url, issuer, pdfs = result
-                      report_index[url].update({"issuer": issuer, "pdf_urls": pdfs, "pdf_links_checked_at": now})
+                      if pdfs:
+                          report_index[url].update({"issuer": issuer, "pdf_urls": pdfs, "pdf_links_checked_at": now})
 
-          # Preserve verified consolidated corporate reports for the diagnostic.
+          def seed_verified_report(reports, issuer, seed):
+              entries = reports.setdefault(issuer, [])
+              for index, item in enumerate(entries):
+                  if (item["period_end"], item["url"]) == (seed["period_end"], seed["url"]):
+                      break
+              else:
+                  index, item = len(entries), {}
+              merged = {**seed, **item}
+              automatic = set(item.get("automatic_fields", []))
+              verified = set(item.get("verified_fields", []))
+              if item.get("verified") is True:
+                  verified.update(field for field, value in item.items() if financial_number(value))
+              conflicts = {field: set(values) for field, values in item.get("extraction_conflicts", {}).items()}
+              for field, reference in seed.items():
+                  if not financial_number(reference) or field in verified:
+                      continue
+                  previous_value = item.get(field)
+                  if field in conflicts or (financial_number(previous_value) and previous_value != reference):
+                      candidates = conflicts.setdefault(field, set())
+                      candidates.add(reference)
+                      if financial_number(previous_value):
+                          candidates.add(previous_value)
+                      merged.pop(field, None)
+                      automatic.discard(field)
+                      continue
+                  merged[field] = reference
+                  verified.add(field)
+              merged["verified_fields"] = sorted(verified)
+              if "automatic_fields" in item:
+                  merged["automatic_fields"] = sorted(automatic - verified)
+              if conflicts:
+                  merged["extraction_conflicts"] = {field: sorted(values) for field, values in sorted(conflicts.items())}
+                  warnings = item.get("warnings", [])
+                  merged["warnings"] = list(dict.fromkeys(warnings + [
+                      "Valeurs divergentes à vérifier : " + field for field in sorted(conflicts)
+                  ]))
+              if index == len(entries):
+                  entries.append(merged)
+              else:
+                  entries[index] = merged
+
+          # Seed the previously verified consolidated figures with field-level provenance.
           corporate_reports = previous.get("corporate_reports", {})
           baseline = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
                       "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf",
                       "revenue": 2532.218920, "ebitda": 634, "operating_income": 402.543406,
                       "net_income": 252.460278, "operating_cash_flow": 770.812676,
                       "capex": 875.042003, "net_debt": 4858, "equity": 2961.051612}
-          existing = corporate_reports.get("AKDITAL", [])
-          if not any(x.get("period_end") == baseline["period_end"] and x.get("url") == baseline["url"] for x in existing):
-              corporate_reports["AKDITAL"] = existing + [baseline]
+          seed_verified_report(corporate_reports, "AKDITAL", baseline)
 
           # Verified Marsa Maroc S1 2026: AMMC report, consolidated statements pp. 31-33.
           marsa = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
@@ -540,27 +618,21 @@ jobs:
                    "revenue": 3214.272, "ebitda": 1873, "operating_income": 1570.706,
                    "net_income": 975.749, "operating_cash_flow": 803.717,
                    "capex": 603.744, "net_debt": -1138, "equity": 4559.758}
-          existing = corporate_reports.get("MARSA MAROC", [])
-          if not any(x.get("period_end") == marsa["period_end"] and x.get("url") == marsa["url"] for x in existing):
-              corporate_reports["MARSA MAROC"] = existing + [marsa]
+          seed_verified_report(corporate_reports, "MARSA MAROC", marsa)
 
           # IAM consolidated S1 2026: accounting cash flow and acquisitions, not management KPIs.
           iam = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
                  "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
                  "revenue": 19009, "ebitda": 9543, "operating_income": 5687,
                  "net_income": 3030, "operating_cash_flow": 5511, "capex": 4725, "equity": 23396}
-          existing = corporate_reports.get("ITISSALAT AL MAGHRIB", [])
-          if not any(x.get("period_end") == iam["period_end"] and x.get("url") == iam["url"] for x in existing):
-              corporate_reports["ITISSALAT AL MAGHRIB"] = existing + [iam]
+          seed_verified_report(corporate_reports, "ITISSALAT AL MAGHRIB", iam)
 
           # TotalEnergies: consolidated IFRS statement, S1 2026; partial verified transcription.
           total = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
                    "url": "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf",
                    "revenue": 8627.940, "operating_income": 435.138,
                    "net_income": 284.955, "operating_cash_flow": 319.557, "equity": 1468.318}
-          existing = corporate_reports.get("TOTALENERGIES MAROC", [])
-          if not any(x.get("period_end") == total["period_end"] and x.get("url") == total["url"] for x in existing):
-              corporate_reports["TOTALENERGIES MAROC"] = existing + [total]
+          seed_verified_report(corporate_reports, "TOTALENERGIES MAROC", total)
 
           # Verified Vicenne S1 2026: consolidated statements, PDF pages 4, 14-17.
           vicenne = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
@@ -573,9 +645,7 @@ jobs:
                      "warnings": ["Marge brute : 239 MDH dans le tableau, 233 MDH dans le texte ; à vérifier.",
                                   "Flux opérationnels faibles par rapport au résultat net.",
                                   "Dette nette annoncée hors leasing."]}
-          existing = corporate_reports.get("VICENNE", [])
-          if not any(x.get("period_end") == vicenne["period_end"] and x.get("url") == vicenne["url"] for x in existing):
-              corporate_reports["VICENNE"] = existing + [vicenne]
+          seed_verified_report(corporate_reports, "VICENNE", vicenne)
 
           # Conservative extraction: only explicitly consolidated, dated, single-value statements.
           def extract_corporate(document, pdf):
@@ -596,7 +666,7 @@ jobs:
                   for match in re.finditer(pattern, plain):
                       raw, unit, day, month, year = match.groups()
                       period = date_iso(day, month, year)
-                      if period <= now[:10] and period[5:] in ("06-30", "12-31"):
+                      if period and period <= now[:10] and period[5:] in ("06-30", "12-31"):
                           grouped.setdefault(period, {}).setdefault(kind, set()).add(amount(raw, unit))
               # Read explicitly dated, consolidated tables with a declared monetary unit.
               for page in document.split("\f"):
@@ -627,7 +697,7 @@ jobs:
                       if len(iso) == 2:
                           dates.append(tuple(y+"-"+md for y,md in iso))
                       words = re.findall(r"\b(30|31)\s+(juin|decembre)\s+(20\d{2})\b", normalized(line))
-                      if len(words) == 2:
+                      if len(words) == 2 and all((d, m) in (("30", "juin"), ("31", "decembre")) for d, m, y in words):
                           dates.append(tuple(y+"-"+("06" if m=="juin" else "12")+"-"+d for d,m,y in words))
                   if len(set(dates)) != 1:
                       continue
@@ -699,7 +769,66 @@ jobs:
                   results.append(report)
               return results
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 10 else set()
+          def usable_metric(report, field):
+              if field in report.get("extraction_conflicts", {}):
+                  return None
+              value = report.get(field)
+              if type(value) in (int, float) and isfinite(value):
+                  return value
+              return None
+
+          def merge_corporate_report(old, extracted):
+              merged = {**old, **extracted}
+              verified = set(old.get("verified_fields", []))
+              if old.get("verified") is True:
+                  verified.update(key for key, value in old.items() if financial_number(value))
+              automatic = set(old.get("automatic_fields", [])) - verified
+              conflicts = {key: set(values) for key, values in old.get("extraction_conflicts", {}).items()}
+              for field, values in extracted.get("extraction_conflicts", {}).items():
+                  conflicts.setdefault(field, set()).update(values)
+              for field in automatic - extracted.keys():
+                  merged.pop(field, None)
+              for field, value in extracted.items():
+                  if not financial_number(value):
+                      continue
+                  if field in conflicts:
+                      conflicts[field].add(value)
+                  if field not in verified:
+                      automatic.add(field)
+                      continue
+                  if financial_number(old.get(field)) and old[field] != value:
+                      conflicts.setdefault(field, set()).update((old[field], value))
+
+              for field in verified:
+                  if field in old:
+                      merged[field] = old[field]
+
+              validations = old.get("conflict_validations", {})
+              for field, candidates in list(conflicts.items()):
+                  if field in verified and financial_number(old.get(field)):
+                      candidates.add(old[field])
+                  chosen = approved_value(validations.get(field), candidates)
+                  if chosen is not None and (field not in verified or chosen == old.get(field)):
+                      merged[field] = chosen
+                      verified.add(field)
+                      del conflicts[field]
+              for field in conflicts.keys() - verified:
+                  merged.pop(field, None)
+              merged["verified_fields"] = sorted(verified)
+              merged["automatic_fields"] = sorted((automatic - verified).intersection(merged))
+              warnings = [w for w in old.get("warnings", []) if not w.startswith("Valeurs divergentes à vérifier : ")]
+              if conflicts:
+                  merged["extraction_conflicts"] = {field: sorted(values) for field, values in sorted(conflicts.items())}
+                  warnings.extend("Valeurs divergentes à vérifier : " + field for field in sorted(conflicts))
+              else:
+                  merged.pop("extraction_conflicts", None)
+              if warnings:
+                  merged["warnings"] = list(dict.fromkeys(warnings))
+              else:
+                  merged.pop("warnings", None)
+              return merged
+
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 13 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -721,24 +850,22 @@ jobs:
                       "issuer": issuer, "checked_at": now,
                       "status": "extracted" if ok and reports and not any(x.get("extraction_conflicts") for x in reports) else "review_required" if ok else "download_or_read_error",
                       "report_count": len(reports),
-                      "fields": sorted({key for report in reports for key in report if key not in ("period_end", "scope", "unit", "url")})
+                      "fields": sorted({key for report in reports for key, value in report.items() if financial_number(value)})
                   }
                   print("Extraction entreprise:", issuer, pdf, "rapports:", len(reports), "lecture:", ok)
-                  if ok and reports and not any(x.get("extraction_conflicts") for x in reports):
-                      corporate_done.add(pdf)
                   if reports:
                       existing = corporate_reports.get(issuer, [])
                       merged = {(x["period_end"], x["url"]): x for x in existing}
                       for report in reports:
                           k = (report["period_end"], report["url"])
                           old_report = merged.get(k, {})
-                          merged[k] = {**report, **old_report}
-                          warnings = list(dict.fromkeys(old_report.get("warnings", []) + report.get("warnings", [])))
-                          if warnings:
-                              merged[k]["warnings"] = warnings
-                          if report.get("extraction_conflicts"):
-                              merged[k]["extraction_conflicts"] = report["extraction_conflicts"]
+                          merged[k] = merge_corporate_report(old_report, report)
                       corporate_reports[issuer] = list(merged.values())
+                      needs_review = any(item.get("extraction_conflicts") for item in merged.values() if item["url"] == pdf)
+                      if needs_review:
+                          corporate_import_status[pdf]["status"] = "review_required"
+                      elif ok:
+                          corporate_done.add(pdf)
 
           # Compare like-for-like consolidated periods; never infer missing values.
           corporate_comparisons = {}
@@ -754,16 +881,18 @@ jobs:
                   prior_period = str(int(period[:4])-1) + period[4:]
                   prior = by_period.get(prior_period, [])
                   for field in ("revenue", "ebitda", "operating_income", "net_income", "net_income_group", "operating_cash_flow", "capex", "net_debt", "equity"):
-                      cv = {x[field] for x in current if isinstance(x.get(field), (int, float))}
-                      pv = {x[field] for x in prior if isinstance(x.get(field), (int, float))}
+                      if any(field in x.get("extraction_conflicts", {}) for x in current + prior):
+                          continue
+                      cv = {v for x in current if (v := usable_metric(x, field)) is not None}
+                      pv = {v for x in prior if (v := usable_metric(x, field)) is not None}
                       if len(cv) != 1 or len(pv) != 1:
                           continue
                       c, p = next(iter(cv)), next(iter(pv))
                       comparisons.append({"metric": field, "period_end": period, "prior_period_end": prior_period,
                                           "current": c, "prior": p, "change": round(c-p, 6),
                                           "percent": round((c-p)/p*100, 2) if p > 0 and c >= 0 else None,
-                                          "current_sources": sorted({x["url"] for x in current if x.get(field) == c and x.get("url")}),
-                                          "prior_sources": sorted({x["url"] for x in prior if x.get(field) == p and x.get("url")})})
+                                          "current_sources": sorted({x["url"] for x in current if usable_metric(x, field) == c and x.get("url")}),
+                                          "prior_sources": sorted({x["url"] for x in prior if usable_metric(x, field) == p and x.get("url")})})
               corporate_comparisons[issuer] = comparisons
 
           # Ratios computed only from compatible values in the same report.
@@ -774,8 +903,7 @@ jobs:
                   if report.get("scope") != "consolidated" or report.get("unit") != "M DH":
                       continue
                   def val(key):
-                      v = report.get(key)
-                      return v if isinstance(v, (int, float)) else None
+                      return usable_metric(report, key)
                   ratios = {}
                   revenue, earnings, ebitda = val("revenue"), val("net_income"), val("ebitda")
                   debt, equity = val("net_debt"), val("equity")
@@ -807,8 +935,8 @@ jobs:
                   if metric == "net_debt" and item["change"] > 0 and item["current"] > 0:
                       alerts.append({"code": "net_debt_increase", "severity": "watch", **item})
               for report in reports:
-                  cfo = report.get("operating_cash_flow")
-                  earnings = report.get("net_income")
+                  cfo = usable_metric(report, "operating_cash_flow")
+                  earnings = usable_metric(report, "net_income")
                   if isinstance(cfo, (int, float)) and cfo < 0:
                       alerts.append({"code": "negative_operating_cash_flow", "severity": "high",
                                      "period_end": report["period_end"], "value": cfo, "url": report["url"]})
@@ -830,7 +958,7 @@ jobs:
               for report in reports:
                   if report.get("scope") != "consolidated" or report.get("unit") != "M DH":
                       continue
-                  present = [k for k in expected_fields if isinstance(report.get(k), (int, float))]
+                  present = [k for k in expected_fields if usable_metric(report, k) is not None]
                   missing = [k for k in expected_fields if k not in present]
                   output.append({"period_end": report.get("period_end"), "url": report.get("url"),
                                  "present": present, "missing": missing,
@@ -841,23 +969,18 @@ jobs:
 
           # Manually checked official AKDITAL report, p. 4; publication date not inferred.
           verified_report_metrics = previous.get("verified_report_metrics", {})
-          verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
+          akdital_metrics = verified_report_metrics.setdefault("AKDITAL", [])
+          if not any(x.get("kind") == "earnings" and x.get("period") == "S1 2026"
+                     and x.get("url", "").endswith("/Akdital_RFS_S1_26.pdf") for x in akdital_metrics):
+              akdital_metrics.extend([{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}])
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 10, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 13, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
-      - name: Publier le résultat
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add publications-analyse.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Actualiser les publications de l’analyse"
-          git fetch origin main
-          if ! git rebase origin/main; then
-            git rebase --abort
-            echo "::error::Publications modifiées pendant le calcul. Relancer sur main à jour, sans écraser les données."
-            exit 1
-          fi
-          git push origin HEAD:main
+      - name: Joindre le JSON au résultat de l’analyse
+        uses: actions/upload-artifact@v4
+        with:
+          name: publications-analyse-v36-2
+          path: publications-analyse.json
+          if-no-files-found: error
