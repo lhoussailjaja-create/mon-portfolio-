@@ -887,6 +887,20 @@ jobs:
                       corporate_reports[issuer] = list(merged.values())
 
           # Compare like-for-like consolidated periods; never infer missing values.
+          # Audited annual VICENNE figures; consolidated net income differs from group share.
+          annual_url = "https://www.ammc.ma/sites/default/files/Vicenne_RFA_2025.pdf"
+          annual_rows = corporate_reports.setdefault("VICENNE", [])
+          annual = next((r for r in annual_rows if r.get("period_end") == "2025-12-31" and r.get("url") == annual_url and r.get("scope") == "consolidated"), None)
+          if annual is None:
+              annual = {"period_end": "2025-12-31", "scope": "consolidated", "unit": "M DH", "url": annual_url}
+              annual_rows.append(annual)
+          for field, value, page in [("net_income", 144.201970, 116), ("equity", 1244.927996, 116), ("net_income_group", 144.284126, 115), ("equity_group", 1244.927996, 115)]:
+              if annual.get(field) is None:
+                  annual[field] = value
+              elif annual[field] != value:
+                  annual.setdefault("extraction_conflicts", {})[field] = sorted(set(annual.get("extraction_conflicts", {}).get(field, []) + [annual[field], value]))
+              annual.setdefault("verified_fields", {})[field] = {"value": value, "page": page, "url": annual_url, "unit": "M DH"}
+
           corporate_comparisons = {}
           for issuer, reports in corporate_reports.items():
               by_period = {}
