@@ -1001,6 +1001,23 @@ jobs:
                                       "status": "available" if enough else "insufficient_data"})
               corporate_sector_benchmark[issuer] = results
 
+          # Link existing market feed without treating external ratios as verified fundamentals.
+          corporate_market = {}
+          market_file = Path("opportunites-marche.json")
+          market_data = json.loads(market_file.read_text()) if market_file.exists() else {}
+          issuer_symbols = {"AKDITAL": "AKT", "ITISSALAT AL MAGHRIB": "IAM", "MARSA MAROC": "MSA", "VICENNE": "VCN", "TOTALENERGIES MARKETING MAROC": "TMA"}
+          for issuer, symbol in issuer_symbols.items():
+              matches = [row for row in market_data.get("rows", []) if row.get("symbol") == symbol]
+              if len(matches) != 1:
+                  continue
+              row = matches[0]
+              corporate_market[issuer] = {"symbol": symbol, "price": row.get("price"),
+                  "price_date": market_data.get("date"), "quote_url": row.get("quote_url"),
+                  "external_eps": row.get("eps"), "external_per": row.get("per"),
+                  "external_ratio_year": row.get("year"), "ratio_url": row.get("ratio_url"),
+                  "external_ratios_verified": False, "feed_ratios_available": market_data.get("ratios_available"),
+                  "verified_per": None, "verified_pb": None, "verified_dividend_yield": None}
+
           # Explainable alerts, not investment recommendations.
           corporate_alerts = {}
           for issuer, reports in corporate_reports.items():
@@ -1089,7 +1106,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 11, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "corporate_freshness": corporate_freshness, "corporate_history": corporate_history, "corporate_sector_benchmark": corporate_sector_benchmark},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 11, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "corporate_freshness": corporate_freshness, "corporate_history": corporate_history, "corporate_sector_benchmark": corporate_sector_benchmark, "corporate_market": corporate_market},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
