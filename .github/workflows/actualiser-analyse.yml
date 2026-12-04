@@ -645,6 +645,17 @@ jobs:
                       "financing_debt": r"dettes de financement",
                       "operating_cash_flow": r"flux net de tresorerie lie aux activites operationnelles|flux nets de tresorerie lies aux activites operationnelles"
                   })
+                  # AKDITAL: issuer-specific labels confirmed in its S1 2026 consolidated statements.
+                  if "Akdital_RFS_S1_26.pdf" in str(pdf):
+                      if "compte de resultat consolide" in heading:
+                          table_labels["net_income_group"] += r"|resultat de l['’]exercice"
+                          table_labels["net_income"] += r"|resultat net de l['’]ensemble consolide"
+                          table_labels["operating_income"] += r"|resultat d['’]exploitation \(iii=i\+ii\)"
+                      if "bilan actif" in heading:
+                          table_labels["cash_assets"] = r"tresorerie\s*-\s*actif"
+                          table_labels["equity"] += r"|capitaux propres de l['’]ensemble consolide"
+                      if "tableau de flux de tresorerie consolide" in heading:
+                          table_labels["operating_cash_flow"] += r"|flux net genere par l['’]activite"
                   for line in lines:
                       cells = re.split(r"\s{2,}", line.strip())
                       # Only discard explicitly marked trailing percentage columns.
@@ -688,7 +699,7 @@ jobs:
                   results.append(report)
               return results
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 9 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 10 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -832,7 +843,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 9, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 10, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
