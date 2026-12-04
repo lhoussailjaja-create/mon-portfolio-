@@ -506,11 +506,22 @@ jobs:
                       url, issuer, pdfs = result
                       report_index[url].update({"issuer": issuer, "pdf_urls": pdfs, "pdf_links_checked_at": now})
 
+          # Preserve verified consolidated corporate reports for the diagnostic.
+          corporate_reports = previous.get("corporate_reports", {})
+          baseline = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
+                      "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf",
+                      "revenue": 2532.218920, "ebitda": 634, "operating_income": 402.543406,
+                      "net_income": 252.460278, "operating_cash_flow": 770.812676,
+                      "capex": 875.042003, "net_debt": 4858, "equity": 2961.051612}
+          existing = corporate_reports.get("AKDITAL", [])
+          if not any(x.get("period_end") == baseline["period_end"] and x.get("url") == baseline["url"] for x in existing):
+              corporate_reports["AKDITAL"] = existing + [baseline]
+
           # Manually checked official AKDITAL report, p. 4; publication date not inferred.
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
