@@ -264,6 +264,35 @@ jobs:
                           return {"kind": kind, "percent": percent, "published_on": publication, "url": pdf}
               return None
 
+          fundamental = previous.get("fundamental_signals", {})
+          processed = set(previous.get("fundamental_processed", []))
+
+          def extract_fundamental(document, pdf, publication, title):
+              plain = normalized(document)
+              # Accept only explicitly identified reporting periods.
+              periods = set(re.findall(r"\b(?:neuf|9) (?:premiers )?mois (?:de l['’]annee )?(20\d{2})\b", plain))
+              if len(periods) != 1:
+                  return []
+              period = "9 mois " + next(iter(periods))
+              results = []
+              for kind, metric in {"earnings": r"resultat net(?: consolide| part du groupe)", "revenue": r"(?:chiffre d['’]affaires consolide|produit net bancaire(?: consolide)?)"}.items():
+                  pattern = metric + r"[^.!?;%]{0,90}?\ben (hausse|progression|croissance|baisse|recul|diminution) de\s+([+−-]?\d+(?:[,.]\d+)?)\s*%"
+                  matches = set()
+                  for match in re.finditer(pattern, plain):
+                      if re.search(r"attendu|prevu|objectif|pro forma|proforma|trimestre", match.group(0)):
+                          continue
+                      value = float(match.group(2).replace(",", ".").replace("−", "-"))
+                      if value < 0:
+                          continue
+                      matches.add(-value if match.group(1) in ("baisse", "recul", "diminution") else value)
+                  # Require the metric sentence itself to identify the nine-month period.
+                  if len(matches) == 1:
+                      for match in re.finditer(pattern, plain):
+                          if re.search(r"(?:neuf|9) (?:premiers )?mois", match.group(0)):
+                              results.append({"kind": kind, "percent": matches.pop(), "period": period, "published_on": publication, "url": pdf})
+                              break
+              return results
+
           def collect_metrics(task):
               issuer, article = task
               try:
@@ -275,6 +304,7 @@ jobs:
                       pdfs.feed(official_bytes(url, 2_000_000).decode("utf-8", errors="replace"))
                       candidates = sorted(pdfs.urls)[:3]
                   debt = signal = None
+                  metrics = []
                   for pdf in candidates:
                       data = official_bytes(pdf, 10_000_000)
                       document = subprocess.check_output(
@@ -282,12 +312,11 @@ jobs:
                       ).decode("utf-8")
                       debt = debt or extract_debt(document, pdf)
                       signal = signal or extract_signal(document, pdf, article["published_on"])
-                      if debt and signal:
-                          break
-                  return issuer, debt, signal
+                      metrics.extend(extract_fundamental(document, pdf, article["published_on"], article["title"]))
+                  return issuer, debt, signal, metrics, article["url"]
               except (OSError, ValueError, subprocess.SubprocessError) as error:
                   print(f"Publication financière {issuer}: {error}")
-              return issuer, None, None
+              return issuer, None, None, [], None
 
           from datetime import timedelta
           oldest_signal = (datetime.now(timezone.utc).date() - timedelta(days=30)).isoformat()
@@ -297,19 +326,26 @@ jobs:
               issuer = issuers.get(issuer_key(re.split(r" +[-–—] +", title, maxsplit=1)[0]))
               publication = article.get("published_on", "")
               if (issuer and article["source"] == "AMMC" and (publication > debts.get(issuer, {}).get("date", "")
-                           or publication >= oldest_signal and publication > signals.get(issuer, {}).get("published_on", ""))
+                           or publication >= oldest_signal and publication > signals.get(issuer, {}).get("published_on", "")
+                           or publication >= oldest_signal and article["url"] not in processed)
                       and re.search(r"indicateurs|resultats financiers|rapport financier", normalized(title))):
                   tasks.append((issuer, article))
 
           with ThreadPoolExecutor(max_workers=8) as executor:
-              for issuer, debt, signal in executor.map(collect_metrics, tasks[:36]):
+              for issuer, debt, signal, metrics, completed_url in executor.map(collect_metrics, tasks[:36]):
+                  if completed_url:
+                      processed.add(completed_url)
+                  if metrics:
+                      existing = fundamental.get(issuer, [])
+                      merged = {(x["kind"], x["period"], x["url"]): x for x in existing + metrics}
+                      fundamental[issuer] = list(merged.values())
                   if debt and debt["date"] > debts.get(issuer, {}).get("date", ""):
                       debts[issuer] = debt
                   if signal and signal["published_on"] > signals.get(issuer, {}).get("published_on", ""):
                       signals[issuer] = signal
 
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed)},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
