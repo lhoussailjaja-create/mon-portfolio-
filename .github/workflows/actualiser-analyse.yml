@@ -995,12 +995,21 @@ jobs:
               for report in reports:
                   if report.get("scope") != "consolidated" or report.get("unit") != "M DH":
                       continue
-                  present = [k for k in expected_fields if isinstance(report.get(k), (int, float))]
+                  import math
+                  conflicts = report.get("extraction_conflicts", {})
+                  present = [k for k in expected_fields if type(report.get(k)) in (int, float) and math.isfinite(report[k])]
                   missing = [k for k in expected_fields if k not in present]
+                  usable = [k for k in present if k not in conflicts]
+                  verified = [k for k in usable if isinstance(report.get("verified_fields", {}).get(k), dict) and report["verified_fields"][k].get("value") == report[k] and report["verified_fields"][k].get("url")]
+                  review = bool(report.get("warnings") or conflicts)
+                  status = "review" if review else "incomplete" if missing else "complete"
                   output.append({"period_end": report.get("period_end"), "url": report.get("url"),
-                                 "present": present, "missing": missing,
+                                 "present": present, "missing": missing, "usable": usable,
+                                 "conflicting_fields": sorted(conflicts), "verified_fields": verified,
                                  "completeness_pct": round(100*len(present)/len(expected_fields), 1),
-                                 "review_required": bool(report.get("warnings")),
+                                 "usable_pct": round(100*len(usable)/len(expected_fields), 1),
+                                 "verified_pct": round(100*len(verified)/len(expected_fields), 1),
+                                 "status": status, "review_required": review,
                                  "checked_at": now})
               corporate_quality[issuer] = output
 
