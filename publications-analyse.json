@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-04T10:27:23+00:00",
-  "last_success_at": "2026-12-04T10:27:23+00:00",
+  "checked_at": "2026-12-04T10:28:17+00:00",
+  "last_success_at": "2026-12-04T10:28:17+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -848,7 +848,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T10:27:23+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:28:17+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/alliances-darna-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/alliances-darna-rfs-juin-2026",
@@ -908,7 +908,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/BCP_S1_26_0.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T10:27:23+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:28:17+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bmci-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bmci-rfs-juin-2026",
@@ -938,7 +938,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/CIH_Bank_S1_26_0.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T10:27:23+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:28:17+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ciments-du-maroc-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ciments-du-maroc-rfs-juin-2026",
@@ -1088,7 +1088,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T10:27:23+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:28:17+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/marsa-maroc-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/marsa-maroc-rfs-juin-2026",
@@ -1098,7 +1098,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T10:27:23+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:28:17+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/microdata-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/microdata-rfs-juin-2026",
@@ -1253,7 +1253,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T10:27:23+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:28:17+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/unimer-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/unimer-rfs-juin-2026",
@@ -1268,7 +1268,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T10:27:23+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:28:17+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafa-assurance-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafa-assurance-rfs-juin-2026",
@@ -1326,6 +1326,13 @@
         "operating_cash_flow": 770.812676,
         "capex": 875.042003,
         "equity": 2961.051612
+      },
+      {
+        "period_end": "2025-06-30",
+        "scope": "consolidated",
+        "unit": "M DH",
+        "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf",
+        "revenue": 2093.3361259999997
       }
     ],
     "MARSA MAROC": [
@@ -1350,13 +1357,30 @@
         "scope": "consolidated",
         "unit": "M DH",
         "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+        "operating_income": 5687,
+        "receivables": 10107.0,
+        "extraction_conflicts": {
+          "revenue": [
+            0.019008999999999998,
+            19009.0
+          ]
+        },
+        "warnings": [
+          "Valeurs divergentes à vérifier : revenue"
+        ],
         "revenue": 19009,
         "ebitda": 9543,
-        "operating_income": 5687,
         "net_income": 3030,
         "operating_cash_flow": 5511,
         "capex": 4725,
         "equity": 23396
+      },
+      {
+        "period_end": "2025-06-30",
+        "scope": "consolidated",
+        "unit": "M DH",
+        "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+        "revenue": 18041.0
       }
     ],
     "TOTALENERGIES MAROC": [
@@ -1400,48 +1424,54 @@
   "corporate_reports_done": [
     "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf"
   ],
-  "corporate_parser_version": 6,
+  "corporate_parser_version": 7,
   "corporate_attempts": {
-    "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf": "2026-12-04T10:21:00+00:00",
-    "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "2026-12-04T10:27:23+00:00",
-    "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf": "2026-12-04T10:27:23+00:00",
-    "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf": "2026-12-04T10:27:23+00:00",
-    "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf": "2026-12-04T10:27:23+00:00"
+    "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf": "2026-12-04T10:28:17+00:00",
+    "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "2026-12-04T10:28:17+00:00",
+    "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf": "2026-12-04T10:28:17+00:00",
+    "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf": "2026-12-04T10:28:17+00:00",
+    "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf": "2026-12-04T10:28:17+00:00"
   },
   "corporate_import_status": {
     "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": {
       "issuer": "ITISSALAT AL MAGHRIB",
-      "checked_at": "2026-12-04T10:27:23+00:00",
+      "checked_at": "2026-12-04T10:28:17+00:00",
       "status": "review_required",
-      "report_count": 0,
-      "fields": []
+      "report_count": 2,
+      "fields": [
+        "extraction_conflicts",
+        "operating_income",
+        "receivables",
+        "revenue",
+        "warnings"
+      ]
     },
     "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf": {
       "issuer": "MARSA MAROC",
-      "checked_at": "2026-12-04T10:27:23+00:00",
+      "checked_at": "2026-12-04T10:28:17+00:00",
       "status": "review_required",
       "report_count": 0,
       "fields": []
     },
     "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf": {
       "issuer": "TOTALENERGIES MAROC",
-      "checked_at": "2026-12-04T10:27:23+00:00",
+      "checked_at": "2026-12-04T10:28:17+00:00",
       "status": "review_required",
       "report_count": 0,
       "fields": []
     },
     "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf": {
       "issuer": "VICENNE",
-      "checked_at": "2026-12-04T10:27:23+00:00",
+      "checked_at": "2026-12-04T10:28:17+00:00",
       "status": "review_required",
       "report_count": 0,
       "fields": []
     },
     "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf": {
       "issuer": "AKDITAL",
-      "checked_at": "2026-12-04T10:21:00+00:00",
+      "checked_at": "2026-12-04T10:28:17+00:00",
       "status": "extracted",
-      "report_count": 1,
+      "report_count": 2,
       "fields": [
         "financing_debt",
         "inventory",
@@ -1452,9 +1482,41 @@
     }
   },
   "corporate_comparisons": {
-    "AKDITAL": [],
+    "AKDITAL": [
+      {
+        "metric": "revenue",
+        "period_end": "2026-06-30",
+        "prior_period_end": "2025-06-30",
+        "current": 2532.21892,
+        "prior": 2093.3361259999997,
+        "change": 438.882794,
+        "percent": 20.97,
+        "current_sources": [
+          "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf"
+        ],
+        "prior_sources": [
+          "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf"
+        ]
+      }
+    ],
     "MARSA MAROC": [],
-    "ITISSALAT AL MAGHRIB": [],
+    "ITISSALAT AL MAGHRIB": [
+      {
+        "metric": "revenue",
+        "period_end": "2026-06-30",
+        "prior_period_end": "2025-06-30",
+        "current": 19009,
+        "prior": 18041.0,
+        "change": 968.0,
+        "percent": 5.37,
+        "current_sources": [
+          "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf"
+        ],
+        "prior_sources": [
+          "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf"
+        ]
+      }
+    ],
     "TOTALENERGIES MAROC": [],
     "VICENNE": []
   },
@@ -1513,7 +1575,15 @@
   "corporate_alerts": {
     "AKDITAL": [],
     "MARSA MAROC": [],
-    "ITISSALAT AL MAGHRIB": [],
+    "ITISSALAT AL MAGHRIB": [
+      {
+        "code": "report_warning",
+        "severity": "review",
+        "message": "Valeurs divergentes à vérifier : revenue",
+        "period_end": "2026-06-30",
+        "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf"
+      }
+    ],
     "TOTALENERGIES MAROC": [],
     "VICENNE": [
       {
@@ -1570,7 +1640,30 @@
         ],
         "completeness_pct": 83.3,
         "review_required": false,
-        "checked_at": "2026-12-04T10:27:23+00:00"
+        "checked_at": "2026-12-04T10:28:17+00:00"
+      },
+      {
+        "period_end": "2025-06-30",
+        "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf",
+        "present": [
+          "revenue"
+        ],
+        "missing": [
+          "ebitda",
+          "operating_income",
+          "net_income",
+          "net_income_group",
+          "operating_cash_flow",
+          "capex",
+          "net_debt",
+          "equity",
+          "inventory",
+          "receivables",
+          "cash"
+        ],
+        "completeness_pct": 8.3,
+        "review_required": false,
+        "checked_at": "2026-12-04T10:28:17+00:00"
       }
     ],
     "MARSA MAROC": [
@@ -1595,7 +1688,7 @@
         ],
         "completeness_pct": 66.7,
         "review_required": false,
-        "checked_at": "2026-12-04T10:27:23+00:00"
+        "checked_at": "2026-12-04T10:28:17+00:00"
       }
     ],
     "ITISSALAT AL MAGHRIB": [
@@ -1609,18 +1702,41 @@
           "net_income",
           "operating_cash_flow",
           "capex",
-          "equity"
+          "equity",
+          "receivables"
         ],
         "missing": [
           "net_income_group",
           "net_debt",
           "inventory",
+          "cash"
+        ],
+        "completeness_pct": 66.7,
+        "review_required": true,
+        "checked_at": "2026-12-04T10:28:17+00:00"
+      },
+      {
+        "period_end": "2025-06-30",
+        "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+        "present": [
+          "revenue"
+        ],
+        "missing": [
+          "ebitda",
+          "operating_income",
+          "net_income",
+          "net_income_group",
+          "operating_cash_flow",
+          "capex",
+          "net_debt",
+          "equity",
+          "inventory",
           "receivables",
           "cash"
         ],
-        "completeness_pct": 58.3,
+        "completeness_pct": 8.3,
         "review_required": false,
-        "checked_at": "2026-12-04T10:27:23+00:00"
+        "checked_at": "2026-12-04T10:28:17+00:00"
       }
     ],
     "TOTALENERGIES MAROC": [
@@ -1645,7 +1761,7 @@
         ],
         "completeness_pct": 41.7,
         "review_required": false,
-        "checked_at": "2026-12-04T10:27:23+00:00"
+        "checked_at": "2026-12-04T10:28:17+00:00"
       }
     ],
     "VICENNE": [
@@ -1670,7 +1786,7 @@
         ],
         "completeness_pct": 83.3,
         "review_required": true,
-        "checked_at": "2026-12-04T10:27:23+00:00"
+        "checked_at": "2026-12-04T10:28:17+00:00"
       }
     ]
   }
