@@ -658,11 +658,20 @@ jobs:
                               prior_column = 1 + periods.index(older)
                               prior_value = amount(cells[prior_column].strip(), "mdh") * scale
                               grouped.setdefault(older, {}).setdefault(kind,set()).add(prior_value)
-              return [{"period_end": period, "scope": "consolidated", "unit": "M DH", "url": pdf,
-                       **{kind: next(iter(values)) for kind, values in fields.items() if len(values) == 1}}
-                      for period, fields in grouped.items() if len(fields) >= 2 and all(len(v) == 1 for v in fields.values())]
+              results = []
+              for period, fields in grouped.items():
+                  clean = {kind: next(iter(values)) for kind, values in fields.items() if len(values) == 1}
+                  conflicts = {kind: sorted(values) for kind, values in fields.items() if len(values) > 1}
+                  if not clean and not conflicts:
+                      continue
+                  report = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": pdf, **clean}
+                  if conflicts:
+                      report["extraction_conflicts"] = conflicts
+                      report["warnings"] = ["Valeurs divergentes à vérifier : " + kind for kind in conflicts]
+                  results.append(report)
+              return results
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 6 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 7 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -682,19 +691,25 @@ jobs:
                   corporate_attempts[pdf] = now
                   corporate_import_status[pdf] = {
                       "issuer": issuer, "checked_at": now,
-                      "status": "extracted" if ok and reports else "review_required" if ok else "download_or_read_error",
+                      "status": "extracted" if ok and reports and not any(x.get("extraction_conflicts") for x in reports) else "review_required" if ok else "download_or_read_error",
                       "report_count": len(reports),
                       "fields": sorted({key for report in reports for key in report if key not in ("period_end", "scope", "unit", "url")})
                   }
                   print("Extraction entreprise:", issuer, pdf, "rapports:", len(reports), "lecture:", ok)
-                  if ok and reports:
+                  if ok and reports and not any(x.get("extraction_conflicts") for x in reports):
                       corporate_done.add(pdf)
                   if reports:
                       existing = corporate_reports.get(issuer, [])
                       merged = {(x["period_end"], x["url"]): x for x in existing}
                       for report in reports:
                           k = (report["period_end"], report["url"])
-                          merged[k] = {**report, **merged.get(k, {})}
+                          old_report = merged.get(k, {})
+                          merged[k] = {**report, **old_report}
+                          warnings = list(dict.fromkeys(old_report.get("warnings", []) + report.get("warnings", [])))
+                          if warnings:
+                              merged[k]["warnings"] = warnings
+                          if report.get("extraction_conflicts"):
+                              merged[k]["extraction_conflicts"] = report["extraction_conflicts"]
                       corporate_reports[issuer] = list(merged.values())
 
           # Compare like-for-like consolidated periods; never infer missing values.
@@ -800,7 +815,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 6, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 7, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
