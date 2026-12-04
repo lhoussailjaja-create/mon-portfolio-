@@ -607,9 +607,9 @@ jobs:
                   units = set()
                   for line in lines[:30]:
                       u = normalized(line)
-                      if re.search(r"\b(?:milliers de dirhams|kdh|kmad|k mad|k dh)\b", u):
+                      if re.search(r"\b(?:milliers de dirhams|milliers de dh|milliers de mad|kdh|kmad|k mad|k dh)\b", u):
                           units.add(0.001)
-                      if re.search(r"\b(?:millions de dirhams|mdh|mmad|m mad|m dh)\b", u):
+                      if re.search(r"\b(?:millions de dirhams|millions de dh|millions de mad|mdh|mmad|m mad|m dh)\b", u):
                           units.add(1)
                       if re.search(r"\ben (?:dirhams|mad|dh)\b", u):
                           units.add(0.000001)
@@ -618,9 +618,14 @@ jobs:
                   scale = next(iter(units))
                   dates = []
                   for line in lines[:35]:
-                      found = re.findall(r"\b(30|31)[/.-](06|12)[/.-](20\d{2})\b", line)
+                      found = re.findall(r"\b(30|31)[/.-](0?6|12)[/.-](20\d{2}|\d{2})\b", line)
                       if len(found) == 2:
-                          dates.append(tuple(y+"-"+m+"-"+d for d,m,y in found))
+                          candidate = tuple(("20"+y if len(y)==2 else y)+"-"+m.zfill(2)+"-"+d for d,m,y in found)
+                          if all(p[5:] in ("06-30", "12-31") for p in candidate):
+                              dates.append(candidate)
+                      iso = re.findall(r"\b(20\d{2})-(06-30|12-31)\b", line)
+                      if len(iso) == 2:
+                          dates.append(tuple(y+"-"+md for y,md in iso))
                       words = re.findall(r"\b(30|31)\s+(juin|decembre)\s+(20\d{2})\b", normalized(line))
                       if len(words) == 2:
                           dates.append(tuple(y+"-"+("06" if m=="juin" else "12")+"-"+d for d,m,y in words))
@@ -632,7 +637,8 @@ jobs:
                   latest_column = 1 + periods.index(max(periods))
                   table_labels = {"revenue": r"chiffre d['’]affaires", "operating_income": r"resultat operationnel", "net_income": r"resultat net consolide", "equity": r"total capitaux propres|total des capitaux propres", "operating_cash_flow": r"flux net de tresorerie lie aux activites operationnelles", "ebitda": r"ebitda"}
                   table_labels.update({
-                      "inventory": r"stocks|stocks et en-cours",
+                      "net_income_group": r"resultat net part du groupe|resultat net part groupe|resultat net attribuable aux proprietaires de la societe mere",
+                      "inventory": r"stocks|stocks et en-cours|stocks et en cours",
                       "receivables": r"clients et comptes rattaches|creances clients",
                       "cash": r"tresorerie et equivalents de tresorerie|disponibilites",
                       "net_debt": r"endettement net consolide|dette nette consolidee",
@@ -651,7 +657,7 @@ jobs:
                       grouped.setdefault(max(periods), {}).setdefault(kind,set()).add(value)
                       # Comparative income statement columns only; balance sheet dates
                       # and cash flow periods must not be inferred from mixed tables.
-                      if kind in ("revenue", "operating_income", "net_income", "ebitda"):
+                      if kind in ("revenue", "operating_income", "net_income", "net_income_group", "ebitda"):
                           older = min(periods)
                           newer = max(periods)
                           if older[5:] == newer[5:] and int(newer[:4]) - int(older[:4]) == 1:
@@ -671,7 +677,7 @@ jobs:
                   results.append(report)
               return results
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 7 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 8 else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           def collect_corporate(task):
@@ -815,7 +821,7 @@ jobs:
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 7, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 8, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
