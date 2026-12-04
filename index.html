@@ -236,7 +236,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #analysisMarketRows td:last-child{text-align:left;white-space:normal;width:16rem;min-width:12rem;max-width:16rem;overflow-wrap:break-word}
 .market-review-slider{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;display:flex;align-items:center;gap:12px;padding:6px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .market-review-slider input[type=range]{flex:1;min-width:0;width:auto;min-height:28px;margin:0;padding:0;accent-color:var(--mint)}
-#diagnosticTable:not(.show-diagnostic-causes) .analysis-cause{display:none}
+#diagnosticTable:not(.show-diagnostic-causes) .analysis-cause,#diagnosticFundTable:not(.show-diagnostic-causes) .analysis-cause{display:none}
 #marketReviewTable{border-color:#315160;background:#101f2d}
 #marketReviewTable table{min-width:2050px;font-size:12px;font-variant-numeric:tabular-nums}
 #marketReviewTable th,#marketReviewTable td{text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.35;padding:9px 12px}
@@ -501,10 +501,18 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <div class="pagehead"><div><h2>Analyse</h2><p id="analysisDate"></p></div></div>
  <details class="card div-disclosure analysis-disclosure" id="analysisDiagnostic">
   <summary>Diagnostic</summary>
+  <details class="card"><summary>Diagnostic des actions</summary>
   <div class="actions">
    <button type="button" class="btn" aria-controls="diagnosticTable" aria-expanded="false" onclick="const table=document.getElementById('diagnosticTable');const shown=table.classList.toggle('show-diagnostic-causes');this.setAttribute('aria-expanded',String(shown));this.textContent=shown?'Masquer les causes':'Afficher les causes'">Afficher les causes</button>
   </div>
   <div class="tablewrap"><table id="diagnosticTable" class="analysis-pea-table"><thead><tr><th>Valeur</th><th>G/P DH</th><th>G/P %</th><th>Poids</th><th>Avis</th><th scope="col" class="analysis-cause">Cause du mouvement</th></tr></thead><tbody id="analysisLossRows"></tbody></table></div>
+  </details>
+  <details class="card"><summary>Diagnostic des OPCVM</summary>
+  <div class="actions">
+   <button type="button" class="btn" aria-controls="diagnosticFundTable" aria-expanded="false" onclick="const table=document.getElementById('diagnosticFundTable');const shown=table.classList.toggle('show-diagnostic-causes');this.setAttribute('aria-expanded',String(shown));this.textContent=shown?'Masquer les causes':'Afficher les causes'">Afficher les causes</button>
+  </div>
+  <div class="tablewrap"><table id="diagnosticFundTable" class="analysis-pea-table"><thead><tr><th>Valeur</th><th>G/P DH</th><th>G/P %</th><th>Poids</th><th>Avis</th><th scope="col" class="analysis-cause">Cause du mouvement</th></tr></thead><tbody id="analysisFundRows"></tbody></table></div>
+  </details>
   <p class="small">G/P = gains / pertes latents · ATT = attendre · REV = revoir · SURV = surveiller.</p>
  </details>
  <details class="card div-disclosure analysis-disclosure" id="peaWatchlist">
@@ -3736,10 +3744,12 @@ function renderAnalysis(){
  };
  const pct=value=>value===null?'—':fmt(value)+' %';
  document.getElementById('analysisDate').textContent=metrics.titlesSource;
- document.getElementById('analysisLossRows').innerHTML=diagnosed.map(({position,pl,percent,weight,context})=>{
+ const diagnosticRows=rows=>rows.map(({position,pl,percent,weight,context})=>{
   const [status,reason]=review[quoteKey(position.name)]??['REV','Examiner les résultats et le poids de la ligne avant de renforcer.'];
   return `<tr><td>${esc(position.name)}</td><td class="${pl<0?'negative':''}">${pl===null?'—':fmt(pl)}</td><td class="${pl<0?'negative':''}">${pct(percent)}</td><td>${pct(weight)}</td><td>${context.status||status}</td><td class="analysis-cause">${quoteKey(position.name)==='TOTALENERGIES MAROC'?'Marges sous pression au 1er semestre 2026. Lien avec le cours à confirmer.':'Piste à vérifier : '+reason}<br><small>${context.detail}</small></td></tr>`;
  }).join('')||'<tr><td colspan="6" class="empty">Aucune moins-value ni variation marquée à signaler.</td></tr>';
+ document.getElementById('analysisLossRows').innerHTML=diagnosticRows(diagnosed.filter(row=>row.position.type!=='OPCVM'));
+ document.getElementById('analysisFundRows').innerHTML=diagnosticRows(diagnosed.filter(row=>row.position.type==='OPCVM'));
  const priority=losses[0];
  const marsaResult=positionResults.find(row=>quoteKey(row.position.name)==='MARSA MAROC');
  const summaryRows=[...new Set([...diagnosed.filter(row=>row.context.status),priority,marsaResult].filter(Boolean))];
