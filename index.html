@@ -502,7 +502,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <details class="card div-disclosure analysis-disclosure" id="analysisDiagnostic">
   <summary>Diagnostic</summary>
   <details class="card"><summary>Diagnostic des actions</summary>
-<details class="card"><summary>Analyse fondamentale</summary><div class="tablewrap"><table class="analysis-pea-table"><thead><tr><th>Action</th><th>PER</th><th>BPA</th><th>Croissance publiée</th><th>Dette nette</th><th>Dividende / rendement</th></tr></thead><tbody id="diagFundamental"></tbody></table></div></details><details class="card"><summary>Analyse boursière</summary><div class="tablewrap"><table class="analysis-pea-table"><thead><tr><th>Action</th><th>Cours</th><th>Date source</th><th>Volume séance</th><th>Volatilité</th><th>Performance / MASI</th></tr></thead><tbody id="diagTrading"></tbody></table></div></details><details class="card"><summary>Analyse du risque</summary>
+<details class="card"><summary>Analyse fondamentale</summary><div class="actions"><button class="btn" type="button" onclick="refreshFundamentalDiagnostic(this)">Actualiser les données fondamentales</button></div><p class="small" id="diagFundamentalStatus"></p><div class="tablewrap"><table class="analysis-pea-table"><thead><tr><th>Action</th><th>PER recalculé</th><th>PER sectoriel (médiane)</th><th>BPA</th><th>Croissance CA / PNB</th><th>Croissance bénéfice</th><th>Dette nette</th><th>Variation dette</th><th>Solvabilité</th><th>Coût du risque</th><th>Dernier dividende / rendement indicatif</th></tr></thead><tbody id="diagFundamental"></tbody></table></div></details><details class="card"><summary>Analyse boursière</summary><div class="tablewrap"><table class="analysis-pea-table"><thead><tr><th>Action</th><th>Cours</th><th>Date source</th><th>Volume séance</th><th>Volatilité</th><th>Performance / MASI</th></tr></thead><tbody id="diagTrading"></tbody></table></div></details><details class="card"><summary>Analyse du risque</summary>
   <div class="actions">
    <button type="button" class="btn" aria-controls="diagnosticTable" aria-expanded="false" onclick="const table=document.getElementById('diagnosticTable');const shown=table.classList.toggle('show-diagnostic-causes');this.setAttribute('aria-expanded',String(shown));this.textContent=shown?'Masquer les causes':'Afficher les causes'">Afficher les causes</button>
   </div>
@@ -3755,11 +3755,19 @@ function renderAnalysis(){
  const diagFigure=(v,u)=>Number.isFinite(v)?fmt(v)+' '+u:'—';
  const diagMarket=p=>marketScan?.rows?.find(m=>marketHoldingInfo(m,metrics).holdings.includes(p));
  const diagRow=(id,fn,n)=>document.getElementById(id).innerHTML=activeActions.map(x=>'<tr><td>'+esc(x.position.name)+'</td>'+fn(x).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+n+'">Aucune action détenue.</td></tr>';
+ const fStatus=document.getElementById('diagFundamentalStatus');
+ fStatus.textContent='Cours du flux marché : '+(marketScan?.date||'—')+' · Publications vérifiées : '+(analysisCheckedAt?new Date(analysisCheckedAt).toLocaleString('fr-FR',{timeZone:'Africa/Casablanca'}):'—')+' · — : donnée indisponible ou non applicable. PER sectoriel : médiane des PER positifs du même exercice (2 valeurs minimum).';
  diagRow('diagFundamental',({position:p})=>{
- const m=diagMarket(p), debt=analysisDebtFor(quoteKey(m?.name||p.name)), signal=marketRecentSignal(m?.name||p.name);
- const ratioDate=m?.year?' · '+esc(String(m.year)):'';
- return [m?.per>0?diagFigure(m.per,'×')+ratioDate+(marketScan.ratios_available?'':' (cache)'):'—',Number.isFinite(m?.eps)?diagFigure(m.eps,'DH')+ratioDate:'—',signal?marketLinkedText(signal.url,/^https:\/\/www\.ammc\.ma\//,(signal.kind==='earnings'?'Bénéfice':'CA')+' : '+fmt(signal.percent,1)+' % · '+formatPositionDate(signal.published_on)):'—',debt?esc(debt.label)+' · '+marketLinkedText(debt.url,/^https:\/\/(?:www\.ammc\.ma|lematin\.ma)\//,debt.date):'—','—'];
- },6);
+ const m=diagMarket(p), key=quoteKey(m?.name||p.name), debt=analysisDebtFor(key), signal=marketSignals[key];
+ const bank=['BCP','CIH'].includes(m?.symbol)||['BCP','CIH'].includes(quoteKey(p.name));
+ const price=parseWafaNumber(p.price), ratioDate=m?.year?' · '+esc(String(m.year)):'';
+ const peers=(marketScan?.rows||[]).filter(x=>m?.sector&&m.year&&x.sector===m.sector&&x.year===m.year&&x.per>0).map(x=>x.per).sort((a,b)=>a-b);
+ const mid=Math.floor(peers.length/2), median=peers.length<2?null:peers.length%2?peers[mid]:(peers[mid-1]+peers[mid])/2;
+ const growth=kind=>signal?.kind===kind&&Number.isFinite(signal.percent)&&/^https:\/\/www\.ammc\.ma\//.test(signal.url||'')?marketLinkedText(signal.url,/^https:\/\/www\.ammc\.ma\//,fmt(signal.percent,1)+' % · '+formatPositionDate(signal.published_on)):'—';
+ const div=(state.officialDividendHistory||[]).filter(d=>quoteKey(d.company)===key||quoteKey(d.company)===quoteKey(p.name)).filter(d=>/^https:\/\/(www\.)?casablanca-bourse\.com\//.test(d.source||'')&&/^\d{4}-\d{2}-\d{2}$/.test(marketIsoDate(d.exDate))&&marketIsoDate(d.exDate)<=dividendCalendarToday()&&parseWafaNumber(d.amount)>0).sort((a,b)=>marketIsoDate(b.exDate).localeCompare(marketIsoDate(a.exDate)))[0];
+ const divText=div?marketLinkedText(div.source,/^https:\/\/(www\.)?casablanca-bourse\.com\//,fmt(parseWafaNumber(div.amount))+' DH · '+marketIsoDate(div.exDate))+(price>0?' · '+fmt(100*parseWafaNumber(div.amount)/price,2)+' % (dernier versement seul)':''):'—';
+ return [price>0&&m?.eps>0?diagFigure(price/m.eps,'×')+ratioDate:'—',median!==null?diagFigure(median,'×')+ratioDate:'—',Number.isFinite(m?.eps)?diagFigure(m.eps,'DH')+ratioDate:'—',growth('revenue'),growth('earnings'),!bank&&debt?esc(debt.label)+' · '+marketLinkedText(debt.url,/^https:\/\/(?:www\.ammc\.ma|lematin\.ma)\//,debt.date):'—',!bank&&debt?.variation?esc(debt.variation)+' · '+esc(debt.comparison||''):'—',bank?diagFigure(m?.solvency_ratio,'%'):'—',bank?diagFigure(m?.cost_of_risk,'M DH'):'—',divText];
+ },11);
  diagRow('diagTrading',({position:p,context})=>{const m=diagMarket(p);return [diagFigure(parseWafaNumber(p.price),'DH'),esc(String(p.marketQuoteDate||p.sourceDate||'—')),Number.isFinite(m?.volume)?diagFigure(m.volume,'DH')+' · '+formatPositionDate(marketScan.date):'—','—',context.detail];},6);
  diagRow('diagConclusion',({position:p,context,weight})=>[esc('Poids dans les titres : '+pct(weight)+'. '+(context.reason||'Vérifier les données financières et les risques avant toute décision.'))+'<br><small>'+context.detail+'</small>'],2);
  document.getElementById('analysisFundRows').innerHTML=diagnosticRows(diagnosed.filter(row=>row.position.type==='OPCVM'));
@@ -4588,6 +4596,10 @@ masiComparison.addEventListener('toggle',refreshVisibleMasi);
 document.addEventListener('visibilitychange',refreshVisibleMasi);
 setInterval(refreshVisibleMasi,5*60*1000);
 refreshMarketOpportunities();
+async function refreshFundamentalDiagnostic(button){
+ button.disabled=true;
+ try{await Promise.allSettled([refreshMarketOpportunities(true),refreshAnalysisPublications(),refreshMarketDividends()]);renderAnalysis();}finally{button.disabled=false;}
+}
 function refreshVisibleAnalysis(){
  if(!document.hidden&&document.getElementById('analyse').classList.contains('active')){
   refreshAnalysisPublications();
