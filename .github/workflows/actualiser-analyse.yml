@@ -1059,6 +1059,31 @@ jobs:
               if inputs.get("dividend_status") == "approved":
                   market["historical_dividend_yield_pct"] = round(100 * inputs["dividend"] / price, 2)
 
+          # Reuse dividend calendar; only verified gross distributions, never assume annual completeness.
+          dividend_file = Path("data/dividend-announcements.json")
+          dividend_data = json.loads(dividend_file.read_text()) if dividend_file.exists() else {}
+          dividend_names = {"AKDITAL": ["AKDITAL"], "ITISSALAT AL MAGHRIB": ["ITISSALAT AL MAGHRIB", "MAROC TELECOM"], "MARSA MAROC": ["MARSA MAROC", "SODEP MARSA MAROC"], "VICENNE": ["VICENNE"], "TOTALENERGIES MARKETING MAROC": ["TOTALENERGIES MARKETING MAROC", "TOTALENERGIES MAROC"]}
+          for issuer, market in corporate_market.items():
+              events = {}
+              for event in dividend_data.get("history", []) + dividend_data.get("announcements", []):
+                  if normalized(event.get("company", "")).replace("-", " ") not in [normalized(n) for n in dividend_names.get(issuer, [])]:
+                      continue
+                  verified = event.get("verifiedDistribution") or {}
+                  if not verified.get("notice") or not verified.get("gross"):
+                      continue
+                  try:
+                      gross = float(str(verified["gross"]).replace("MAD", "").replace(" ", "").replace(",", "."))
+                      ex_date = datetime.strptime(event["exDate"], "%d/%m/%Y").date().isoformat()
+                  except (ValueError, TypeError, KeyError):
+                      continue
+                  if not math.isfinite(gross) or gross <= 0:
+                      continue
+                  key = (ex_date, gross)
+                  events[key] = {"ex_date": ex_date, "gross_per_share": gross, "notice": verified["notice"], "payment_date": event.get("paymentDate")}
+              market["verified_dividend_events"] = sorted(events.values(), key=lambda e: e["ex_date"])
+              market["dividend_calendar_checked_at"] = dividend_data.get("updatedAt")
+              market["dividend_calendar_annual_completeness"] = "unknown"
+
           # Explainable alerts, not investment recommendations.
           corporate_alerts = {}
           for issuer, reports in corporate_reports.items():
