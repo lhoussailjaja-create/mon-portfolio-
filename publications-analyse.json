@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-04T09:57:08+00:00",
-  "last_success_at": "2026-12-04T09:57:08+00:00",
+  "checked_at": "2026-12-04T10:03:56+00:00",
+  "last_success_at": "2026-12-04T10:03:56+00:00",
   "sources": {
     "AMMC": {
       "ok": true
@@ -847,7 +847,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T09:57:08+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:03:56+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/alliances-darna-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/alliances-darna-rfs-juin-2026",
@@ -907,7 +907,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/BCP_S1_26_0.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T09:57:08+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:03:56+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bmci-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/bmci-rfs-juin-2026",
@@ -937,7 +937,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/CIH_Bank_S1_26_0.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T09:57:08+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:03:56+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ciments-du-maroc-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/ciments-du-maroc-rfs-juin-2026",
@@ -1087,7 +1087,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T09:57:08+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:03:56+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/marsa-maroc-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/marsa-maroc-rfs-juin-2026",
@@ -1097,7 +1097,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T09:57:08+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:03:56+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/microdata-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/microdata-rfs-juin-2026",
@@ -1252,7 +1252,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T09:57:08+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:03:56+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/unimer-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/unimer-rfs-juin-2026",
@@ -1267,7 +1267,7 @@
       "pdf_urls": [
         "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf"
       ],
-      "pdf_links_checked_at": "2026-12-04T09:57:08+00:00"
+      "pdf_links_checked_at": "2026-12-04T10:03:56+00:00"
     },
     "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafa-assurance-rfs-juin-2026": {
       "url": "https://www.ammc.ma/fr/espace-emetteurs/etats-financiers/wafa-assurance-rfs-juin-2026",
@@ -1339,6 +1339,21 @@
         "net_debt": -1138,
         "equity": 4559.758
       }
+    ],
+    "ITISSALAT AL MAGHRIB": [
+      {
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "unit": "M DH",
+        "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+        "revenue": 19009,
+        "ebitda": 9543,
+        "operating_income": 5687,
+        "net_income": 3030,
+        "operating_cash_flow": 5511,
+        "capex": 4725,
+        "equity": 23396
+      }
     ]
   },
   "corporate_reports_done": [
@@ -1347,9 +1362,9 @@
   "corporate_parser_version": 4,
   "corporate_attempts": {
     "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf": "2026-12-04T09:54:46+00:00",
-    "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "2026-12-04T09:57:08+00:00",
-    "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf": "2026-12-04T09:57:08+00:00",
-    "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf": "2026-12-04T09:57:08+00:00",
-    "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf": "2026-12-04T09:57:08+00:00"
+    "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "2026-12-04T10:03:56+00:00",
+    "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf": "2026-12-04T10:03:56+00:00",
+    "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf": "2026-12-04T10:03:56+00:00",
+    "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf": "2026-12-04T10:03:56+00:00"
   }
 }
