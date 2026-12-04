@@ -265,32 +265,44 @@ jobs:
               return None
 
           fundamental = previous.get("fundamental_signals", {})
-          processed = set(previous.get("fundamental_processed", []))
+          processed = set(previous.get("fundamental_processed", [])) if previous.get("fundamental_parser_version") == 2 else set()
 
           def extract_fundamental(document, pdf, publication, title):
               plain = normalized(document)
-              # Accept only explicitly identified reporting periods.
-              periods = set(re.findall(r"\b(?:neuf|9) (?:premiers )?mois (?:de l['’]annee )?(20\d{2})\b", plain))
-              if len(periods) != 1:
-                  return []
-              period = "9 mois " + next(iter(periods))
+              year = publication[:4]
+              patterns = {
+                  "9 mois": r"(?:neuf|9) (?:premiers )?mois",
+                  "S1": r"premier semestre|1er semestre|six premiers mois|6 premiers mois",
+                  "T1": r"premier trimestre|1er trimestre",
+                  "T2": r"deuxieme trimestre|2eme trimestre",
+                  "T3": r"troisieme trimestre|3eme trimestre",
+                  "T4": r"quatrieme trimestre|4eme trimestre",
+                  "Exercice": r"exercice|annee"
+              }
               results = []
-              for kind, metric in {"earnings": r"resultat net(?: consolide| part du groupe)", "revenue": r"(?:chiffre d['’]affaires consolide|produit net bancaire(?: consolide)?)"}.items():
-                  pattern = metric + r"[^.!?;%]{0,90}?\ben (hausse|progression|croissance|baisse|recul|diminution) de\s+([+−-]?\d+(?:[,.]\d+)?)\s*%"
-                  matches = set()
-                  for match in re.finditer(pattern, plain):
-                      if re.search(r"attendu|prevu|objectif|pro forma|proforma|trimestre", match.group(0)):
+              for kind, metric in {"earnings": r"resultat net(?: consolide| part du groupe)|rnpg", "revenue": r"chiffre d['’]affaires(?: consolide)?|produit net bancaire(?: consolide)?|pnb"}.items():
+                  found = {}
+                  for sentence in re.split(r"(?<=[.!?;])\s+(?=[a-z])", plain):
+                      if re.search(r"attendu|prevu|objectif|pro forma|proforma|prevision", sentence):
                           continue
-                      value = float(match.group(2).replace(",", ".").replace("−", "-"))
-                      if value < 0:
-                          continue
-                      matches.add(-value if match.group(1) in ("baisse", "recul", "diminution") else value)
-                  # Require the metric sentence itself to identify the nine-month period.
-                  if len(matches) == 1:
-                      for match in re.finditer(pattern, plain):
-                          if re.search(r"(?:neuf|9) (?:premiers )?mois", match.group(0)):
-                              results.append({"kind": kind, "percent": matches.pop(), "period": period, "published_on": publication, "url": pdf})
-                              break
+                      for match in re.finditer(r"(?:" + metric + r")[^%;]{0,100}?(?:en\s+)?(hausse|progression|croissance|baisse|recul|diminution)\s+de\s+(\d+(?:[,.]\d+)?)\s*%", sentence):
+                          context = sentence[max(0,match.start()-90):match.end()+65]
+                          periods = set()
+                          for label, pat in patterns.items():
+                              for p in re.finditer(r"(?:" + pat + r")\s+(?:de l['’]annee\s+)?(20\d{2})", context):
+                                  periods.add(label + " " + p.group(1))
+                          if len(periods) != 1:
+                              continue
+                          period = next(iter(periods))
+                          if period[-4:] > year:
+                              continue
+                          value = float(match.group(2).replace(",", "."))
+                          if match.group(1) in ("baisse", "recul", "diminution"):
+                              value = -value
+                          found.setdefault(period, set()).add(value)
+                  for period, values in found.items():
+                      if len(values) == 1:
+                          results.append({"kind": kind, "percent": next(iter(values)), "period": period, "published_on": publication, "url": pdf})
               return results
 
           def collect_metrics(task):
@@ -331,6 +343,7 @@ jobs:
                       and re.search(r"indicateurs|resultats financiers|rapport financier", normalized(title))):
                   tasks.append((issuer, article))
 
+          tasks.sort(key=lambda task: (task[1]["url"] in processed, task[0] not in {"BCP", "CIH", "AKDITAL", "MARSA MAROC", "LAPROPHAN", "VICENNE", "ITISSALAT AL MAGHRIB", "TOTALENERGIES MAROC"}))
           with ThreadPoolExecutor(max_workers=8) as executor:
               for issuer, debt, signal, metrics, completed_url in executor.map(collect_metrics, tasks[:36]):
                   if completed_url:
@@ -345,7 +358,7 @@ jobs:
                       signals[issuer] = signal
 
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed)},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 2},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
