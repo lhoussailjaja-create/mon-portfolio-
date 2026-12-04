@@ -305,7 +305,7 @@ jobs:
                   existing = [x for x in existing if not (x["kind"] == kind and x["url"] == url and x["period"] == "9 mois 2026")]
                   existing.append({"kind": kind, "percent": value, "period": "9 mois 2026", "published_on": publication, "url": url, "verified": True, "metric": "RNPG" if kind == "earnings" else "PNB consolide"})
               fundamental[issuer] = existing
-          processed = set(previous.get("fundamental_processed", [])) if previous.get("fundamental_parser_version") == 2 else set()
+          processed = set(previous.get("fundamental_processed", [])) if previous.get("fundamental_parser_version") == 3 else set()
 
           def extract_fundamental(document, pdf, publication, title):
               plain = normalized(document)
@@ -345,6 +345,34 @@ jobs:
                           results.append({"kind": kind, "percent": next(iter(values)), "period": period, "published_on": publication, "url": pdf})
               return results
 
+          bank_metrics = previous.get("bank_metrics", {})
+          def extract_bank(document, pdf):
+              plain = normalized(document)
+              output = []
+              for kind, unit, label, value_pattern in [
+                  ("solvency", "%", r"(?:ratio|coefficient) de solvabilite consolide[e]?", rf"({numeric})\s*%"),
+                  ("cost_of_risk", "M DH", r"cout du risque consolide", rf"({numeric})\s*({unit_pattern})\b")
+              ]:
+                  matches = set()
+                  for match in re.finditer(label + r"[^.;%]{0,65}?" + value_pattern + r"\s*(?:au|a fin)\s+" + date_pattern, plain):
+                      groups = match.groups()
+                      if kind == "solvency":
+                          raw, day, month, year = groups
+                          value = amount(raw, "mdh")
+                          if not 0 < value <= 100:
+                              continue
+                      else:
+                          raw, money_unit, day, month, year = groups
+                          value = amount(raw, money_unit)
+                      period = date_iso(day, month, year)
+                      if period <= now[:10]:
+                          matches.add((period, value))
+                  for period in {p for p, v in matches}:
+                      values = {v for p, v in matches if p == period}
+                      if len(values) == 1:
+                          output.append({"kind": kind, "unit": unit, "value": next(iter(values)), "period_end": period, "scope": "consolidated", "url": pdf})
+              return output
+
           def collect_metrics(task):
               issuer, article = task
               try:
@@ -357,6 +385,7 @@ jobs:
                       candidates = sorted(pdfs.urls)[:3]
                   debt = signal = None
                   metrics = []
+                  banking = []
                   for pdf in candidates:
                       data = official_bytes(pdf, 10_000_000)
                       document = subprocess.check_output(
@@ -365,10 +394,12 @@ jobs:
                       debt = debt or extract_debt(document, pdf)
                       signal = signal or extract_signal(document, pdf, article["published_on"])
                       metrics.extend(extract_fundamental(document, pdf, article["published_on"], article["title"]))
-                  return issuer, debt, signal, metrics, article["url"]
+                      if issuer in ("BCP", "CIH"):
+                          banking.extend(extract_bank(document, pdf))
+                  return issuer, debt, signal, metrics, article["url"], banking
               except (OSError, ValueError, subprocess.SubprocessError) as error:
                   print(f"Publication financière {issuer}: {error}")
-              return issuer, None, None, [], None
+              return issuer, None, None, [], None, []
 
           from datetime import timedelta
           oldest_signal = (datetime.now(timezone.utc).date() - timedelta(days=30)).isoformat()
@@ -385,7 +416,10 @@ jobs:
 
           tasks.sort(key=lambda task: (task[1]["url"] in processed, task[0] not in {"BCP", "CIH", "AKDITAL", "MARSA MAROC", "LAPROPHAN", "VICENNE", "ITISSALAT AL MAGHRIB", "TOTALENERGIES MAROC"}))
           with ThreadPoolExecutor(max_workers=8) as executor:
-              for issuer, debt, signal, metrics, completed_url in executor.map(collect_metrics, tasks[:36]):
+              for issuer, debt, signal, metrics, completed_url, banking in executor.map(collect_metrics, tasks[:36]):
+                  if banking:
+                      existing_bank = bank_metrics.get(issuer, [])
+                      bank_metrics[issuer] = list({(x["kind"], x["period_end"], x["url"]): x for x in existing_bank + banking}.values())
                   if completed_url:
                       processed.add(completed_url)
                   if metrics:
@@ -398,7 +432,7 @@ jobs:
                       signals[issuer] = signal
 
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 2, "financial_reports": report_index},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
