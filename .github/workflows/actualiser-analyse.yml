@@ -1013,11 +1013,34 @@ jobs:
                                  "checked_at": now})
               corporate_quality[issuer] = output
 
+          # Report freshness: period end is not publication date or successful source check.
+          corporate_freshness = {}
+          for issuer, reports in corporate_reports.items():
+              valid = [r for r in reports if r.get("scope") == "consolidated" and r.get("period_end")]
+              if not valid:
+                  continue
+              latest_period = max(r["period_end"] for r in valid)
+              latest = [r for r in valid if r["period_end"] == latest_period]
+              try:
+                  age = (datetime.now(timezone.utc).date() - datetime.fromisoformat(latest_period).date()).days
+              except (ValueError, TypeError):
+                  age = None
+              dates = sorted({r["publication_date"] for r in latest if isinstance(r.get("publication_date"), str) and r["publication_date"]})
+              corporate_freshness[issuer] = {
+                  "period_end": latest_period,
+                  "publication_dates": dates,
+                  "period_age_days": age,
+                  "status": "unknown" if age is None or age < 0 else "review_age" if age > 270 else "available",
+                  "checked_at": now,
+                  "source_check": {name: bool(item.get("ok")) for name, item in availability.items()},
+                  "urls": sorted({r["url"] for r in latest if r.get("url")})
+              }
+
           # Manually checked official AKDITAL report, p. 4; publication date not inferred.
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 11, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 11, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "corporate_freshness": corporate_freshness},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
