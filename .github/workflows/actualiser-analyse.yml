@@ -536,6 +536,15 @@ jobs:
           if not any(x.get("period_end") == iam["period_end"] and x.get("url") == iam["url"] for x in existing):
               corporate_reports["ITISSALAT AL MAGHRIB"] = existing + [iam]
 
+          # TotalEnergies: consolidated IFRS statement, S1 2026; partial verified transcription.
+          total = {"period_end": "2026-06-30", "scope": "consolidated", "unit": "M DH",
+                   "url": "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf",
+                   "revenue": 8627.940, "operating_income": 435.138,
+                   "net_income": 284.955, "operating_cash_flow": 319.557, "equity": 1468.318}
+          existing = corporate_reports.get("TOTALENERGIES MAROC", [])
+          if not any(x.get("period_end") == total["period_end"] and x.get("url") == total["url"] for x in existing):
+              corporate_reports["TOTALENERGIES MAROC"] = existing + [total]
+
           # Conservative extraction: only explicitly consolidated, dated, single-value statements.
           def extract_corporate(document, pdf):
               plain = normalized(document)
