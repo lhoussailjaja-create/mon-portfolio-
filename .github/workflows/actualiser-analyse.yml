@@ -29,6 +29,11 @@ jobs:
           compile(textwrap.dedent(script), "actualiser-analyse.py", "exec")
           print("Syntaxe Python valide")
           CHECK
+      - name: Actualiser les certificats de confiance
+        run: |
+          sudo apt-get update
+          sudo apt-get install --reinstall -y ca-certificates
+          sudo update-ca-certificates
       - name: Installer pdftotext
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Lire les publications officielles
@@ -146,6 +151,7 @@ jobs:
                               import subprocess
                               result = subprocess.run(
                                   ["curl", "--fail", "--silent", "--show-error", "--location",
+                                   "--cacert", "/etc/ssl/certs/ca-certificates.crt",
                                    "--proto", "=https", "--proto-redir", "=https",
                                    "--max-time", "20", "--user-agent", "MonPortfolio/1.0",
                                    page_url], capture_output=True, timeout=25)
