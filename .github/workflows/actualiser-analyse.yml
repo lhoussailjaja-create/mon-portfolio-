@@ -751,11 +751,23 @@ jobs:
                           k = (report["period_end"], report["url"])
                           old_report = merged.get(k, {})
                           merged[k] = {**report, **old_report}
+                          conflicts = dict(old_report.get("extraction_conflicts", {}))
+                          for field, value in report.items():
+                              prior = old_report.get(field)
+                              if isinstance(value, (int, float)) and not isinstance(value, bool):
+                                  if prior is None:
+                                      merged[k][field] = value
+                                  elif isinstance(prior, (int, float)) and abs(prior-value) > max(1e-8, abs(prior)*1e-9):
+                                      conflicts[field] = sorted(set(conflicts.get(field, []) + [prior, value]))
+                          for field, values in report.get("extraction_conflicts", {}).items():
+                              conflicts[field] = sorted(set(conflicts.get(field, []) + values))
+                          if conflicts:
+                              merged[k]["extraction_conflicts"] = conflicts
                           warnings = list(dict.fromkeys(old_report.get("warnings", []) + report.get("warnings", [])))
                           if warnings:
                               merged[k]["warnings"] = warnings
-                          if report.get("extraction_conflicts"):
-                              merged[k]["extraction_conflicts"] = report["extraction_conflicts"]
+                          if conflicts:
+                              merged[k]["warnings"] = list(dict.fromkeys(merged[k].get("warnings", []) + ["Valeurs divergentes à vérifier : " + field for field in conflicts]))
                       corporate_reports[issuer] = list(merged.values())
 
           # Compare like-for-like consolidated periods; never infer missing values.
