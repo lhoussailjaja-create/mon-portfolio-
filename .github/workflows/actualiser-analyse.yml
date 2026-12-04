@@ -487,6 +487,25 @@ jobs:
                       existing = bank_metrics.get(issuer, [])
                       bank_metrics[issuer] = list({(x["kind"], x["period_end"], x["url"]): x for x in existing + metrics}.values())
 
+          # Index portfolio issuer reports without confusing reporting and publication dates.
+          report_issuers = {"akdital": "AKDITAL", "maroc-telecom": "ITISSALAT AL MAGHRIB", "marsa-maroc": "MARSA MAROC", "totalenergies-marketing-maroc": "TOTALENERGIES MAROC", "vicenne": "VICENNE", "laprophan": "LAPROPHAN", "bcp": "BCP", "cih-bank": "CIH"}
+          def index_portfolio_report(url):
+              slug = urlsplit(url).path.rsplit("/", 1)[-1]
+              issuer = next((name for prefix, name in report_issuers.items() if slug.startswith(prefix + "-")), None)
+              if not issuer:
+                  return
+              try:
+                  links = PdfLinks(url)
+                  links.feed(official_bytes(url, 2_000_000).decode("utf-8", errors="replace"))
+                  return url, issuer, sorted(links.urls)
+              except (OSError, ValueError) as error:
+                  print("Index rapport:", error)
+          with ThreadPoolExecutor(max_workers=4) as executor:
+              for result in executor.map(index_portfolio_report, sorted(report_index)):
+                  if result:
+                      url, issuer, pdfs = result
+                      report_index[url].update({"issuer": issuer, "pdf_urls": pdfs, "pdf_links_checked_at": now})
+
           path.write_text(json.dumps(
               {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2},
               ensure_ascii=False, indent=2
