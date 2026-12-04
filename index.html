@@ -3600,6 +3600,7 @@ async function refreshAnalysisMarketBulletin(){
 let analysisPublications=[];
 let marketSignals={};
 let fundamentalSignals={};
+let fundamentalBankMetrics={};
 let analysisCheckedAt='';
 let analysisUnavailable=[];
 const ANALYSIS_MOVE_THRESHOLD=3;
@@ -3626,6 +3627,7 @@ async function refreshAnalysisPublications(){
   analysisPublishedDebt=data.net_debt||{};
   marketSignals=data.positive_signals||{};
   fundamentalSignals=data.fundamental_signals||{};
+  fundamentalBankMetrics=data.bank_metrics||{};
   analysisCheckedAt=data.checked_at;
   analysisUnavailable=Object.entries(data.sources||{}).filter(([,source])=>!source.ok).map(([name])=>name);
   renderAnalysis();
@@ -3776,12 +3778,20 @@ function renderAnalysis(){
  const x=candidates[0];
  return x?marketLinkedText(x.url,official.test(x.url)?official:complementary,fmt(x.percent,1)+' % · '+x.period+' · '+formatPositionDate(x.published_on))+'<br><small>'+ (official.test(x.url)?'Source officielle':'Source complémentaire vérifiée')+'</small>':'—';
  };
+ const bankMetric=(kind,unit)=>{
+ const entries=[key,quoteKey(p.name),quoteKey(m?.symbol||'')].flatMap(k=>Array.isArray(fundamentalBankMetrics[k])?fundamentalBankMetrics[k]:[]);
+ const official=/^https:\/\/(?:www\.)?ammc\.ma\//;
+ const valid=entries.filter(x=>x?.kind===kind&&Number.isFinite(x.value)&&x.unit===unit&&x.scope==='consolidated'&&/^\d{4}-\d{2}-\d{2}$/.test(x.period_end||'')&&Number.isFinite(Date.parse(x.period_end))&&Date.parse(x.period_end)<=Date.now()&&official.test(x.url));
+ valid.sort((a,b)=>b.period_end.localeCompare(a.period_end));
+ const x=valid[0];
+ return x?marketLinkedText(x.url,official,fmt(x.value,2)+' '+unit+' · '+formatPositionDate(x.period_end))+'<br><small>Consolidé · AMMC</small>':'—';
+ };
  const today=dividendCalendarToday(), cutoff=new Date(Date.parse(today+'T00:00:00Z')-365*86400000).toISOString().slice(0,10);
  const events=(state.officialDividendHistory||[]).filter(d=>quoteKey(d.company)===key||quoteKey(d.company)===quoteKey(p.name)).filter(d=>/^https:\/\/(www\.)?casablanca-bourse\.com\//.test(d.source||'')&&/^\d{4}-\d{2}-\d{2}$/.test(marketIsoDate(d.exDate))&&marketIsoDate(d.exDate)<=today&&marketIsoDate(d.exDate)>cutoff&&parseWafaNumber(d.amount)>0);
  const unique=[...new Map(events.map(d=>[marketIsoDate(d.exDate)+'|'+parseWafaNumber(d.amount),d])).values()];
  const total=unique.reduce((sum,d)=>sum+parseWafaNumber(d.amount),0);
  const divText=unique.length?fmt(total)+' DH'+(price>0?' · '+fmt(100*total/price,2)+' %':'')+'<br><small>Historique recensé, exhaustivité non garantie · '+unique.map(d=>marketLinkedText(d.source,/^https:\/\/(www\.)?casablanca-bourse\.com\//,marketIsoDate(d.exDate))).join(' · ')+'</small>':'—';
- return [price>0&&m?.eps>0?diagFigure(price/m.eps,'×')+ratioDate:'—',median!==null?diagFigure(median,'×')+ratioDate:'—',Number.isFinite(m?.eps)?diagFigure(m.eps,'DH')+ratioDate:'—',growth('revenue'),growth('earnings'),bank?'N/A':debt?esc(debt.label)+' · '+marketLinkedText(debt.url,/^https:\/\/(?:www\.ammc\.ma|lematin\.ma)\//,debt.date):'—',bank?'N/A':debt?.variation?esc(debt.variation)+' · '+esc(debt.comparison||''):'—',bank?diagFigure(m?.solvency_ratio,'%'):'N/A',bank?diagFigure(m?.cost_of_risk,'M DH'):'N/A',divText];
+ return [price>0&&m?.eps>0?diagFigure(price/m.eps,'×')+ratioDate:'—',median!==null?diagFigure(median,'×')+ratioDate:'—',Number.isFinite(m?.eps)?diagFigure(m.eps,'DH')+ratioDate:'—',growth('revenue'),growth('earnings'),bank?'N/A':debt?esc(debt.label)+' · '+marketLinkedText(debt.url,/^https:\/\/(?:www\.ammc\.ma|lematin\.ma)\//,debt.date):'—',bank?'N/A':debt?.variation?esc(debt.variation)+' · '+esc(debt.comparison||''):'—',bank?bankMetric('solvency','%'):'N/A',bank?bankMetric('cost_of_risk','M DH'):'N/A',divText];
  },11);
  diagRow('diagTrading',({position:p,context})=>{const m=diagMarket(p);return [diagFigure(parseWafaNumber(p.price),'DH'),esc(String(p.marketQuoteDate||p.sourceDate||'—')),Number.isFinite(m?.volume)?diagFigure(m.volume,'DH')+' · '+formatPositionDate(marketScan.date):'—','—',context.detail];},6);
  diagRow('diagConclusion',({position:p,context,weight})=>[esc('Poids dans les titres : '+pct(weight)+'. '+(context.reason||'Vérifier les données financières et les risques avant toute décision.'))+'<br><small>'+context.detail+'</small>'],2);
