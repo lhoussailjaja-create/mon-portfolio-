@@ -920,8 +920,11 @@ jobs:
                   if report.get("scope") != "consolidated" or report.get("unit") != "M DH":
                       continue
                   def val(key):
+                      import math
+                      if key in report.get("extraction_conflicts", {}):
+                          return None
                       v = report.get(key)
-                      return v if isinstance(v, (int, float)) else None
+                      return v if type(v) in (int, float) and math.isfinite(v) else None
                   ratios = {}
                   revenue, earnings, ebitda = val("revenue"), val("net_income"), val("ebitda")
                   debt, equity = val("net_debt"), val("equity")
@@ -936,6 +939,15 @@ jobs:
                       ratios["net_debt_annual_ebitda"] = round(debt/ebitda, 2)
                   if cfo is not None and capex is not None and capex >= 0:
                       ratios["free_cash_flow_mdh"] = round(cfo-capex, 6)
+                  if revenue is not None and revenue > 0:
+                      operating = val("operating_income")
+                      group_income = val("net_income_group")
+                      if operating is not None:
+                          ratios["operating_margin_pct"] = round(100*operating/revenue, 2)
+                      if group_income is not None:
+                          ratios["group_net_margin_pct"] = round(100*group_income/revenue, 2)
+                  if cfo is not None and earnings is not None and earnings > 0:
+                      ratios["cash_conversion_pct"] = round(100*cfo/earnings, 2)
                   if ratios:
                       output.append({"period_end": report.get("period_end"), "url": report.get("url"), "scope": "consolidated", **ratios})
               corporate_ratios[issuer] = output
