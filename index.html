@@ -3803,7 +3803,15 @@ function renderAnalysis(){
  if(Number.isFinite(v.operating_cash_flow)&&Number.isFinite(v.capex)&&v.operating_cash_flow<v.capex)alerts.push('Flux opérationnels inférieurs aux investissements.');
  if(Number.isFinite(v.net_income)&&v.net_income<0)alerts.push('Résultat net consolidé négatif.');
  if(Number.isFinite(v.net_debt)&&Number.isFinite(v.equity)&&v.equity>0&&v.net_debt>v.equity)alerts.push('Dette nette supérieure aux capitaux propres.');
- const alertCell=alerts.length?'<div style="color:#f87171;font-weight:600;white-space:normal;min-width:210px">'+alerts.map(esc).join('<br>')+'</div><small>'+marketLinkedText(v.url,officialReport,formatPositionDate(v.period_end))+'</small>':'—';
+ const alertSources=[];
+ const officialSignals=[...new Set([key,quoteKey(p.name),quoteKey(m?.symbol||'')])].flatMap(k=>Array.isArray(fundamentalSignals[k])?fundamentalSignals[k]:[]).filter(x=>x&&officialReport.test(x.url)&&Number.isFinite(x.percent)&&x.period&&Number.isFinite(Date.parse(x.published_on))&&Date.parse(x.published_on)<=Date.now()).sort((a,b)=>Date.parse(b.published_on)-Date.parse(a.published_on));
+ for(const kind of ['earnings','revenue']){
+  const x=officialSignals.find(x=>x.kind===kind);
+  if(x&&x.percent<0)alertSources.push('<div style="color:#f87171;font-weight:600">'+esc((kind==='earnings'?'Baisse du bénéfice : ':'Recul du CA / PNB : ')+fmt(x.percent,1)+' % · '+x.period)+'</div><small>'+marketLinkedText(x.url,officialReport,formatPositionDate(x.published_on))+'</small>');
+ }
+ const prior=report?reports.filter(x=>x.scope==='consolidated'&&x.unit==='M DH'&&officialReport.test(x.url)&&x.period_end===String(Number(v.period_end.slice(0,4))-1)+v.period_end.slice(4)).find(x=>Number.isFinite(x.net_debt)&&Number.isFinite(v.net_debt)):null;
+ if(prior&&v.net_debt>prior.net_debt)alerts.push('Hausse de la dette nette sur un an : '+fmt(v.net_debt-prior.net_debt,1)+' M DH.');
+ const alertCell=(alerts.length?'<div style="color:#f87171;font-weight:600;white-space:normal;min-width:210px">'+alerts.map(esc).join('<br>')+'</div><small>'+marketLinkedText(v.url,officialReport,formatPositionDate(v.period_end))+'</small>':'')+alertSources.join('<br>')||'—';
  const corporate=[ratio(v.ebitda,v.revenue),ratio(v.operating_income,v.revenue),ratio(v.net_income,v.revenue),v.operating_cash_flow,Number.isFinite(v.operating_cash_flow)&&Number.isFinite(v.capex)&&v.capex>=0?v.operating_cash_flow-v.capex:null,ratio(v.net_debt,v.equity),ratio(v.operating_cash_flow,v.capex)];
  return [price>0&&m?.eps>0?diagFigure(price/m.eps,'×')+ratioDate:'—',median!==null?diagFigure(median,'×')+ratioDate:'—',Number.isFinite(m?.eps)?diagFigure(m.eps,'DH')+ratioDate:'—',growth('revenue'),growth('earnings'),bank?'N/A':debt?esc(debt.label)+' · '+marketLinkedText(debt.url,/^https:\/\/(?:www\.ammc\.ma|lematin\.ma)\//,debt.date):'—',bank?'N/A':debt?.variation?esc(debt.variation)+' · '+esc(debt.comparison||''):'—',bank?bankMetric('solvency','%'):'N/A',bank?bankMetric('cost_of_risk','M DH'):'N/A',divText,...(bank?Array(7).fill('N/A'):corporate.map((value,i)=>Number.isFinite(value)?marketLinkedText(v.url,officialReport,fmt(value,1)+(i===3||i===4?' M DH':' %'))+'<br><small>Consolidé · '+formatPositionDate(v.period_end)+'</small>':'—')),alertCell];
  },19);
