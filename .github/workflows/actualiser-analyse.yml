@@ -973,10 +973,17 @@ jobs:
                   elif isinstance(cfo, (int, float)) and isinstance(earnings, (int, float)) and earnings > 0 and cfo < earnings * 0.5:
                       alerts.append({"code": "weak_cash_conversion", "severity": "watch",
                                      "period_end": report["period_end"], "cash_flow": cfo, "net_income": earnings, "url": report["url"]})
+                  for observation in report.get("management_observations", []):
+                      alerts.append({"code": "management_observation", "severity": "high" if observation.get("severity") == "warning" else "watch",
+                                     "message": observation.get("text"), "period_end": report.get("period_end"),
+                                     "url": observation.get("url") or report.get("url"), "page": observation.get("page")})
+                  for field, candidates in report.get("extraction_conflicts", {}).items():
+                      alerts.append({"code": "data_conflict", "severity": "review", "metric": field,
+                                     "candidates": candidates, "period_end": report.get("period_end"), "url": report.get("url")})
                   for warning in report.get("warnings", []):
                       alerts.append({"code": "report_warning", "severity": "review", "message": warning,
                                      "period_end": report["period_end"], "url": report["url"]})
-              corporate_alerts[issuer] = alerts
+              corporate_alerts[issuer] = list({json.dumps(a, sort_keys=True, ensure_ascii=False): a for a in alerts}.values())
 
           # Completeness is not a reliability or investment score.
           corporate_quality = {}
