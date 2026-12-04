@@ -294,6 +294,17 @@ jobs:
               return None
 
           fundamental = previous.get("fundamental_signals", {})
+          # Verified baseline from AMMC issuer publications, retained across refreshes.
+          for issuer, publication, filename, values in [
+              ("BCP", "2026-11-12", "CP_BCP_T3_26.pdf", {"revenue": -3.2, "earnings": 12.8}),
+              ("CIH", "2026-11-28", "CP_CIH_Bank_T3_26.pdf", {"revenue": 6.7, "earnings": 9.2})
+          ]:
+              url = "https://www.ammc.ma/sites/default/files/" + filename
+              existing = fundamental.get(issuer, [])
+              for kind, value in values.items():
+                  existing = [x for x in existing if not (x["kind"] == kind and x["url"] == url and x["period"] == "9 mois 2026")]
+                  existing.append({"kind": kind, "percent": value, "period": "9 mois 2026", "published_on": publication, "url": url, "verified": True, "metric": "RNPG" if kind == "earnings" else "PNB consolide"})
+              fundamental[issuer] = existing
           processed = set(previous.get("fundamental_processed", [])) if previous.get("fundamental_parser_version") == 2 else set()
 
           def extract_fundamental(document, pdf, publication, title):
