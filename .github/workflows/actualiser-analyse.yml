@@ -517,11 +517,61 @@ jobs:
           if not any(x.get("period_end") == baseline["period_end"] and x.get("url") == baseline["url"] for x in existing):
               corporate_reports["AKDITAL"] = existing + [baseline]
 
+          # Conservative extraction: only explicitly consolidated, dated, single-value statements.
+          def extract_corporate(document, pdf):
+              plain = normalized(document)
+              labels = {
+                  "revenue": r"chiffre d['’]affaires consolide",
+                  "ebitda": r"ebitda consolide",
+                  "operating_income": r"resultat operationnel consolide",
+                  "net_income": r"resultat net consolide",
+                  "operating_cash_flow": r"flux net de tresorerie consolide lie aux activites operationnelles",
+                  "capex": r"investissements consolides",
+                  "net_debt": r"endettement net consolide|dette nette consolidee",
+                  "equity": r"capitaux propres consolides"
+              }
+              grouped = {}
+              for kind, label in labels.items():
+                  pattern = r"(?:" + label + r")\s+(?:s['’]eleve a|ressort a|atteint|de|:)\s*" + money_pattern + r"\s+(?:au|a fin)\s+" + date_pattern
+                  for match in re.finditer(pattern, plain):
+                      raw, unit, day, month, year = match.groups()
+                      period = date_iso(day, month, year)
+                      if period <= now[:10] and period[5:] in ("06-30", "12-31"):
+                          grouped.setdefault(period, {}).setdefault(kind, set()).add(amount(raw, unit))
+              return [{"period_end": period, "scope": "consolidated", "unit": "M DH", "url": pdf,
+                       **{kind: next(iter(values)) for kind, values in fields.items() if len(values) == 1}}
+                      for period, fields in grouped.items() if len(fields) >= 2 and all(len(v) == 1 for v in fields.values())]
+
+          corporate_done = set(previous.get("corporate_reports_done", []))
+          def collect_corporate(task):
+              issuer, pdf = task
+              try:
+                  data = official_bytes(pdf, 25_000_000)
+                  document = subprocess.check_output(["pdftotext", "-layout", "-", "-"], input=data, timeout=20).decode("utf-8")
+                  return issuer, pdf, extract_corporate(document, pdf), True
+              except (OSError, ValueError, subprocess.SubprocessError) as error:
+                  print("Rapport entreprise:", pdf, error)
+                  return issuer, pdf, [], False
+          corporate_tasks = sorted({(item["issuer"], pdf) for item in report_index.values()
+                                    if item.get("issuer") and item["issuer"] not in ("BCP", "CIH")
+                                    for pdf in item.get("pdf_urls", []) if pdf not in corporate_done})
+          with ThreadPoolExecutor(max_workers=4) as executor:
+              for issuer, pdf, reports, ok in executor.map(collect_corporate, corporate_tasks[:12]):
+                  if ok:
+                      corporate_done.add(pdf)
+                  if reports:
+                      existing = corporate_reports.get(issuer, [])
+                      merged = {(x["period_end"], x["url"]): x for x in existing}
+                      for report in reports:
+                          k = (report["period_end"], report["url"])
+                          merged[k] = {**report, **merged.get(k, {})}
+                      corporate_reports[issuer] = list(merged.values())
+
           # Manually checked official AKDITAL report, p. 4; publication date not inferred.
           verified_report_metrics = previous.get("verified_report_metrics", {})
           verified_report_metrics["AKDITAL"] = [{"kind": "earnings", "percent": 20.0, "period": "S1 2026", "period_end": "2026-06-30", "metric": "resultat net consolide", "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf", "verified": True, "page": 4}]
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": verified_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done)},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
