@@ -431,8 +431,35 @@ jobs:
                   if signal and signal["published_on"] > signals.get(issuer, {}).get("published_on", ""):
                       signals[issuer] = signal
 
+          # Read bank reports independently of press releases; do not invent publication dates.
+          bank_reports_done = set(previous.get("bank_reports_done", []))
+          def collect_bank_report(url):
+              issuer = "BCP" if re.search(r"/bcp-", url) else "CIH"
+              try:
+                  links = PdfLinks(url)
+                  links.feed(official_bytes(url, 2_000_000).decode("utf-8", errors="replace"))
+                  metrics = []
+                  if not links.urls:
+                      return issuer, url, [], False
+                  for pdf in sorted(links.urls)[:3]:
+                      data = official_bytes(pdf, 25_000_000)
+                      document = subprocess.check_output(["pdftotext", "-layout", "-", "-"], input=data, timeout=20).decode("utf-8")
+                      metrics.extend(extract_bank(document, pdf))
+                  return issuer, url, metrics, True
+              except (OSError, ValueError, subprocess.SubprocessError) as error:
+                  print("Rapport bancaire:", url, error)
+                  return issuer, url, [], False
+          bank_reports = [url for url in report_index if re.search(r"/(?:bcp|cih-bank)-", url) and url not in bank_reports_done]
+          with ThreadPoolExecutor(max_workers=2) as executor:
+              for issuer, url, metrics, ok in executor.map(collect_bank_report, sorted(bank_reports)[:6]):
+                  if ok:
+                      bank_reports_done.add(url)
+                  if metrics:
+                      existing = bank_metrics.get(issuer, [])
+                      bank_metrics[issuer] = list({(x["kind"], x["period_end"], x["url"]): x for x in existing + metrics}.values())
+
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for item in availability.values()) else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": debts, "positive_signals": signals, "fundamental_signals": fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": bank_metrics, "bank_reports_done": sorted(bank_reports_done)},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
