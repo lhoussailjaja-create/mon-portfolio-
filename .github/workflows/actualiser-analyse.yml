@@ -1,22 +1,22 @@
-name: Tester les publications et la couverture V36.8
-# Mon Portfolio V36.8 — validation manuelle
+name: Tester les publications et la couverture V36.9
+# Mon Portfolio V36.9 — validation manuelle
 on:
   workflow_dispatch:
     inputs:
       history_run_id:
-        description: Identifiant Actions du run précédent validé (run nº 78 pour la migration)
+        description: Identifiant Actions du run précédent validé (run nº 80 pour la migration)
         required: true
         type: string
       history_artifact:
-        description: Nom de l’artefact historique (v36-7 pour le run nº 78)
+        description: Nom de l’artefact historique (v36-8 pour le run nº 80)
         required: false
-        default: publications-analyse-v36-7
+        default: publications-analyse-v36-8
         type: string
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: actualiser-analyse-v36-8
+  group: actualiser-analyse-v36-9
   cancel-in-progress: false
 jobs:
   publications:
@@ -50,6 +50,8 @@ jobs:
           import os
           import ssl
           import subprocess
+          from time import monotonic
+          collection_deadline = monotonic() + 360
           from pathlib import Path
           from urllib.parse import urljoin, urlsplit
           from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener, urlopen
@@ -623,7 +625,9 @@ jobs:
                   attrs = dict(attrs)
                   if self.count_id and attrs.get("id") == self.count_id:
                       self.in_count = True
-                  if tag == "tbody":
+                  if tag == "table" and self.body_id is None:
+                      self.in_body = True
+                  elif tag == "tbody":
                       self.in_body = self.body_id is None or attrs.get("id") == self.body_id
                   elif tag == "tr" and self.in_body:
                       self.row, self.links = [], []
@@ -650,7 +654,7 @@ jobs:
                       if self.row:
                           self.rows.append((self.row, self.links))
                       self.row = None
-                  elif tag == "tbody":
+                  elif tag in ("tbody", "table"):
                       self.in_body = False
 
           def roster_record(symbol, name, sector):
@@ -658,32 +662,66 @@ jobs:
                       "issuer_key": legacy_tickers.get(symbol, issuer_key(name)),
                       "metric_profile": sector_profiles.get(issuer_key(sector), "corporate")}
 
-          def read_bourse_reference(url, body_id, count_id):
-              parser = OfficialRows(body_id, count_id)
-              errors = []
-              for supplement in (False, True):
+          def bourse_bytes(url, maximum, timeout=12):
+              if not trusted_bourse_url(url):
+                  raise ValueError("URL hors Bourse officielle")
+              for supplemented in (False, True):
                   try:
-                      opener = bourse_opener(bourse_intermediate()) if supplement else bourse_opener()
-                      with opener.open(Request(url, headers={"User-Agent": "MonPortfolio/1.0"}), timeout=15) as response:
-                          final = urlsplit(response.geturl())
-                          if final.scheme != "https" or final.hostname not in bourse_hosts or final.port not in (None, 443):
-                              raise ValueError("Redirection hors Bourse")
-                          data = response.read(2_000_001)
-                      if len(data) > 2_000_000:
-                          raise ValueError("Référentiel Bourse trop volumineux")
-                      parser.feed(data.decode("utf-8"))
-                      parser.close()
-                      if not parser.rows:
-                          raise ValueError("Table officielle absente")
-                      return parser
-                  except (OSError, ValueError) as error:
+                      opener = bourse_opener(bourse_intermediate()) if supplemented else bourse_opener()
+                      with opener.open(Request(url, headers={"User-Agent": "MonPortfolio/1.0", "Accept-Language": "fr-MA,fr;q=0.9,en;q=0.5"}), timeout=timeout) as response:
+                          if not trusted_bourse_url(response.geturl()):
+                              raise ValueError("Redirection hors Bourse officielle")
+                          data = response.read(maximum + 1)
+                      if len(data) > maximum:
+                          raise ValueError("Réponse Bourse trop volumineuse")
+                      return data
+                  except OSError as error:
                       reason = getattr(error, "reason", error)
-                      errors.append(str(error))
-                      if supplement or not isinstance(reason, ssl.SSLCertVerificationError) or reason.verify_code not in (2, 20, 21):
-                          break
+                      if supplemented or not isinstance(reason, ssl.SSLCertVerificationError) or getattr(reason, "verify_code", None) not in (2, 20, 21):
+                          raise
+
+          def trusted_bourse_url(url):
+              link = urlsplit(url)
+              return (link.scheme == "https" and link.hostname in bourse_hosts
+                      and link.port in (None, 443) and not link.username and not link.password)
+
+          def read_bourse_reference(url, body_id, count_id, minimum_rows=1):
+              endpoint = urlsplit(url)
+              candidates = (url, endpoint._replace(path="/fr" + endpoint.path).geturl(),
+                            endpoint._replace(path="/en" + endpoint.path).geturl(),
+                            endpoint._replace(netloc="casablanca-bourse.com").geturl())
+              errors = []
+              for variant in dict.fromkeys(candidates):
+                  try:
+                      html = bourse_bytes(variant, 4_000_000, timeout=8).decode("utf-8-sig")
+                      strict = OfficialRows(body_id, count_id)
+                      strict.feed(html)
+                      strict.close()
+                      if strict.rows and strict.count_text:
+                          return strict
+                      # Some localized routes use plain server-rendered tables with different IDs.
+                      fallback = OfficialRows()
+                      fallback.feed(html)
+                      fallback.close()
+                      if body_id == "ap-tbody":
+                          fallback.rows = [(cells, links) for cells, links in fallback.rows if len(cells) == 4
+                              and re.fullmatch(r"[A-Z][A-Z0-9]{1,11}", cells[0])
+                              and re.fullmatch(r"[0-9 .,\u202f\u00a0]+", cells[3])]
+                      else:
+                          fallback.rows = [(cells, links) for cells, links in fallback.rows if len(cells) in (3, 4)
+                              and re.search(r"\b(?:instruments?|securit(?:y|ies))\b", cells[-1], re.I)]
+                          fallback.rows = [(([""] + cells if len(cells) == 3 else cells), links)
+                                           for cells, links in fallback.rows]
+                      if len(fallback.rows) >= minimum_rows:
+                          fallback.count_text = strict.count_text
+                          fallback.semantic = True
+                          return fallback
+                      raise ValueError("Table officielle absente")
+                  except (OSError, ValueError) as error:
+                      errors.append(f"{endpoint.hostname}{urlsplit(variant).path}: {error}")
               raise ValueError(" | ".join(errors))
 
-          def live_roster(equities, sectors):
+          def live_roster(equities, sectors, reference=None):
               classified = {}
               sector_count = re.match(r"^[0-9]+", sectors.count_text)
               for cells, _ in sectors.rows:
@@ -692,7 +730,7 @@ jobs:
                       if key in classified and classified[key] != cells[2]:
                           raise ValueError("Secteurs contradictoires pour " + cells[1])
                       classified[key] = cells[2]
-              if not sector_count or len(classified) != int(sector_count.group()):
+              if (not sector_count and not getattr(sectors, "semantic", False)) or (sector_count and len(classified) != int(sector_count.group())):
                   raise ValueError("Table des secteurs incomplète")
               result = {}
               for cells, _ in equities.rows:
@@ -707,10 +745,17 @@ jobs:
                       raise ValueError("Ticker contradictoire : " + symbol)
                   result[symbol] = row
               equity_count = re.match(r"^[0-9]+", equities.count_text)
-              if not equity_count or len(equities.rows) != int(equity_count.group()):
+              if (not equity_count and not getattr(equities, "semantic", False)) or (equity_count and len(equities.rows) != int(equity_count.group())):
                   raise ValueError("Table actions incomplète")
               if not result or len(result) != len(equities.rows) or len({row["issuer_key"] for row in result.values()}) != len(result):
                   raise ValueError("Table actions vide ou émetteur non unique")
+              if not equity_count or not sector_count:
+                  # No advertised count: confirm the full ticker set AND issuer/sector identities.
+                  baseline = reference or {}
+                  def identities(rows):
+                      return {key: (issuer_key(row["name"]), issuer_key(row["sector"])) for key, row in rows.items()}
+                  if identities(result) != identities(baseline):
+                      raise ValueError("Exhaustivité non démontrée pour le tableau sans compteur")
               return result
 
           def embedded_roster():
@@ -729,9 +774,9 @@ jobs:
               origin = {"actions": equities_url, "sectors": sectors_url}
               try:
                   with ThreadPoolExecutor(max_workers=2) as pool:
-                      equities = pool.submit(read_bourse_reference, equities_url, "ap-tbody", "ap-result-count")
-                      sectors = pool.submit(read_bourse_reference, sectors_url, "em-tbody", "em-count")
-                      result = live_roster(equities.result(), sectors.result())
+                      equities = pool.submit(read_bourse_reference, equities_url, "ap-tbody", "ap-result-count", len(fallback))
+                      sectors = pool.submit(read_bourse_reference, sectors_url, "em-tbody", "em-count", len(fallback))
+                      result = live_roster(equities.result(), sectors.result(), fallback)
                   return {"sources": origin, "mode": "live", "observed_on": now[:10], "issuers": result}
               except (OSError, ValueError) as error:
                   print("Référentiel Bourse : ", error)
@@ -749,6 +794,14 @@ jobs:
           listed = listing["issuers"]
           listed_by_key = {record["issuer_key"]: record for record in listed.values()}
           listed_aliases = listed_alias_index(listed)
+          prior_listing = previous.get("listed_issuer_registry", {})
+          registry_snapshots = list(prior_listing.get("previous_snapshots", []))
+          if listing["mode"] == "live" and prior_listing.get("issuers") and prior_listing["issuers"] != listed:
+              snapshot = {key: prior_listing[key] for key in ("sources", "mode", "observed_on", "issuers") if key in prior_listing}
+              if snapshot not in registry_snapshots:
+                  registry_snapshots.append(snapshot)
+          if registry_snapshots:
+              listing["previous_snapshots"] = registry_snapshots
           availability["Bourse - Référentiel actions"] = {"ok": listing["mode"] == "live", "count": len(listed), "mode": listing["mode"]}
           for label, key in listed_aliases.items():
               issuers.setdefault(label, key)
@@ -840,6 +893,80 @@ jobs:
           ammc_discovery = {"next_page": next_page, "recent_pages": [page for page, _, _, ok in recent if ok],
                             "historical_pages": [page for page, _, _, ok in continued if ok]}
 
+
+          def bourse_financial_reports(publications, aliases):
+              indexed = {}
+              for publication in publications:
+                  url = publication.get("url", "")
+                  if publication.get("source") != "Bourse de Casablanca" or not trusted_bourse_url(url):
+                      continue
+                  link = urlsplit(url)
+                  if not link.path.startswith("/sites/default/files/pemetteur/") or not link.path.lower().endswith(".pdf"):
+                      continue
+                  pieces = re.split(r"\s+[-–—:]\s*", publication["title"], maxsplit=1)
+                  if len(pieces) != 2:
+                      continue
+                  issuer = resolve_listed_label(pieces[0], aliases)
+                  title = normalized(pieces[1])
+                  if (not issuer or re.match(r"^(?:cp|communique|indicateurs)\b", title)
+                          or not re.search(r"\b(?:rapports? financiers?|etats financiers|resultats financiers|comptes consolides|comptes sociaux)\b", title)):
+                      continue
+                  url = link._replace(netloc="www.casablanca-bourse.com", fragment="").geturl()
+                  indexed[url] = {"url": url, "issuer": issuer, "source": "Bourse de Casablanca",
+                                  "title": publication["title"], "published_on": publication.get("published_on"),
+                                  "discovered_at": publication.get("first_seen", now), "pdf_urls": [url]}
+              return indexed
+
+          class BourseFinancialPager(HTMLParser):
+              def __init__(self, base):
+                  super().__init__()
+                  self.base = base
+                  self.next_url = None
+
+              def handle_starttag(self, tag, attrs):
+                  if tag not in ("a", "link"):
+                      return
+                  attrs = dict(attrs)
+                  if "next" not in (attrs.get("rel") or "").split():
+                      return
+                  url = urljoin(self.base, attrs.get("href") or "")
+                  if valid_bourse_cursor(url) and url != self.base:
+                      self.next_url = url
+
+          def valid_bourse_cursor(url):
+              return (trusted_bourse_url(url) and urlsplit(url).path in
+                      {"/apropos/publications/emetteurs", "/fr/apropos/publications/emetteurs", "/en/apropos/publications/emetteurs"})
+
+          def discover_bourse_batch(state):
+              entry = sources["Bourse de Casablanca"]
+              cursor = state.get("next_url", "")
+              url = cursor if valid_bourse_cursor(cursor) else entry
+              if monotonic() >= collection_deadline:
+                  return {}, state
+              try:
+                  html = bourse_bytes(url, 2_000_000, timeout=8).decode("utf-8")
+                  cards, pager = BourseCards(url), BourseFinancialPager(url)
+                  cards.feed(html)
+                  pager.feed(html)
+                  cards.close()
+                  pager.close()
+                  if not cards.items:
+                      raise ValueError("Aucune carte officielle sur la page Bourse")
+                  return cards.items, {"next_url": pager.next_url, "last_page": url, "observed_on": now,
+                                       "pagination_exposed": bool(pager.next_url)}
+              except (OSError, ValueError) as error:
+                  return {}, {**state, "error": str(error)[:500]}
+
+          # The front page was already ingested by the main collector. In an outage, leave the
+          # historical cursor untouched. A later run can resume the same official page.
+          bourse_discovery = previous.get("bourse_financial_discovery", {})
+          if availability.get("Bourse de Casablanca", {}).get("ok"):
+              extra, bourse_discovery = discover_bourse_batch(bourse_discovery)
+              for url, publication in extra.items():
+                  articles[url] = {"first_seen": now, **articles.get(url, {}), **publication}
+
+          for url, record in bourse_financial_reports(articles.values(), listed_aliases).items():
+              report_index.setdefault(url, record)
 
           debts = dict(previous.get("net_debt", {}))
           signals = dict(previous.get("positive_signals", {}))
@@ -1162,6 +1289,13 @@ jobs:
                   selected.append((issuer, url))
               return selected
 
+          def collect_in_waves(executor, reader, tasks, width):
+              # Stop between waves so unstarted work keeps its original retry priority.
+              for start in range(0, len(tasks), width):
+                  if monotonic() >= collection_deadline:
+                      break
+                  yield from executor.map(reader, tasks[start:start + width])
+
           def index_listed_report(task):
               issuer, url = task
               try:
@@ -1186,7 +1320,7 @@ jobs:
                   continue
               index_candidates.append((key, url, record.get("ammc_year", 0)))
           with ThreadPoolExecutor(max_workers=6) as executor:
-              for issuer, url, pdfs in executor.map(index_listed_report, report_batch(index_candidates, index_attempts, 30)):
+              for issuer, url, pdfs in collect_in_waves(executor, index_listed_report, report_batch(index_candidates, index_attempts, 30), 6):
                   index_attempts[url] = now
                   if pdfs:
                       report_index[url].update({"issuer": issuer, "pdf_links_checked_at": now,
@@ -1368,6 +1502,7 @@ jobs:
               filename = urlsplit(pdf).path.rsplit("/", 1)[-1]
               vicenne_s1 = filename == "Vicenne_RFS_S1_26_0.pdf"
               marsa_s1 = filename == "Marsa_RFS_S1_26.pdf"
+              auto_s1 = filename == "Auto_Hall_RFS_S1_26.pdf"
               date_cell = r"(?:(30|31)[ /.-]+)?(juin?|dec(?:embre)?|0?6|12)[ /.-]+(20\d{2}|\d{2})\b"
               for page_no, page in enumerate(document.split("\f"), 1):
                   section, unit, periods = None, None, ()
@@ -1386,6 +1521,11 @@ jobs:
                       if profile is not None and re.match(
                               r"^resultat\s*net\s*et\s*gains\s*et\s*pertes", flat):
                           section, unit, periods = None, None, ()
+                      if auto_s1 and consolidated:
+                          if re.match(r"^bilan (?:actif|passif)\b", flat):
+                              heading = "balance"
+                          elif flat == "compte de resultat":
+                              heading = "income"
                       if heading:
                           iam_income = filename == "Maroc_Telecom_RFS_S1_26.pdf" and flat.startswith("etat de resultat global des premiers semestres")
                           section = heading if consolidated or "consolide" in flat or iam_income else None
@@ -1411,6 +1551,8 @@ jobs:
                       if len(dates) == 2 and len(set(dates)) == 2 and max(dates) <= now[:10] and all(
                               date[5:] in ("06-30", "12-31") for date in dates):
                           periods = dates
+                          if auto_s1 and section == "income":
+                              periods = tuple(period if period.endswith("-06-30") else None for period in dates)
                           note_column = profile is not None and bool(re.match(r"^notes?\b", flat))
                       if (vicenne_heading and section in issuer_rows and re.search(r"exercice precedent", flat)
                               and re.search(r"exercice\s+exercice precedent", flat)):
@@ -1761,7 +1903,7 @@ jobs:
           ])
           register_audit_conflict("ITISSALAT AL MAGHRIB", iam, current_period, "revenue", [0.019009, 19009], [
               {"value": 0.019009, "url": iam["url"], "reference": "Extraction V36.2 du run 70, conflit d’échelle"},
-              {"value": 19009, "url": iam["url"], "reference": "RFS S1 2026, p. 27 et note 2, en millions de MAD"},
+              {"value": 19009, "url": iam["url"], "reference": "RFS S1 2026, état consolidé p. 27 et note 2 p. 32 (19 009 millions de MAD)"},
           ], category="unit_conversion_error")
           register_audit_conflict("VICENNE", vicenne, current_period, "gross_profit", [233, 239], [
               {"value": 233, "url": vicenne["url"], "reference": "Rapport d’activité, commentaire de la performance"},
@@ -1779,6 +1921,35 @@ jobs:
                "reference": "Candidat historique du run 72. Somme des postes de clôture, distincte du total imprimé."},
           ])
 
+          awb_url = "https://www.ammc.ma/sites/default/files/AWB_S1_26_0.pdf"
+          auto_url = "https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf"
+
+          def add_documented_statement(issuer, url, period, values, reference, page):
+              seed = {"period_end": period, "scope": "consolidated", "unit": "M DH", "url": url, **values}
+              seed_verified_report(corporate_reports, issuer, sourced(seed, {reference: " ".join(values)}, f"{url}#page={page}"))
+              return seed
+
+          awb_income = {"banking_income": 18394.832, "cost_of_risk": -1234.597,
+                        "operating_income": 10385.738, "net_income": 7057.002, "net_income_group": 5944.287}
+          awb_previous = {"banking_income": 17695.519, "cost_of_risk": -1389.715,
+                          "operating_income": 10054.672, "net_income": 6900.912, "net_income_group": 5878.666}
+          awb_reference = "RFS p. 8, compte de résultat consolidé, milliers de DH (coût du risque signé)"
+          add_documented_statement("ATTIJARIWAFA BANK", awb_url, "2026-06-30", awb_income, awb_reference, 8)
+          add_documented_statement("ATTIJARIWAFA BANK", awb_url, "2025-06-30", awb_previous, awb_reference, 8)
+          add_documented_statement("ATTIJARIWAFA BANK", awb_url, "2026-06-30", {"equity": 81109.686},
+                                   "RFS p. 8, bilan consolidé, total capitaux propres, milliers de DH", 8)
+          auto_seed = add_documented_statement("AUTO HALL", auto_url, "2026-06-30",
+                                               {"revenue": 3344.226699, "net_income": 64.812881},
+                                               "RFS p. 13, compte de résultat consolidé, dirhams", 13)
+          add_documented_statement("AUTO HALL", auto_url, "2026-06-30", {"operating_cash_flow": -202.394},
+                                   "RFS p. 14, flux d’exploitation consolidés, milliers de DH", 14)
+          add_documented_statement("AUTO HALL", auto_url, "2026-06-30", {"equity": 1408.243705},
+                                   "RFS p. 12, bilan consolidé, capitaux propres totaux, dirhams", 12)
+          register_audit_conflict("AUTO HALL", auto_seed, "2026-06-30", "operating_income", [172.3, 174.700783], [
+              {"value": 172.3, "url": auto_url + "#page=4", "reference": "Rapport d’activité, résultat opérationnel en MDH"},
+              {"value": 174.700783, "url": auto_url + "#page=13", "reference": "Compte de résultat consolidé, converti des dirhams en MDH"},
+          ])
+
           def bank_conflict_keys(rows):
               candidates = {}
               for row in rows:
@@ -1788,7 +1959,7 @@ jobs:
                   candidates.setdefault(key, set()).add(row["value"])
               return {key for key, amounts in candidates.items() if len(amounts) > 1}
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") == 16 else set()
+          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") in (16, 17) else set()
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           sector_rows = {
@@ -1809,6 +1980,10 @@ jobs:
                       continue
                   for raw in item.get("pdf_urls", ()):
                       pdf = ammc_url(report_base, raw, pdf=True)
+                      if not pdf and item.get("source") == "Bourse de Casablanca" and trusted_bourse_url(raw):
+                          link = urlsplit(raw)
+                          if link.path.startswith("/sites/default/files/pemetteur/") and link.path.lower().endswith(".pdf"):
+                              pdf = link._replace(netloc="www.casablanca-bourse.com", fragment="").geturl()
                       if not pdf:
                           continue
                       claimants = by_pdf.setdefault(pdf, {})
@@ -1816,15 +1991,27 @@ jobs:
               return [(issuer, pdf, year) for pdf, claims in sorted(by_pdf.items()) if pdf not in done and len(claims) == 1
                       for issuer, year in claims.items() if issuer in listed_by_key]
 
+          def extract_bank_statements(document, pdf):
+              bank_fields = {"banking_income", "cost_of_risk", "net_income", "net_income_group", "operating_income", "equity"}
+              reports = extract_corporate(document, pdf, "bank")
+              for report in reports:
+                  for field in list(report):
+                      if financial_number(report[field]) and field not in bank_fields:
+                          del report[field]
+                  for name in ("extraction_conflicts", "extraction_evidence"):
+                      if name in report:
+                          report[name] = {key: value for key, value in report[name].items() if key in bank_fields}
+              return [row for row in reports if any(field in row for field in bank_fields) or row.get("extraction_conflicts")]
+
           def collect_corporate(task):
               issuer, pdf = task
               profile = listed_by_key[issuer]["metric_profile"]
               try:
-                  data = official_bytes(pdf, 25_000_000)
+                  data = (bourse_bytes(pdf, 25_000_000) if trusted_bourse_url(pdf) else official_bytes(pdf, 25_000_000))
                   if not data.startswith(b"%PDF-"):
-                      raise ValueError("Réponse AMMC non PDF")
+                      raise ValueError("Réponse officielle non PDF")
                   document = subprocess.check_output(["pdftotext", "-layout", "-", "-"], input=data, timeout=20).decode("utf-8")
-                  reports = extract_corporate(document, pdf, profile)
+                  reports = extract_bank_statements(document, pdf) if profile == "bank" else extract_corporate(document, pdf, profile)
                   banking = {}
                   if profile in ("bank", "finance"):
                       for page, text in enumerate(document.split("\f"), 1):
@@ -1837,9 +2024,12 @@ jobs:
                   print("Rapport entreprise :", pdf, error)
                   return issuer, pdf, [], [], False
 
+          # Revisit only the two newly supported report layouts after the migration.
+          if previous.get("corporate_parser_version") == 16:
+              corporate_done.difference_update({awb_url, auto_url})
           corporate_tasks = corporate_candidates(report_index, corporate_done)
           with ThreadPoolExecutor(max_workers=4) as executor:
-              for issuer, pdf, reports, banking, ok in executor.map(collect_corporate, report_batch(corporate_tasks, corporate_attempts, 12)):
+              for issuer, pdf, reports, banking, ok in collect_in_waves(executor, collect_corporate, report_batch(corporate_tasks, corporate_attempts, 12), 4):
                   corporate_attempts[pdf] = now
                   candidate_fields = {k for report in reports for k, value in report.items() if financial_number(value)}
                   candidate_fields.update(row["kind"] for row in banking)
@@ -1964,6 +2154,13 @@ jobs:
                       if status.get("status") != "download_or_read_error":
                           status["status"] = "review_required"
 
+          for issuer, reports in corporate_reports.items():
+              unique = {}
+              for report in reports:
+                  key = json.dumps(report, sort_keys=True, ensure_ascii=False)
+                  unique.setdefault(key, report)
+              corporate_reports[issuer] = list(unique.values())
+
           def disputed_in_period(reports, period, field):
               records = [row for row in reports if row["period_end"] == period
                          and row.get("scope") == "consolidated" and row.get("unit") == "M DH"]
@@ -1984,7 +2181,10 @@ jobs:
                       continue
                   prior_period = str(int(period[:4])-1) + period[4:]
                   prior = by_period.get(prior_period, [])
-                  for field in ("revenue", "ebitda", "operating_income", "net_income", "net_income_group", "operating_cash_flow", "capex", "net_debt", "equity"):
+                  profile = listed_by_key.get(issuer, {}).get("metric_profile")
+                  fields = ("banking_income", "cost_of_risk", "net_income_group", "equity") if profile == "bank" else (
+                      "revenue", "ebitda", "operating_income", "net_income", "net_income_group", "operating_cash_flow", "capex", "net_debt", "equity")
+                  for field in fields:
                       if any(field in x.get("extraction_conflicts", {}) for x in current + prior):
                           continue
                       cv = {v for x in current if (v := usable_metric(x, field)) is not None}
@@ -2011,6 +2211,12 @@ jobs:
                           return None
                       return usable_metric(report, key)
                   ratios = {}
+                  if listed_by_key.get(issuer, {}).get("metric_profile") == "bank":
+                      bank_income, risk_cost = val("banking_income"), val("cost_of_risk")
+                      if bank_income is not None and bank_income > 0 and risk_cost is not None:
+                          output.append({"period_end": report["period_end"], "url": report["url"], "scope": "consolidated",
+                                         "risk_cost_to_banking_income_pct": round(100 * abs(risk_cost) / bank_income, 2)})
+                      continue
                   revenue, earnings, ebitda = val("revenue"), val("net_income"), val("ebitda")
                   debt, equity = val("net_debt"), val("equity")
                   cfo, capex = val("operating_cash_flow"), val("capex")
@@ -2099,20 +2305,22 @@ jobs:
               for report in reports:
                   if report.get("scope") != "consolidated" or report.get("unit") != "M DH":
                       continue
-                  status, summary = verification_statuses(report, set(expected_fields) | {
+                  profile = listed_by_key.get(issuer, {}).get("metric_profile")
+                  applicable = sector_metrics["bank"] if profile == "bank" else expected_fields
+                  status, summary = verification_statuses(report, set(applicable) | {
                       key for key, value in report.items() if financial_number(value)
                   })
                   report["field_verification_status"] = status
                   report["verification_status"] = summary
-                  present = [k for k in expected_fields if status[k] == "verified"]
-                  missing = [k for k in expected_fields if k not in present]
+                  present = [k for k in applicable if status[k] == "verified"]
+                  missing = [k for k in applicable if k not in present]
                   output.append({"period_end": report.get("period_end"), "url": report.get("url"),
                                  "present": present, "missing": missing,
                                  "field_verification_status": status, "verification_status": summary,
                                  "unverified": [k for k in missing if financial_number(report.get(k))
                                                 and k not in report.get("extraction_conflicts", {})],
                                  "disputed": sorted(report.get("extraction_conflicts", {})),
-                                 "completeness_pct": round(100*len(present)/len(expected_fields), 1),
+                                 "completeness_pct": round(100*len(present)/len(applicable), 1),
                                  "review_required": summary in {"disputed", "partially_verified", "unverified"} or bool(report.get("warnings")),
                                  "checked_at": now})
               corporate_quality[issuer] = output
@@ -2248,7 +2456,10 @@ jobs:
                   per_issuer[ticker] = {"period_end": period, "sector": company["sector"], "metric_profile": company["metric_profile"],
                                         "latest_report_period": max((row["period_end"] for row in issuer_reports), default=None),
                                         "document_urls": sorted(available_pdfs), "verified": verified,
-                                        "missing": missing, "unverified": unverified, "disputed": disputed}
+                                        "missing": missing, "unverified": unverified, "disputed": disputed,
+                                        "indicators": {field: {"status": ("verified" if field in verified else "disputed" if field in disputed
+                                                      else "unverified" if field in unverified else "missing"),
+                                                      **verified.get(field, {})} for field in fields}}
                   counts = {"listed": 1, "with_document": int(bool(available_pdfs)), "with_period_report": int(bool(current or banking or observations)),
                             "verified": int(bool(verified)), "fully_verified": int(len(verified) == len(fields))}
                   for group in (market_summary, sector_summary.setdefault(company["sector"], {})):
@@ -2266,6 +2477,15 @@ jobs:
                              f"{year}-06-30" if (month, day) >= (6, 30) else f"{year-1}-12-31")
           coverage = coverage_for(coverage_period, listed, report_index, corporate_reports, decidable_banking,
                                   observations.get("bank_metrics", {}))
+          import csv
+          with Path("couverture-financiere.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+              writer = csv.writer(stream, delimiter=";")
+              writer.writerow(("ticker", "société", "secteur", "période", "indicateur", "statut", "valeur_vérifiée", "unité"))
+              for ticker, row in coverage["issuers"].items():
+                  for field, info in row["indicators"].items():
+                      writer.writerow((ticker, listed[ticker]["name"], row["sector"], coverage_period,
+                                       field, info["status"], info.get("value", ""), info.get("unit", "")))
+
           if summary_path := os.environ.get("GITHUB_STEP_SUMMARY"):
               counts = coverage["market"]
               entries = ["## Couverture des sociétés cotées", "",
@@ -2285,16 +2505,18 @@ jobs:
 
 
           path.write_text(json.dumps(
-              {"checked_at": now, "last_success_at": now if any(item["ok"] for source, item in availability.items() if source != "Bourse - Référentiel actions") else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": decidable_debts, "positive_signals": decidable_signals, "fundamental_signals": decidable_fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": decidable_banking, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": decidable_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 16, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "unverified_observations": observations,
-               "listed_issuer_registry": listing, "ammc_discovery": ammc_discovery, "listed_coverage": coverage},
+              {"checked_at": now, "last_success_at": now if any(item["ok"] for source, item in availability.items() if source != "Bourse - Référentiel actions") else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": decidable_debts, "positive_signals": decidable_signals, "fundamental_signals": decidable_fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": report_index, "bank_metrics": decidable_banking, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": decidable_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": 17, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "unverified_observations": observations,
+               "listed_issuer_registry": listing, "ammc_discovery": ammc_discovery, "bourse_financial_discovery": bourse_discovery, "listed_coverage": coverage},
               ensure_ascii=False, indent=2
           ) + "\n")
           PY
       - name: Joindre le JSON au résultat de l’analyse
         uses: actions/upload-artifact@v4
         with:
-          name: publications-analyse-v36-8
-          path: publications-analyse.json
+          name: publications-analyse-v36-9
+          path: |
+            publications-analyse.json
+            couverture-financiere.csv
           if-no-files-found: error
       - name: Contrôler le résultat du test Bourse
         run: |
