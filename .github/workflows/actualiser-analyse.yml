@@ -1,26 +1,22 @@
-name: Actualiser les publications pour Analyse
-# Mon Portfolio V36.6 — validation manuelle
+name: Tester les publications pour Analyse V36.7
+# Mon Portfolio V36.7 — validation manuelle
 on:
   workflow_dispatch:
     inputs:
       history_run_id:
-        description: Identifiant Actions du run précédent validé (run 74 pour la migration)
+        description: Identifiant Actions du run précédent validé (run nº 75 pour la migration)
         required: true
         type: string
       history_artifact:
-        description: Nom de l’artefact historique (v36-5 pour le run 74)
+        description: Nom de l’artefact historique (v36-6 pour le run nº 75)
         required: false
-        default: publications-analyse-v36-5
-        type: string
-      bourse_intermediate_pem:
-        description: Certificats intermédiaires de la Bourse au format PEM (facultatif)
-        required: false
+        default: publications-analyse-v36-6
         type: string
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: actualiser-analyse-v36-6
+  group: actualiser-analyse-v36-7
   cancel-in-progress: false
 jobs:
   publications:
@@ -45,12 +41,11 @@ jobs:
           sudo update-ca-certificates
           command -v pdftotext || sudo apt-get install -y poppler-utils
       - name: Lire les publications officielles
-        env:
-          BOURSE_INTERMEDIATE_PEM: ${{ inputs.bourse_intermediate_pem || vars.BOURSE_INTERMEDIATE_PEM }}
         run: |
           python3 - <<'PY'
           from datetime import datetime, timezone
           from html.parser import HTMLParser
+          import hashlib
           import json
           import os
           import ssl
@@ -158,6 +153,55 @@ jobs:
 
           bourse_hosts = {"www.casablanca-bourse.com", "casablanca-bourse.com"}
 
+          class BourseCards(HTMLParser):
+              """Extract the issuer title and date from the card around each download."""
+
+              def __init__(self, base):
+                  super().__init__(convert_charrefs=True)
+                  self.base = base
+                  self.card = None
+                  self.field = None
+                  self.items = {}
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  classes = (attrs.get("class") or "").split()
+                  if tag == "article":
+                      self.card = {"title": "", "published_on": "", "url": ""} if "pub-card" in classes else None
+                      self.field = None
+                  elif self.card is not None:
+                      if tag == "h3" and "pub-title" in classes:
+                          self.field = "title"
+                      elif tag == "span" and "pub-date" in classes:
+                          self.field = "published_on"
+                      elif tag == "a" and "btn-download" in classes:
+                          self.card["url"] = attrs.get("href") or ""
+
+              def handle_data(self, data):
+                  if self.field is not None:
+                      self.card[self.field] += data
+
+              def handle_endtag(self, tag):
+                  if (tag, self.field) in (("h3", "title"), ("span", "published_on")):
+                      self.field = None
+                  if tag != "article" or self.card is None:
+                      return
+                  card, self.card = self.card, None
+                  self.field = None
+                  link = urlsplit(urljoin(self.base, card["url"]))
+                  title = " ".join(card["title"].split())
+                  if (link.scheme != "https" or link.netloc not in bourse_hosts
+                          or not link.path.startswith("/sites/default/files/pemetteur/")
+                          or not link.path.lower().endswith(".pdf") or not title):
+                      return
+                  try:
+                      date = datetime.strptime(card["published_on"].strip(), "%Y-%m-%d").date().isoformat()
+                  except ValueError:
+                      return
+                  url = link._replace(netloc="www.casablanca-bourse.com", fragment="").geturl()
+                  self.items[url] = {"title": title, "url": url, "published_on": date, "source": "Bourse de Casablanca"}
+
+
           class BourseRedirects(HTTPRedirectHandler):
               def redirect_request(self, request, fp, code, message, headers, new_url):
                   target = urlsplit(new_url)
@@ -174,28 +218,59 @@ jobs:
                   context.load_verify_locations(cadata=intermediate)
               return build_opener(BourseRedirects(), HTTPSHandler(context=context))
 
-          def bourse_intermediates(bundle):
-              blocks = re.findall(r"-----BEGIN CERTIFICATE-----\s+[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----", bundle)
-              if not 1 <= len(blocks) <= 3 or len(bundle) > 24_000 or re.sub(
-                      r"-----BEGIN CERTIFICATE-----\s+[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----", "", bundle).strip():
-                  raise ValueError("Un à trois certificats intermédiaires PEM sont attendus")
-              for certificate in blocks:
-                  details = subprocess.run(
-                      ["openssl", "x509", "-noout", "-subject", "-issuer", "-nameopt", "RFC2253", "-ext", "basicConstraints"],
-                      input=certificate, text=True, capture_output=True, timeout=5, check=True,
-                  ).stdout.splitlines()
-                  if (len(details) < 3 or not details[0].startswith("subject=") or not details[1].startswith("issuer=")
-                          or details[0].partition("=")[2] == details[1].partition("=")[2]
-                          or not any("CA:TRUE" in line for line in details[2:])):
-                      raise ValueError("Certificat intermédiaire non admissible (racine ou certificat non-CA)")
-              return bundle
+          # Sectigo Public Server Authentication CA DV R36, crt.sh ID 4267304690.
+          # Empreinte DER publiée dans l’audit WebTrust de Sectigo.
+          BOURSE_INTERMEDIATE_SHA256 = "8c54c334b66ba4e426772af4a3f9136c19a1aec729fdb28c535c07a5a4ef22e0"
+          BOURSE_INTERMEDIATE_PEM = """-----BEGIN CERTIFICATE-----
+          MIIGTDCCBDSgAwIBAgIQOXpmzCdWNi4NqofKbqvjsTANBgkqhkiG9w0BAQwFADBf
+          MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD
+          Ey1TZWN0aWdvIFB1YmxpYyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBSNDYw
+          HhcNMjEwMzIyMDAwMDAwWhcNMzYwMzIxMjM1OTU5WjBgMQswCQYDVQQGEwJHQjEY
+          MBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTcwNQYDVQQDEy5TZWN0aWdvIFB1Ymxp
+          YyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gQ0EgRFYgUjM2MIIBojANBgkqhkiG9w0B
+          AQEFAAOCAY8AMIIBigKCAYEAljZf2HIz7+SPUPQCQObZYcrxLTHYdf1ZtMRe7Yeq
+          RPSwygz16qJ9cAWtWNTcuICc++p8Dct7zNGxCpqmEtqifO7NvuB5dEVexXn9RFFH
+          12Hm+NtPRQgXIFjx6MSJcNWuVO3XGE57L1mHlcQYj+g4hny90aFh2SCZCDEVkAja
+          EMMfYPKuCjHuuF+bzHFb/9gV8P9+ekcHENF2nR1efGWSKwnfG5RawlkaQDpRtZTm
+          M64TIsv/r7cyFO4nSjs1jLdXYdz5q3a4L0NoabZfbdxVb+CUEHfB0bpulZQtH1Rv
+          38e/lIdP7OTTIlZh6OYL6NhxP8So0/sht/4J9mqIGxRFc0/pC8suja+wcIUna0HB
+          pXKfXTKpzgis+zmXDL06ASJf5E4A2/m+Hp6b84sfPAwQ766rI65mh50S0Di9E3Pn
+          2WcaJc+PILsBmYpgtmgWTR9eV9otfKRUBfzHUHcVgarub/XluEpRlTtZudU5xbFN
+          xx/DgMrXLUAPaI60fZ6wA+PTAgMBAAGjggGBMIIBfTAfBgNVHSMEGDAWgBRWc1hk
+          lfmSGrASKgRieaFAFYghSTAdBgNVHQ4EFgQUaMASFhgOr872h6YyV6NGUV3LBycw
+          DgYDVR0PAQH/BAQDAgGGMBIGA1UdEwEB/wQIMAYBAf8CAQAwHQYDVR0lBBYwFAYI
+          KwYBBQUHAwEGCCsGAQUFBwMCMBsGA1UdIAQUMBIwBgYEVR0gADAIBgZngQwBAgEw
+          VAYDVR0fBE0wSzBJoEegRYZDaHR0cDovL2NybC5zZWN0aWdvLmNvbS9TZWN0aWdv
+          UHVibGljU2VydmVyQXV0aGVudGljYXRpb25Sb290UjQ2LmNybDCBhAYIKwYBBQUH
+          AQEEeDB2ME8GCCsGAQUFBzAChkNodHRwOi8vY3J0LnNlY3RpZ28uY29tL1NlY3Rp
+          Z29QdWJsaWNTZXJ2ZXJBdXRoZW50aWNhdGlvblJvb3RSNDYucDdjMCMGCCsGAQUF
+          BzABhhdodHRwOi8vb2NzcC5zZWN0aWdvLmNvbTANBgkqhkiG9w0BAQwFAAOCAgEA
+          YtOC9Fy+TqECFw40IospI92kLGgoSZGPOSQXMBqmsGWZUQ7rux7cj1du6d9rD6C8
+          ze1B2eQjkrGkIL/OF1s7vSmgYVafsRoZd/IHUrkoQvX8FZwUsmPu7amgBfaY3g+d
+          q1x0jNGKb6I6Bzdl6LgMD9qxp+3i7GQOnd9J8LFSietY6Z4jUBzVoOoz8iAU84OF
+          h2HhAuiPw1ai0VnY38RTI+8kepGWVfGxfBWzwH9uIjeooIeaosVFvE8cmYUB4TSH
+          5dUyD0jHct2+8ceKEtIoFU/FfHq/mDaVnvcDCZXtIgitdMFQdMZaVehmObyhRdDD
+          4NQCs0gaI9AAgFj4L9QtkARzhQLNyRf87Kln+YU0lgCGr9HLg3rGO8q+Y4ppLsOd
+          unQZ6ZxPNGIfOApbPVf5hCe58EZwiWdHIMn9lPP6+F404y8NNugbQixBber+x536
+          WrZhFZLjEkhp7fFXf9r32rNPfb74X/U90Bdy4lzp3+X1ukh1BuMxA/EEhDoTOS3l
+          7ABvc7BYSQubQ2490OcdkIzUh3ZwDrakMVrbaTxUM2p24N6dB+ns2zptWCva6jzW
+          r8IWKIMxzxLPv5Kt3ePKcUdvkBU/smqujSczTzzSjIoR5QqQA6lN1ZRSnuHIWCvh
+          JEltkYnTAH41QJ6SAWO66GrrUESwN/cgZzL4JLEqz1Y=
+          -----END CERTIFICATE-----
+          """
+
+
+          def bourse_intermediate():
+              der = ssl.PEM_cert_to_DER_cert(BOURSE_INTERMEDIATE_PEM.strip())
+              if hashlib.sha256(der).hexdigest() != BOURSE_INTERMEDIATE_SHA256:
+                  raise ValueError("Empreinte de l’intermédiaire Sectigo incorrecte")
+              return ssl.DER_cert_to_PEM_cert(der)
 
 
           def collect_bourse(url):
               # Both official hostnames are tried with the runner's updated trust store.
               opener = bourse_opener()
               errors = []
-              intermediate = os.environ.get("BOURSE_INTERMEDIATE_PEM", "").strip()
               retry = []
               endpoints = (url, url.replace("://www.", "://", 1))
               def fetch(endpoint, client):
@@ -209,10 +284,14 @@ jobs:
                   if len(html) > 2_000_000:
                       raise ValueError("Page Bourse trop volumineuse")
                   links = Links(final_url, "Bourse de Casablanca")
-                  links.feed(html.decode("utf-8", errors="replace"))
-                  if not links.items:
+                  page = html.decode("utf-8", errors="replace")
+                  links.feed(page)
+                  cards = BourseCards(final_url)
+                  cards.feed(page)
+                  items = {**links.items, **cards.items}
+                  if not items:
                       raise ValueError("Aucune publication Bourse reconnue")
-                  return links.items
+                  return items
 
               for endpoint in endpoints:
                   try:
@@ -224,21 +303,19 @@ jobs:
                       errors.append(f"{urlsplit(endpoint).hostname}{diagnostic}: {error}")
                       if isinstance(reason, ssl.SSLCertVerificationError) and code in (2, 20, 21):
                           retry.append(endpoint)
-              if retry and intermediate:
+              if retry:
                   try:
-                      completed = bourse_opener(bourse_intermediates(intermediate))
+                      completed = bourse_opener(bourse_intermediate())
                       for endpoint in retry:
                           try:
-                              return fetch(endpoint, completed)
+                              items = fetch(endpoint, completed)
+                              print(f"Bourse TLS : chaîne validée avec l’intermédiaire Sectigo, {len(items)} liens")
+                              return items
                           except (OSError, ValueError) as error:
                               errors.append(f"{urlsplit(endpoint).hostname} (intermédiaire): {error}")
                   except (OSError, ValueError, subprocess.SubprocessError) as error:
                       errors.append(f"Intermédiaire TLS: {error}")
-              if retry:
-                  diagnosis = ("chaîne incomplète ou émetteur absent ; " +
-                               ("intermédiaire configuré" if intermediate else "intermédiaire non configuré") + " | ")
-              else:
-                  diagnosis = ""
+              diagnosis = "échec de la collecte après tentative avec l’intermédiaire Sectigo | " if retry else ""
               raise OSError("Collecte HTTPS Bourse : " + diagnosis + " | ".join(errors))
 
 
@@ -1663,6 +1740,17 @@ jobs:
       - name: Joindre le JSON au résultat de l’analyse
         uses: actions/upload-artifact@v4
         with:
-          name: publications-analyse-v36-6
+          name: publications-analyse-v36-7
           path: publications-analyse.json
           if-no-files-found: error
+      - name: Contrôler le résultat du test Bourse
+        run: |
+          python3 - <<'CHECK'
+          import json
+          from pathlib import Path
+
+          output = json.loads(Path("publications-analyse.json").read_text(encoding="utf-8"))
+          bourse = output["sources"]["Bourse de Casablanca"]
+          if not bourse["ok"]:
+              raise SystemExit(bourse["error"])
+          CHECK
