@@ -1,0 +1,3271 @@
+{
+  "current": {
+    "BCP": {
+      "banking_income": {
+        "raw": "13461943",
+        "scale": "K",
+        "page": 11,
+        "sha256": "159cbbdb913b0212c31e6a2fe6990f71ef0afd75b91788a6e76b9c2e1cc715aa",
+        "url": "https://www.ammc.ma/sites/default/files/BCP_S1_26_0.pdf",
+        "issuer": "BCP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 13461.943
+      },
+      "cost_of_risk": {
+        "raw": "-1084120",
+        "scale": "K",
+        "page": 11,
+        "sha256": "159cbbdb913b0212c31e6a2fe6990f71ef0afd75b91788a6e76b9c2e1cc715aa",
+        "url": "https://www.ammc.ma/sites/default/files/BCP_S1_26_0.pdf",
+        "issuer": "BCP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -1084.12
+      },
+      "net_income_group": {
+        "raw": "3218498",
+        "scale": "K",
+        "page": 11,
+        "sha256": "159cbbdb913b0212c31e6a2fe6990f71ef0afd75b91788a6e76b9c2e1cc715aa",
+        "url": "https://www.ammc.ma/sites/default/files/BCP_S1_26_0.pdf",
+        "issuer": "BCP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 3218.498
+      },
+      "equity": {
+        "raw": "59102875",
+        "scale": "K",
+        "page": 11,
+        "sha256": "159cbbdb913b0212c31e6a2fe6990f71ef0afd75b91788a6e76b9c2e1cc715aa",
+        "url": "https://www.ammc.ma/sites/default/files/BCP_S1_26_0.pdf",
+        "issuer": "BCP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 59102.875
+      }
+    },
+    "BOA": {
+      "banking_income": {
+        "raw": "10489530",
+        "scale": "K",
+        "page": 9,
+        "sha256": "ef02a1d3d3af8b26a861f8065d953ec8cc511f528c37d1f723c4cc302a61abe0",
+        "url": "https://www.ammc.ma/sites/default/files/BOA_S1_26_0.pdf",
+        "issuer": "BANK OF AFRICA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 10489.53
+      },
+      "cost_of_risk": {
+        "raw": "-1375074",
+        "scale": "K",
+        "page": 9,
+        "sha256": "ef02a1d3d3af8b26a861f8065d953ec8cc511f528c37d1f723c4cc302a61abe0",
+        "url": "https://www.ammc.ma/sites/default/files/BOA_S1_26_0.pdf",
+        "issuer": "BANK OF AFRICA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -1375.074
+      },
+      "net_income_group": {
+        "raw": "2481492",
+        "scale": "K",
+        "page": 9,
+        "sha256": "ef02a1d3d3af8b26a861f8065d953ec8cc511f528c37d1f723c4cc302a61abe0",
+        "url": "https://www.ammc.ma/sites/default/files/BOA_S1_26_0.pdf",
+        "issuer": "BANK OF AFRICA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 2481.492
+      },
+      "equity": {
+        "raw": "40829142",
+        "scale": "K",
+        "page": 9,
+        "sha256": "ef02a1d3d3af8b26a861f8065d953ec8cc511f528c37d1f723c4cc302a61abe0",
+        "url": "https://www.ammc.ma/sites/default/files/BOA_S1_26_0.pdf",
+        "issuer": "BANK OF AFRICA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 40829.142
+      }
+    },
+    "BCI": {
+      "banking_income": {
+        "raw": "2005825",
+        "scale": "K",
+        "page": 12,
+        "sha256": "90957b9716f8b17ada02df913b47b77fa174e65dc2decb58fe1831bea07562eb",
+        "url": "https://www.ammc.ma/sites/default/files/BMCI_S1_26_0.pdf",
+        "issuer": "BANQUE MAROCAINE POUR LE COMMERCE ET L INDUSTRIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 2005.825
+      },
+      "net_income_group": {
+        "raw": "352528",
+        "scale": "K",
+        "page": 12,
+        "sha256": "90957b9716f8b17ada02df913b47b77fa174e65dc2decb58fe1831bea07562eb",
+        "url": "https://www.ammc.ma/sites/default/files/BMCI_S1_26_0.pdf",
+        "issuer": "BANQUE MAROCAINE POUR LE COMMERCE ET L INDUSTRIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 352.528
+      },
+      "equity": {
+        "raw": "7742957",
+        "scale": "K",
+        "page": 12,
+        "sha256": "90957b9716f8b17ada02df913b47b77fa174e65dc2decb58fe1831bea07562eb",
+        "url": "https://www.ammc.ma/sites/default/files/BMCI_S1_26_0.pdf",
+        "issuer": "BANQUE MAROCAINE POUR LE COMMERCE ET L INDUSTRIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 7742.957
+      }
+    },
+    "CDM": {
+      "banking_income": {
+        "raw": "1913755",
+        "scale": "K",
+        "page": 4,
+        "sha256": "dc2a230397f7b1b2cf6053be39b76cae7721a4d4e78b9ab552c4b0641a9b9097",
+        "url": "https://www.ammc.ma/sites/default/files/CDM_S1_26_0.pdf",
+        "issuer": "CREDIT DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1913.755
+      },
+      "cost_of_risk": {
+        "raw": "-28007",
+        "scale": "K",
+        "page": 4,
+        "sha256": "dc2a230397f7b1b2cf6053be39b76cae7721a4d4e78b9ab552c4b0641a9b9097",
+        "url": "https://www.ammc.ma/sites/default/files/CDM_S1_26_0.pdf",
+        "issuer": "CREDIT DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -28.007
+      },
+      "net_income_group": {
+        "raw": "531692",
+        "scale": "K",
+        "page": 4,
+        "sha256": "dc2a230397f7b1b2cf6053be39b76cae7721a4d4e78b9ab552c4b0641a9b9097",
+        "url": "https://www.ammc.ma/sites/default/files/CDM_S1_26_0.pdf",
+        "issuer": "CREDIT DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 531.692
+      },
+      "equity": {
+        "raw": "8092788",
+        "scale": "K",
+        "page": 4,
+        "sha256": "dc2a230397f7b1b2cf6053be39b76cae7721a4d4e78b9ab552c4b0641a9b9097",
+        "url": "https://www.ammc.ma/sites/default/files/CDM_S1_26_0.pdf",
+        "issuer": "CREDIT DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 8092.788
+      }
+    },
+    "CIH": {
+      "banking_income": {
+        "raw": "2825752",
+        "scale": "K",
+        "page": 10,
+        "sha256": "4938f7b50e5bd89a851aee1120a4aa8a7ba27df6090e7f355e52ca99e531ccc5",
+        "url": "https://www.ammc.ma/sites/default/files/CIH_Bank_S1_26_0.pdf",
+        "issuer": "CIH",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 2825.752
+      },
+      "cost_of_risk": {
+        "raw": "-590222",
+        "scale": "K",
+        "page": 10,
+        "sha256": "4938f7b50e5bd89a851aee1120a4aa8a7ba27df6090e7f355e52ca99e531ccc5",
+        "url": "https://www.ammc.ma/sites/default/files/CIH_Bank_S1_26_0.pdf",
+        "issuer": "CIH",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -590.222
+      },
+      "net_income_group": {
+        "raw": "616987",
+        "scale": "K",
+        "page": 10,
+        "sha256": "4938f7b50e5bd89a851aee1120a4aa8a7ba27df6090e7f355e52ca99e531ccc5",
+        "url": "https://www.ammc.ma/sites/default/files/CIH_Bank_S1_26_0.pdf",
+        "issuer": "CIH",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 616.987
+      },
+      "equity": {
+        "raw": "10869653",
+        "scale": "K",
+        "page": 10,
+        "sha256": "4938f7b50e5bd89a851aee1120a4aa8a7ba27df6090e7f355e52ca99e531ccc5",
+        "url": "https://www.ammc.ma/sites/default/files/CIH_Bank_S1_26_0.pdf",
+        "issuer": "CIH",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 10869.653
+      }
+    },
+    "AFM": {
+      "net_income_group": {
+        "raw": "57.7",
+        "scale": "M",
+        "page": 1,
+        "sha256": "323bc462defe8e5dece5717ce7761037084482870b02c9045d2bfec5b3ecea13",
+        "url": "https://www.ammc.ma/sites/default/files/AFMA_S1_26_0.pdf",
+        "issuer": "AFMA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 57.7
+      },
+      "equity": {
+        "raw": "66396",
+        "value": 66.396,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AFMA",
+        "url": "https://www.ammc.ma/sites/default/files/AFMA_S1_26_0.pdf",
+        "page": 2,
+        "sha256": "323bc462defe8e5dece5717ce7761037084482870b02c9045d2bfec5b3ecea13"
+      }
+    },
+    "ARD": {
+      "rental_income": {
+        "raw": "311297",
+        "scale": "K",
+        "page": 3,
+        "sha256": "fc6f6e043614953b46d4d8f7b441c35395d280a1d9bf1c15075bb51407e48a7d",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Aradei_Capital_RFS_S1_26.pdf",
+        "issuer": "ARADEI",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 311.297
+      },
+      "net_income": {
+        "raw": "55238",
+        "scale": "K",
+        "page": 3,
+        "sha256": "fc6f6e043614953b46d4d8f7b441c35395d280a1d9bf1c15075bb51407e48a7d",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Aradei_Capital_RFS_S1_26.pdf",
+        "issuer": "ARADEI",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 55.238
+      },
+      "equity": {
+        "raw": "5207364",
+        "scale": "K",
+        "page": 3,
+        "sha256": "fc6f6e043614953b46d4d8f7b441c35395d280a1d9bf1c15075bb51407e48a7d",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Aradei_Capital_RFS_S1_26.pdf",
+        "issuer": "ARADEI",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 5207.364
+      },
+      "net_debt": {
+        "raw": "3142",
+        "value": 3142.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ARADEI",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Aradei_Capital_RFS_S1_26.pdf",
+        "page": 2,
+        "sha256": "fc6f6e043614953b46d4d8f7b441c35395d280a1d9bf1c15075bb51407e48a7d"
+      }
+    },
+    "ADH": {
+      "inventory": {
+        "raw": "18209276896",
+        "scale": "D",
+        "page": 16,
+        "sha256": "d73fb0ffd2ecae62b6b51a7d68bab415367befcb7c613debbfb733aa528a3c1e",
+        "url": "https://www.ammc.ma/sites/default/files/Addoha_RFS_S1_26.pdf",
+        "issuer": "DOUJA PROMOTION GROUPE ADDOHA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 18209.276896
+      },
+      "revenue": {
+        "raw": "1408393090",
+        "scale": "D",
+        "page": 17,
+        "sha256": "d73fb0ffd2ecae62b6b51a7d68bab415367befcb7c613debbfb733aa528a3c1e",
+        "url": "https://www.ammc.ma/sites/default/files/Addoha_RFS_S1_26.pdf",
+        "issuer": "DOUJA PROMOTION GROUPE ADDOHA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1408.39309
+      },
+      "net_income": {
+        "raw": "336241603",
+        "scale": "D",
+        "page": 17,
+        "sha256": "d73fb0ffd2ecae62b6b51a7d68bab415367befcb7c613debbfb733aa528a3c1e",
+        "url": "https://www.ammc.ma/sites/default/files/Addoha_RFS_S1_26.pdf",
+        "issuer": "DOUJA PROMOTION GROUPE ADDOHA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 336.241603
+      },
+      "operating_cash_flow": {
+        "raw": "-559498402",
+        "value": -559.498402,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "DOUJA PROMOTION GROUPE ADDOHA",
+        "url": "https://www.ammc.ma/sites/default/files/Addoha_RFS_S1_26.pdf",
+        "page": 20,
+        "sha256": "d73fb0ffd2ecae62b6b51a7d68bab415367befcb7c613debbfb733aa528a3c1e"
+      },
+      "net_debt": {
+        "raw": "5.0",
+        "value": 5000.0,
+        "scale": "B",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "DOUJA PROMOTION GROUPE ADDOHA",
+        "url": "https://www.ammc.ma/sites/default/files/Addoha_RFS_S1_26.pdf",
+        "page": 5,
+        "sha256": "d73fb0ffd2ecae62b6b51a7d68bab415367befcb7c613debbfb733aa528a3c1e"
+      }
+    },
+    "TQM": {
+      "equity": {
+        "raw": "7203084",
+        "scale": "K",
+        "page": 11,
+        "sha256": "894fb0028a982599c87dc492a7d99df0c3936803f844929e2fb486a6cf2c0f11",
+        "url": "https://www.ammc.ma/sites/default/files/Taqa_Morocco_RFS_2026.pdf",
+        "issuer": "TAQA MOROCCO",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 7203.084
+      },
+      "revenue": {
+        "raw": "5088455",
+        "scale": "K",
+        "page": 12,
+        "sha256": "894fb0028a982599c87dc492a7d99df0c3936803f844929e2fb486a6cf2c0f11",
+        "url": "https://www.ammc.ma/sites/default/files/Taqa_Morocco_RFS_2026.pdf",
+        "issuer": "TAQA MOROCCO",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 5088.455
+      },
+      "operating_income": {
+        "raw": "1248656",
+        "scale": "K",
+        "page": 12,
+        "sha256": "894fb0028a982599c87dc492a7d99df0c3936803f844929e2fb486a6cf2c0f11",
+        "url": "https://www.ammc.ma/sites/default/files/Taqa_Morocco_RFS_2026.pdf",
+        "issuer": "TAQA MOROCCO",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1248.656
+      },
+      "operating_cash_flow": {
+        "raw": "1459918",
+        "scale": "K",
+        "page": 12,
+        "sha256": "894fb0028a982599c87dc492a7d99df0c3936803f844929e2fb486a6cf2c0f11",
+        "url": "https://www.ammc.ma/sites/default/files/Taqa_Morocco_RFS_2026.pdf",
+        "issuer": "TAQA MOROCCO",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1459.918
+      },
+      "capex": {
+        "raw": "-515363",
+        "value": 515.363,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "TAQA MOROCCO",
+        "url": "https://www.ammc.ma/sites/default/files/Taqa_Morocco_RFS_2026.pdf",
+        "page": 12,
+        "sha256": "894fb0028a982599c87dc492a7d99df0c3936803f844929e2fb486a6cf2c0f11"
+      }
+    },
+    "TGC": {
+      "equity": {
+        "raw": "4792641",
+        "scale": "K",
+        "page": 13,
+        "sha256": "8afdf96360baf9c51a1f145a4926874766b6567f33c899abfc3b6ec9241a16fa",
+        "url": "https://www.ammc.ma/sites/default/files/TGCC_RFS_S1_26.pdf",
+        "issuer": "TRAVAUX GENERAUX DE CONSTRUCTION DE CASABLANCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4792.641
+      },
+      "revenue": {
+        "raw": "4266944",
+        "scale": "K",
+        "page": 14,
+        "sha256": "8afdf96360baf9c51a1f145a4926874766b6567f33c899abfc3b6ec9241a16fa",
+        "url": "https://www.ammc.ma/sites/default/files/TGCC_RFS_S1_26.pdf",
+        "issuer": "TRAVAUX GENERAUX DE CONSTRUCTION DE CASABLANCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4266.944
+      },
+      "operating_income": {
+        "raw": "1022504",
+        "scale": "K",
+        "page": 14,
+        "sha256": "8afdf96360baf9c51a1f145a4926874766b6567f33c899abfc3b6ec9241a16fa",
+        "url": "https://www.ammc.ma/sites/default/files/TGCC_RFS_S1_26.pdf",
+        "issuer": "TRAVAUX GENERAUX DE CONSTRUCTION DE CASABLANCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1022.504
+      },
+      "net_income": {
+        "raw": "549450",
+        "scale": "K",
+        "page": 14,
+        "sha256": "8afdf96360baf9c51a1f145a4926874766b6567f33c899abfc3b6ec9241a16fa",
+        "url": "https://www.ammc.ma/sites/default/files/TGCC_RFS_S1_26.pdf",
+        "issuer": "TRAVAUX GENERAUX DE CONSTRUCTION DE CASABLANCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 549.45
+      },
+      "operating_cash_flow": {
+        "raw": "-1556512",
+        "scale": "K",
+        "page": 16,
+        "sha256": "8afdf96360baf9c51a1f145a4926874766b6567f33c899abfc3b6ec9241a16fa",
+        "url": "https://www.ammc.ma/sites/default/files/TGCC_RFS_S1_26.pdf",
+        "issuer": "TRAVAUX GENERAUX DE CONSTRUCTION DE CASABLANCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -1556.512
+      }
+    },
+    "HPS": {
+      "receivables": {
+        "raw": "994298719",
+        "scale": "D",
+        "page": 18,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 994.298719
+      },
+      "revenue": {
+        "raw": "702156494",
+        "scale": "D",
+        "page": 19,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 702.156494
+      },
+      "operating_income": {
+        "raw": "97366964",
+        "scale": "D",
+        "page": 19,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 97.366964
+      },
+      "net_income": {
+        "raw": "34811645",
+        "scale": "D",
+        "page": 19,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 34.811645
+      },
+      "operating_cash_flow": {
+        "raw": "3736737",
+        "scale": "D",
+        "page": 20,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 3.736737
+      }
+    },
+    "SID": {
+      "equity": {
+        "raw": "1956.7",
+        "scale": "M",
+        "page": 35,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1956.7
+      },
+      "revenue": {
+        "raw": "3051.3",
+        "scale": "M",
+        "page": 36,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 3051.3
+      },
+      "operating_income": {
+        "raw": "266.6",
+        "scale": "M",
+        "page": 36,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 266.6
+      },
+      "net_income": {
+        "raw": "166.9",
+        "scale": "M",
+        "page": 37,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 166.9
+      },
+      "operating_cash_flow": {
+        "raw": "257.9",
+        "scale": "M",
+        "page": 37,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 257.9
+      },
+      "capex": {
+        "raw": "-150.7",
+        "scale": "M",
+        "page": 37,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 150.7
+      }
+    },
+    "SBM": {
+      "equity": {
+        "raw": "1313335",
+        "scale": "K",
+        "page": 12,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1313.335
+      },
+      "revenue": {
+        "raw": "1232504",
+        "scale": "K",
+        "page": 13,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1232.504
+      },
+      "operating_income": {
+        "raw": "159436",
+        "scale": "K",
+        "page": 13,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 159.436
+      },
+      "net_income": {
+        "raw": "75661",
+        "scale": "K",
+        "page": 13,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 75.661
+      },
+      "operating_cash_flow": {
+        "raw": "-181689",
+        "scale": "K",
+        "page": 14,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -181.689
+      },
+      "capex": {
+        "raw": "-32854",
+        "value": 32.854,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "page": 14,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661"
+      }
+    },
+    "ALM": {
+      "revenue": {
+        "raw": "603707.43",
+        "scale": "K",
+        "page": 31,
+        "sha256": "2d01d90276f4f7f77c4b957090fe2465e6dbee6b844738b181725b7f9d277ade",
+        "url": "https://www.ammc.ma/sites/default/files/ALM_RFS_S1_26.pdf",
+        "issuer": "ALUMINIUM DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 603.70743
+      },
+      "operating_income": {
+        "raw": "77279.22",
+        "scale": "K",
+        "page": 31,
+        "sha256": "2d01d90276f4f7f77c4b957090fe2465e6dbee6b844738b181725b7f9d277ade",
+        "url": "https://www.ammc.ma/sites/default/files/ALM_RFS_S1_26.pdf",
+        "issuer": "ALUMINIUM DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 77.27922
+      },
+      "net_income": {
+        "raw": "43075.98",
+        "scale": "K",
+        "page": 31,
+        "sha256": "2d01d90276f4f7f77c4b957090fe2465e6dbee6b844738b181725b7f9d277ade",
+        "url": "https://www.ammc.ma/sites/default/files/ALM_RFS_S1_26.pdf",
+        "issuer": "ALUMINIUM DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 43.07598
+      },
+      "equity": {
+        "raw": "275001933.98",
+        "value": 275.00193398,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ALUMINIUM DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/ALM_RFS_S1_26.pdf",
+        "page": 30,
+        "sha256": "2d01d90276f4f7f77c4b957090fe2465e6dbee6b844738b181725b7f9d277ade"
+      }
+    },
+    "CSR": {
+      "inventory": {
+        "raw": "2227.4",
+        "scale": "M",
+        "page": 15,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "issuer": "COSUMAR",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 2227.4
+      },
+      "receivables": {
+        "raw": "1421.4",
+        "scale": "M",
+        "page": 15,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "issuer": "COSUMAR",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1421.4
+      },
+      "revenue": {
+        "raw": "4824.9",
+        "scale": "M",
+        "page": 16,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "issuer": "COSUMAR",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4824.9
+      },
+      "operating_income": {
+        "raw": "533.7",
+        "scale": "M",
+        "page": 16,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "issuer": "COSUMAR",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 533.7
+      },
+      "net_income": {
+        "raw": "332.9",
+        "scale": "M",
+        "page": 16,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "issuer": "COSUMAR",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 332.9
+      }
+    },
+    "DWY": {
+      "receivables": {
+        "raw": "606060709.59",
+        "scale": "D",
+        "page": 10,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "issuer": "DISWAY",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 606.06070959
+      },
+      "revenue": {
+        "raw": "1088579567.66",
+        "scale": "D",
+        "page": 11,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "issuer": "DISWAY",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1088.57956766
+      },
+      "operating_income": {
+        "raw": "76881762.52",
+        "scale": "D",
+        "page": 11,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "issuer": "DISWAY",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 76.88176252
+      },
+      "net_income": {
+        "raw": "60398809.88",
+        "scale": "D",
+        "page": 11,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "issuer": "DISWAY",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 60.39880988
+      },
+      "operating_cash_flow": {
+        "raw": "-41301879",
+        "value": -41.301879,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "DISWAY",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "page": 12,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572"
+      }
+    },
+    "CTM": {
+      "equity": {
+        "raw": "484013",
+        "scale": "K",
+        "page": 10,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 484.013
+      },
+      "revenue": {
+        "raw": "927380",
+        "scale": "K",
+        "page": 11,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 927.38
+      },
+      "operating_income": {
+        "raw": "-135131",
+        "scale": "K",
+        "page": 11,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -135.131
+      },
+      "net_income": {
+        "raw": "-80099",
+        "scale": "K",
+        "page": 11,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -80.099
+      },
+      "operating_cash_flow": {
+        "raw": "-9078",
+        "scale": "K",
+        "page": 12,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -9.078
+      },
+      "capex": {
+        "raw": "-73105",
+        "value": 73.105,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "page": 12,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2"
+      }
+    },
+    "GAZ": {
+      "equity": {
+        "raw": "3155601",
+        "scale": "K",
+        "page": 3,
+        "sha256": "677296fcc1a0288da41c56174138456e0a0aca3f07df8cafd5e2050d6fcd89ad",
+        "url": "https://www.ammc.ma/sites/default/files/AFG_S1_2026_0.pdf",
+        "issuer": "AFRIQUIA GAZ",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 3155.601
+      },
+      "revenue": {
+        "raw": "4688143",
+        "scale": "K",
+        "page": 3,
+        "sha256": "677296fcc1a0288da41c56174138456e0a0aca3f07df8cafd5e2050d6fcd89ad",
+        "url": "https://www.ammc.ma/sites/default/files/AFG_S1_2026_0.pdf",
+        "issuer": "AFRIQUIA GAZ",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4688.143
+      },
+      "operating_income": {
+        "raw": "612970",
+        "scale": "K",
+        "page": 3,
+        "sha256": "677296fcc1a0288da41c56174138456e0a0aca3f07df8cafd5e2050d6fcd89ad",
+        "url": "https://www.ammc.ma/sites/default/files/AFG_S1_2026_0.pdf",
+        "issuer": "AFRIQUIA GAZ",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 612.97
+      },
+      "operating_cash_flow": {
+        "raw": "1037625",
+        "value": 1037.625,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AFRIQUIA GAZ",
+        "url": "https://www.ammc.ma/sites/default/files/AFG_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "677296fcc1a0288da41c56174138456e0a0aca3f07df8cafd5e2050d6fcd89ad"
+      }
+    },
+    "LBV": {
+      "revenue": {
+        "raw": "10193",
+        "scale": "M",
+        "page": 4,
+        "sha256": "cb9c6496db1ec17ac49fb9b3e3f818b2c69cf906e65cf74f8276b2f42b72b2a3",
+        "url": "https://www.ammc.ma/sites/default/files/LabelVie_RFS_S1_26.pdf",
+        "issuer": "LABEL VIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 10193.0
+      },
+      "net_income": {
+        "raw": "375",
+        "scale": "M",
+        "page": 4,
+        "sha256": "cb9c6496db1ec17ac49fb9b3e3f818b2c69cf906e65cf74f8276b2f42b72b2a3",
+        "url": "https://www.ammc.ma/sites/default/files/LabelVie_RFS_S1_26.pdf",
+        "issuer": "LABEL VIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 375.0
+      },
+      "inventory": {
+        "raw": "4690536191.63",
+        "value": 4690.53619163,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "LABEL VIE",
+        "url": "https://www.ammc.ma/sites/default/files/LabelVie_RFS_S1_26.pdf",
+        "page": 8,
+        "sha256": "cb9c6496db1ec17ac49fb9b3e3f818b2c69cf906e65cf74f8276b2f42b72b2a3"
+      },
+      "receivables": {
+        "raw": "1071438937.04",
+        "value": 1071.43893704,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "LABEL VIE",
+        "url": "https://www.ammc.ma/sites/default/files/LabelVie_RFS_S1_26.pdf",
+        "page": 8,
+        "sha256": "cb9c6496db1ec17ac49fb9b3e3f818b2c69cf906e65cf74f8276b2f42b72b2a3"
+      },
+      "operating_income": {
+        "raw": "333940715.82",
+        "value": 333.94071582,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "LABEL VIE",
+        "url": "https://www.ammc.ma/sites/default/files/LabelVie_RFS_S1_26.pdf",
+        "page": 10,
+        "sha256": "cb9c6496db1ec17ac49fb9b3e3f818b2c69cf906e65cf74f8276b2f42b72b2a3"
+      }
+    },
+    "GTM": {
+      "equity": {
+        "raw": "3622840",
+        "scale": "K",
+        "page": 7,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 3622.84
+      },
+      "revenue": {
+        "raw": "6601279",
+        "scale": "K",
+        "page": 8,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 6601.279
+      },
+      "operating_income": {
+        "raw": "1128947",
+        "scale": "K",
+        "page": 8,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1128.947
+      },
+      "net_income": {
+        "raw": "792711",
+        "scale": "K",
+        "page": 8,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 792.711
+      },
+      "operating_cash_flow": {
+        "raw": "-447490",
+        "scale": "K",
+        "page": 9,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -447.49
+      }
+    },
+    "LES": {
+      "inventory": {
+        "raw": "1243",
+        "scale": "M",
+        "page": 24,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "issuer": "LESIEUR CRISTAL",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1243.0
+      },
+      "receivables": {
+        "raw": "785",
+        "scale": "M",
+        "page": 24,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "issuer": "LESIEUR CRISTAL",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 785.0
+      },
+      "revenue": {
+        "raw": "2595",
+        "scale": "M",
+        "page": 26,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "issuer": "LESIEUR CRISTAL",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 2595.0
+      },
+      "operating_income": {
+        "raw": "-32",
+        "scale": "M",
+        "page": 26,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "issuer": "LESIEUR CRISTAL",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -32.0
+      },
+      "net_income": {
+        "raw": "-51",
+        "scale": "M",
+        "page": 26,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "issuer": "LESIEUR CRISTAL",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -51.0
+      }
+    },
+    "MNG": {
+      "equity": {
+        "raw": "16895",
+        "scale": "M",
+        "page": 12,
+        "sha256": "030896a558fa5b36799236533c39560820a5e74b2775babcf07c3ec3b9b88951",
+        "url": "https://www.ammc.ma/sites/default/files/Managem_RFS_S1_26.pdf",
+        "issuer": "MANAGEM",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 16895.0
+      },
+      "revenue": {
+        "raw": "11764",
+        "scale": "M",
+        "page": 13,
+        "sha256": "030896a558fa5b36799236533c39560820a5e74b2775babcf07c3ec3b9b88951",
+        "url": "https://www.ammc.ma/sites/default/files/Managem_RFS_S1_26.pdf",
+        "issuer": "MANAGEM",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 11764.0
+      },
+      "operating_income": {
+        "raw": "4833",
+        "scale": "M",
+        "page": 13,
+        "sha256": "030896a558fa5b36799236533c39560820a5e74b2775babcf07c3ec3b9b88951",
+        "url": "https://www.ammc.ma/sites/default/files/Managem_RFS_S1_26.pdf",
+        "issuer": "MANAGEM",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4833.0
+      },
+      "operating_cash_flow": {
+        "raw": "4827",
+        "scale": "M",
+        "page": 15,
+        "sha256": "030896a558fa5b36799236533c39560820a5e74b2775babcf07c3ec3b9b88951",
+        "url": "https://www.ammc.ma/sites/default/files/Managem_RFS_S1_26.pdf",
+        "issuer": "MANAGEM",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4827.0
+      },
+      "capex": {
+        "raw": "-1731",
+        "scale": "M",
+        "page": 15,
+        "sha256": "030896a558fa5b36799236533c39560820a5e74b2775babcf07c3ec3b9b88951",
+        "url": "https://www.ammc.ma/sites/default/files/Managem_RFS_S1_26.pdf",
+        "issuer": "MANAGEM",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1731.0
+      }
+    },
+    "SNP": {
+      "equity": {
+        "raw": "437022",
+        "scale": "K",
+        "page": 18,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 437.022
+      },
+      "revenue": {
+        "raw": "379281",
+        "scale": "K",
+        "page": 19,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 379.281
+      },
+      "operating_income": {
+        "raw": "-26498",
+        "scale": "K",
+        "page": 19,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -26.498
+      },
+      "net_income": {
+        "raw": "-50029",
+        "scale": "K",
+        "page": 19,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -50.029
+      },
+      "operating_cash_flow": {
+        "raw": "32950",
+        "scale": "K",
+        "page": 20,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 32.95
+      }
+    },
+    "ADI": {
+      "net_income": {
+        "raw": "229621",
+        "scale": "K",
+        "page": 14,
+        "sha256": "f2531daf8cd3eeffcf76ac8026ba8e1ff51364a4b10bf98ddf66583641663443",
+        "url": "https://www.ammc.ma/sites/default/files/ADI_RFS_S1_2026.pdf",
+        "issuer": "ALLIANCES DEVELOPPEMENT IMMOBILIER",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 229.621
+      },
+      "operating_cash_flow": {
+        "raw": "537938",
+        "scale": "K",
+        "page": 14,
+        "sha256": "f2531daf8cd3eeffcf76ac8026ba8e1ff51364a4b10bf98ddf66583641663443",
+        "url": "https://www.ammc.ma/sites/default/files/ADI_RFS_S1_2026.pdf",
+        "issuer": "ALLIANCES DEVELOPPEMENT IMMOBILIER",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 537.938
+      },
+      "inventory": {
+        "raw": "4544446",
+        "value": 4544.446,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ALLIANCES DEVELOPPEMENT IMMOBILIER",
+        "url": "https://www.ammc.ma/sites/default/files/ADI_RFS_S1_2026.pdf",
+        "page": 11,
+        "sha256": "f2531daf8cd3eeffcf76ac8026ba8e1ff51364a4b10bf98ddf66583641663443"
+      },
+      "revenue": {
+        "raw": "1418702",
+        "value": 1418.702,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ALLIANCES DEVELOPPEMENT IMMOBILIER",
+        "url": "https://www.ammc.ma/sites/default/files/ADI_RFS_S1_2026.pdf",
+        "page": 12,
+        "sha256": "f2531daf8cd3eeffcf76ac8026ba8e1ff51364a4b10bf98ddf66583641663443"
+      },
+      "net_debt": {
+        "raw": "1.179",
+        "value": 1179.0,
+        "scale": "B",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ALLIANCES DEVELOPPEMENT IMMOBILIER",
+        "url": "https://www.ammc.ma/sites/default/files/ADI_RFS_S1_2026.pdf",
+        "page": 9,
+        "sha256": "f2531daf8cd3eeffcf76ac8026ba8e1ff51364a4b10bf98ddf66583641663443"
+      }
+    },
+    "RIS": {
+      "revenue": {
+        "raw": "863",
+        "scale": "M",
+        "page": 7,
+        "sha256": "ce51e7c9eca7f26d792826051cd50b9315169e380ece2030c02f6b84f13ddfc0",
+        "url": "https://www.ammc.ma/sites/default/files/Risma_RFS_S1_2026_0.pdf",
+        "issuer": "RISMA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 863.0
+      },
+      "net_income": {
+        "raw": "322",
+        "scale": "M",
+        "page": 7,
+        "sha256": "ce51e7c9eca7f26d792826051cd50b9315169e380ece2030c02f6b84f13ddfc0",
+        "url": "https://www.ammc.ma/sites/default/files/Risma_RFS_S1_2026_0.pdf",
+        "issuer": "RISMA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 322.0
+      },
+      "equity": {
+        "raw": "2468",
+        "value": 2468.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "RISMA",
+        "url": "https://www.ammc.ma/sites/default/files/Risma_RFS_S1_2026_0.pdf",
+        "page": 9,
+        "sha256": "ce51e7c9eca7f26d792826051cd50b9315169e380ece2030c02f6b84f13ddfc0"
+      },
+      "operating_cash_flow": {
+        "raw": "183",
+        "value": 183.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "RISMA",
+        "url": "https://www.ammc.ma/sites/default/files/Risma_RFS_S1_2026_0.pdf",
+        "page": 9,
+        "sha256": "ce51e7c9eca7f26d792826051cd50b9315169e380ece2030c02f6b84f13ddfc0"
+      }
+    },
+    "CFG": {
+      "banking_income": {
+        "raw": "634039",
+        "scale": "K",
+        "page": 5,
+        "sha256": "4ba5ae2ee482847d63ece4103fae86e72c9316533d2c304c0479e0c20a483c4c",
+        "url": "https://www.ammc.ma/sites/default/files/CFG_Bank_S1_26_0.pdf",
+        "issuer": "CFG BANK",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 634.039
+      },
+      "cost_of_risk": {
+        "raw": "-22170",
+        "scale": "K",
+        "page": 5,
+        "sha256": "4ba5ae2ee482847d63ece4103fae86e72c9316533d2c304c0479e0c20a483c4c",
+        "url": "https://www.ammc.ma/sites/default/files/CFG_Bank_S1_26_0.pdf",
+        "issuer": "CFG BANK",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -22.17
+      },
+      "net_income_group": {
+        "raw": "199562",
+        "scale": "K",
+        "page": 5,
+        "sha256": "4ba5ae2ee482847d63ece4103fae86e72c9316533d2c304c0479e0c20a483c4c",
+        "url": "https://www.ammc.ma/sites/default/files/CFG_Bank_S1_26_0.pdf",
+        "issuer": "CFG BANK",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 199.562
+      },
+      "equity": {
+        "raw": "2145805",
+        "scale": "K",
+        "page": 5,
+        "sha256": "4ba5ae2ee482847d63ece4103fae86e72c9316533d2c304c0479e0c20a483c4c",
+        "url": "https://www.ammc.ma/sites/default/files/CFG_Bank_S1_26_0.pdf",
+        "issuer": "CFG BANK",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 2145.805
+      }
+    },
+    "OUL": {
+      "equity": {
+        "raw": "750242",
+        "scale": "K",
+        "page": 14,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 750.242
+      },
+      "revenue": {
+        "raw": "1653910",
+        "scale": "K",
+        "page": 15,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1653.91
+      },
+      "operating_income": {
+        "raw": "97325",
+        "scale": "K",
+        "page": 15,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 97.325
+      },
+      "net_income": {
+        "raw": "22309",
+        "scale": "K",
+        "page": 15,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 22.309
+      },
+      "operating_cash_flow": {
+        "raw": "128598",
+        "scale": "K",
+        "page": 16,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 128.598
+      },
+      "capex": {
+        "raw": "-195867",
+        "value": 195.867,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "page": 16,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f"
+      }
+    },
+    "SOT": {
+      "equity": {
+        "raw": "2693530",
+        "scale": "K",
+        "page": 7,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 2693.53
+      },
+      "revenue": {
+        "raw": "1795379",
+        "scale": "K",
+        "page": 8,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1795.379
+      },
+      "operating_income": {
+        "raw": "347067",
+        "scale": "K",
+        "page": 8,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 347.067
+      },
+      "net_income": {
+        "raw": "216600",
+        "scale": "K",
+        "page": 8,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 216.6
+      },
+      "operating_cash_flow": {
+        "raw": "434291",
+        "scale": "K",
+        "page": 9,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 434.291
+      },
+      "capex": {
+        "raw": "-99392",
+        "scale": "K",
+        "page": 9,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 99.392
+      }
+    },
+    "S2M": {
+      "revenue": {
+        "raw": "181.5",
+        "scale": "M",
+        "page": 5,
+        "sha256": "3de821c3b1d45bcff596ab2de623f7f169356e12b972fd33d1eb86c0d7f90baf",
+        "url": "https://www.ammc.ma/sites/default/files/S2M_RFS_S1_26.pdf",
+        "issuer": "SOCIETE MAGHREBINE DE MONETIQUE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 181.5
+      },
+      "net_income": {
+        "raw": "12.7",
+        "scale": "M",
+        "page": 5,
+        "sha256": "3de821c3b1d45bcff596ab2de623f7f169356e12b972fd33d1eb86c0d7f90baf",
+        "url": "https://www.ammc.ma/sites/default/files/S2M_RFS_S1_26.pdf",
+        "issuer": "SOCIETE MAGHREBINE DE MONETIQUE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 12.7
+      },
+      "receivables": {
+        "raw": "211238855",
+        "value": 211.238855,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "SOCIETE MAGHREBINE DE MONETIQUE",
+        "url": "https://www.ammc.ma/sites/default/files/S2M_RFS_S1_26.pdf",
+        "page": 9,
+        "sha256": "3de821c3b1d45bcff596ab2de623f7f169356e12b972fd33d1eb86c0d7f90baf"
+      },
+      "operating_income": {
+        "raw": "16706914",
+        "value": 16.706914,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "SOCIETE MAGHREBINE DE MONETIQUE",
+        "url": "https://www.ammc.ma/sites/default/files/S2M_RFS_S1_26.pdf",
+        "page": 10,
+        "sha256": "3de821c3b1d45bcff596ab2de623f7f169356e12b972fd33d1eb86c0d7f90baf"
+      }
+    },
+    "SAH": {
+      "net_income_group": {
+        "raw": "-88608",
+        "scale": "K",
+        "page": 21,
+        "sha256": "d5925a75e09a689fcaec3b64516c0eafbd2f219d570f8bde9e13eab8264b9b26",
+        "url": "https://www.ammc.ma/sites/default/files/Sanlam_Maroc_RFS_S1_26.pdf",
+        "issuer": "SANLAM MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -88.608
+      },
+      "equity": {
+        "raw": "5514385",
+        "value": 5514.385,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "SANLAM MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/Sanlam_Maroc_RFS_S1_26.pdf",
+        "page": 5,
+        "sha256": "d5925a75e09a689fcaec3b64516c0eafbd2f219d570f8bde9e13eab8264b9b26"
+      }
+    },
+    "T2S": {
+      "equity": {
+        "raw": "1430811",
+        "scale": "K",
+        "page": 10,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "issuer": "T2S GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1430.811
+      },
+      "revenue": {
+        "raw": "977702",
+        "scale": "K",
+        "page": 11,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "issuer": "T2S GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 977.702
+      },
+      "operating_income": {
+        "raw": "205958",
+        "scale": "K",
+        "page": 11,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "issuer": "T2S GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 205.958
+      },
+      "net_income": {
+        "raw": "91307",
+        "scale": "K",
+        "page": 11,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "issuer": "T2S GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 91.307
+      },
+      "operating_cash_flow": {
+        "raw": "-452556",
+        "scale": "K",
+        "page": 12,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "issuer": "T2S GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -452.556
+      },
+      "capex": {
+        "raw": "-8512",
+        "value": 8.512,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "T2S GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "page": 12,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02"
+      }
+    },
+    "MUT": {
+      "inventory": {
+        "raw": "292631",
+        "scale": "K",
+        "page": 13,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "issuer": "MUTANDIS SCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 292.631
+      },
+      "receivables": {
+        "raw": "325397",
+        "scale": "K",
+        "page": 13,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "issuer": "MUTANDIS SCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 325.397
+      },
+      "revenue": {
+        "raw": "961736",
+        "scale": "K",
+        "page": 14,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "issuer": "MUTANDIS SCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 961.736
+      },
+      "operating_income": {
+        "raw": "91132",
+        "scale": "K",
+        "page": 14,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "issuer": "MUTANDIS SCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 91.132
+      },
+      "net_income": {
+        "raw": "-4694",
+        "scale": "K",
+        "page": 14,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "issuer": "MUTANDIS SCA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -4.694
+      }
+    },
+    "WAA": {
+      "net_income_group": {
+        "raw": "760",
+        "scale": "M",
+        "page": 1,
+        "sha256": "ffa8066554c143ab5219620dd18c7926f256c40d489a91bc03a97f0cbb0b07e0",
+        "url": "https://www.ammc.ma/sites/default/files/Wafa_Assurance_S1_26_0.pdf",
+        "issuer": "WAFA ASSURANCE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 760.0
+      }
+    },
+    "LHM": {
+      "revenue": {
+        "raw": "4151801",
+        "scale": "K",
+        "page": 1,
+        "sha256": "f02f75b03f8d91bcf8f1a900303a8ff8b4cf6e5ca5ff9925742f482b9f9cc63d",
+        "url": "https://www.ammc.ma/sites/default/files/Holcim_Maroc_S1_26.pdf",
+        "issuer": "HOLCIM MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4151.801
+      },
+      "operating_income": {
+        "raw": "1469795",
+        "scale": "K",
+        "page": 1,
+        "sha256": "f02f75b03f8d91bcf8f1a900303a8ff8b4cf6e5ca5ff9925742f482b9f9cc63d",
+        "url": "https://www.ammc.ma/sites/default/files/Holcim_Maroc_S1_26.pdf",
+        "issuer": "HOLCIM MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1469.795
+      },
+      "net_income": {
+        "raw": "843283",
+        "scale": "K",
+        "page": 1,
+        "sha256": "f02f75b03f8d91bcf8f1a900303a8ff8b4cf6e5ca5ff9925742f482b9f9cc63d",
+        "url": "https://www.ammc.ma/sites/default/files/Holcim_Maroc_S1_26.pdf",
+        "issuer": "HOLCIM MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 843.283
+      },
+      "equity": {
+        "raw": "10760931",
+        "scale": "K",
+        "page": 1,
+        "sha256": "f02f75b03f8d91bcf8f1a900303a8ff8b4cf6e5ca5ff9925742f482b9f9cc63d",
+        "url": "https://www.ammc.ma/sites/default/files/Holcim_Maroc_S1_26.pdf",
+        "issuer": "HOLCIM MAROC",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 10760.931
+      }
+    },
+    "FBR": {
+      "revenue": {
+        "raw": "432",
+        "scale": "M",
+        "page": 1,
+        "sha256": "e2764a1afa3acc8d6438981681c56b9b7eb796a08707dc786eae630e8ec41092",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Fenie_Brossette_S1_26.pdf",
+        "issuer": "FENIE BROSSETTE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 432.0
+      },
+      "net_income": {
+        "raw": "12.7",
+        "scale": "M",
+        "page": 1,
+        "sha256": "e2764a1afa3acc8d6438981681c56b9b7eb796a08707dc786eae630e8ec41092",
+        "url": "https://www.ammc.ma/sites/default/files/CP_Fenie_Brossette_S1_26.pdf",
+        "issuer": "FENIE BROSSETTE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 12.7
+      }
+    },
+    "ZDJ": {
+      "net_income_group": {
+        "raw": "4731",
+        "scale": "K",
+        "page": 7,
+        "sha256": "5ac9cd2bf6b85feed9aff698048df0e531b018b6c8a55a56c004075e7ea39c08",
+        "url": "https://www.ammc.ma/sites/default/files/Zellidja_RFS_S1_26.pdf",
+        "issuer": "ZELLIDJA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4.731
+      },
+      "equity": {
+        "raw": "151973",
+        "scale": "K",
+        "page": 7,
+        "sha256": "5ac9cd2bf6b85feed9aff698048df0e531b018b6c8a55a56c004075e7ea39c08",
+        "url": "https://www.ammc.ma/sites/default/files/Zellidja_RFS_S1_26.pdf",
+        "issuer": "ZELLIDJA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 151.973
+      }
+    },
+    "CMT": {
+      "equity": {
+        "raw": "1092158479",
+        "scale": "D",
+        "page": 20,
+        "sha256": "8aba3fe10428b29977d12ac9ccfec48f76fd11dc6a66421a02c08880c98cd084",
+        "url": "https://www.ammc.ma/sites/default/files/CMT_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE MINIERE DE TOUISSIT",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1092.158479
+      },
+      "revenue": {
+        "raw": "596032868",
+        "scale": "D",
+        "page": 21,
+        "sha256": "8aba3fe10428b29977d12ac9ccfec48f76fd11dc6a66421a02c08880c98cd084",
+        "url": "https://www.ammc.ma/sites/default/files/CMT_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE MINIERE DE TOUISSIT",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 596.032868
+      },
+      "operating_income": {
+        "raw": "353659709",
+        "scale": "D",
+        "page": 21,
+        "sha256": "8aba3fe10428b29977d12ac9ccfec48f76fd11dc6a66421a02c08880c98cd084",
+        "url": "https://www.ammc.ma/sites/default/files/CMT_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE MINIERE DE TOUISSIT",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 353.659709
+      },
+      "operating_cash_flow": {
+        "raw": "190752228",
+        "scale": "D",
+        "page": 22,
+        "sha256": "8aba3fe10428b29977d12ac9ccfec48f76fd11dc6a66421a02c08880c98cd084",
+        "url": "https://www.ammc.ma/sites/default/files/CMT_RFS_S1_26.pdf",
+        "issuer": "COMPAGNIE MINIERE DE TOUISSIT",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 190.752228
+      },
+      "capex": {
+        "raw": "-38897826",
+        "value": 38.897826,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "COMPAGNIE MINIERE DE TOUISSIT",
+        "url": "https://www.ammc.ma/sites/default/files/CMT_RFS_S1_26.pdf",
+        "page": 22,
+        "sha256": "8aba3fe10428b29977d12ac9ccfec48f76fd11dc6a66421a02c08880c98cd084"
+      }
+    },
+    "JET": {
+      "revenue": {
+        "raw": "1772530327.45",
+        "scale": "D",
+        "page": 12,
+        "sha256": "5eb2d6f873120fa52ff1a6106f6cf0fda880d0196d18bb9099c354d1e5307820",
+        "url": "https://www.ammc.ma/sites/default/files/Jet_Contractors_RFS_S1_26_0.pdf",
+        "issuer": "JET CONTRACTORS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 1772.53032745
+      },
+      "operating_income": {
+        "raw": "173405780.88",
+        "scale": "D",
+        "page": 12,
+        "sha256": "5eb2d6f873120fa52ff1a6106f6cf0fda880d0196d18bb9099c354d1e5307820",
+        "url": "https://www.ammc.ma/sites/default/files/Jet_Contractors_RFS_S1_26_0.pdf",
+        "issuer": "JET CONTRACTORS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 173.40578088
+      },
+      "net_income": {
+        "raw": "103597191.06",
+        "scale": "D",
+        "page": 12,
+        "sha256": "5eb2d6f873120fa52ff1a6106f6cf0fda880d0196d18bb9099c354d1e5307820",
+        "url": "https://www.ammc.ma/sites/default/files/Jet_Contractors_RFS_S1_26_0.pdf",
+        "issuer": "JET CONTRACTORS",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 103.59719106
+      }
+    },
+    "M2M": {
+      "receivables": {
+        "raw": "79244422",
+        "scale": "D",
+        "page": 23,
+        "sha256": "7ce0edc7fbe162b3356292796fe4106faac4e68600c0662d7f466f6ed3986318",
+        "url": "https://www.ammc.ma/sites/default/files/M2M_group_RFS_S1_26_0.pdf",
+        "issuer": "M2M GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 79.244422
+      },
+      "revenue": {
+        "raw": "82914072",
+        "scale": "D",
+        "page": 24,
+        "sha256": "7ce0edc7fbe162b3356292796fe4106faac4e68600c0662d7f466f6ed3986318",
+        "url": "https://www.ammc.ma/sites/default/files/M2M_group_RFS_S1_26_0.pdf",
+        "issuer": "M2M GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 82.914072
+      },
+      "operating_income": {
+        "raw": "10572385",
+        "scale": "D",
+        "page": 24,
+        "sha256": "7ce0edc7fbe162b3356292796fe4106faac4e68600c0662d7f466f6ed3986318",
+        "url": "https://www.ammc.ma/sites/default/files/M2M_group_RFS_S1_26_0.pdf",
+        "issuer": "M2M GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 10.572385
+      },
+      "net_income": {
+        "raw": "8780283",
+        "scale": "D",
+        "page": 24,
+        "sha256": "7ce0edc7fbe162b3356292796fe4106faac4e68600c0662d7f466f6ed3986318",
+        "url": "https://www.ammc.ma/sites/default/files/M2M_group_RFS_S1_26_0.pdf",
+        "issuer": "M2M GROUP",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 8.780283
+      }
+    },
+    "RDS": {
+      "inventory": {
+        "raw": "5441620",
+        "scale": "K",
+        "page": 19,
+        "sha256": "c3e55473bfa6ccbddc0495eab17ea8ef17e50d616493aa1076ec5695fb928226",
+        "url": "https://www.ammc.ma/sites/default/files/RDS_RFS_S1_26.pdf",
+        "issuer": "DAR SAADA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 5441.62
+      },
+      "revenue": {
+        "raw": "208787",
+        "scale": "K",
+        "page": 20,
+        "sha256": "c3e55473bfa6ccbddc0495eab17ea8ef17e50d616493aa1076ec5695fb928226",
+        "url": "https://www.ammc.ma/sites/default/files/RDS_RFS_S1_26.pdf",
+        "issuer": "DAR SAADA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 208.787
+      },
+      "net_income": {
+        "raw": "19746",
+        "scale": "K",
+        "page": 20,
+        "sha256": "c3e55473bfa6ccbddc0495eab17ea8ef17e50d616493aa1076ec5695fb928226",
+        "url": "https://www.ammc.ma/sites/default/files/RDS_RFS_S1_26.pdf",
+        "issuer": "DAR SAADA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 19.746
+      },
+      "operating_cash_flow": {
+        "raw": "-66211",
+        "scale": "K",
+        "page": 22,
+        "sha256": "c3e55473bfa6ccbddc0495eab17ea8ef17e50d616493aa1076ec5695fb928226",
+        "url": "https://www.ammc.ma/sites/default/files/RDS_RFS_S1_26.pdf",
+        "issuer": "DAR SAADA",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -66.211
+      }
+    },
+    "SNA": {
+      "revenue": {
+        "raw": "112708",
+        "scale": "K",
+        "page": 23,
+        "sha256": "942dadb0fa13c56194379426ee3de2231c0b16043cd8260a88c060c957332422",
+        "url": "https://www.ammc.ma/sites/default/files/Stokvis_NA_RFS_S1_26.pdf",
+        "issuer": "STOKVIS NORD AFRIQUE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 112.708
+      },
+      "operating_income": {
+        "raw": "4444",
+        "scale": "K",
+        "page": 23,
+        "sha256": "942dadb0fa13c56194379426ee3de2231c0b16043cd8260a88c060c957332422",
+        "url": "https://www.ammc.ma/sites/default/files/Stokvis_NA_RFS_S1_26.pdf",
+        "issuer": "STOKVIS NORD AFRIQUE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": 4.444
+      },
+      "net_income": {
+        "raw": "-7090",
+        "scale": "K",
+        "page": 23,
+        "sha256": "942dadb0fa13c56194379426ee3de2231c0b16043cd8260a88c060c957332422",
+        "url": "https://www.ammc.ma/sites/default/files/Stokvis_NA_RFS_S1_26.pdf",
+        "issuer": "STOKVIS NORD AFRIQUE",
+        "period_end": "2026-06-30",
+        "scope": "consolidated",
+        "value": -7.09
+      }
+    },
+    "ATH": {
+      "inventory": {
+        "raw": "1622158199.57",
+        "value": 1622.15819957,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO HALL",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf",
+        "page": 12,
+        "sha256": "1105e13b282391a016a0c95bdb8da7b353d0e732040c138a73e268c60142350e"
+      },
+      "receivables": {
+        "raw": "958285832.43",
+        "value": 958.28583243,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO HALL",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf",
+        "page": 12,
+        "sha256": "1105e13b282391a016a0c95bdb8da7b353d0e732040c138a73e268c60142350e"
+      }
+    },
+    "ATL": {
+      "equity": {
+        "raw": "2430626",
+        "value": 2430.626,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ATLANTASANAD",
+        "url": "https://www.ammc.ma/sites/default/files/Atlanta_S1_26_0.pdf",
+        "page": 1,
+        "sha256": "bf9b66222d65c1002027c56af3e8c1a15c7af60155b5aec38b87a74afbff4c21"
+      },
+      "net_income_group": {
+        "raw": "288218",
+        "value": 288.218,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ATLANTASANAD",
+        "url": "https://www.ammc.ma/sites/default/files/Atlanta_S1_26_0.pdf",
+        "page": 1,
+        "sha256": "bf9b66222d65c1002027c56af3e8c1a15c7af60155b5aec38b87a74afbff4c21"
+      },
+      "insurance_technical_income": {
+        "raw": "318406",
+        "value": 318.406,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ATLANTASANAD",
+        "url": "https://www.ammc.ma/sites/default/files/Atlanta_S1_26_0.pdf",
+        "page": 1,
+        "sha256": "bf9b66222d65c1002027c56af3e8c1a15c7af60155b5aec38b87a74afbff4c21"
+      }
+    },
+    "DHO": {
+      "equity": {
+        "raw": "2678285485.83",
+        "value": 2678.28548583,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "DELTA HOLDING",
+        "url": "https://www.ammc.ma/sites/default/files/DHO_RFS_S1_26.pdf",
+        "page": 10,
+        "sha256": "8b8b6eaf2b79ec93f20065d736335652c58be871d95604143bc9977e5b0d6606"
+      },
+      "net_income_group": {
+        "raw": "125379902.14",
+        "value": 125.37990214,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "DELTA HOLDING",
+        "url": "https://www.ammc.ma/sites/default/files/DHO_RFS_S1_26.pdf",
+        "page": 10,
+        "sha256": "8b8b6eaf2b79ec93f20065d736335652c58be871d95604143bc9977e5b0d6606"
+      }
+    },
+    "IAM": {
+      "net_debt": {
+        "raw": "18194",
+        "value": 18194.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ITISSALAT AL MAGHRIB",
+        "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+        "page": 41,
+        "sha256": "4725a0af572837af7bf175881e4cd2403bf3f5a4b660b0dddb94fe1468591965"
+      }
+    },
+    "IMO": {
+      "funds_from_operations": {
+        "raw": "24.7",
+        "value": 24.7,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "IMMORENTE",
+        "url": "https://www.ammc.ma/sites/default/files/Immorente_Invest_RFS_S1_26.pdf",
+        "page": 4,
+        "sha256": "fd0f56f51345fe60bdd407c08ad38466344349d2dc2fee545ff4b35a2465b77c"
+      },
+      "net_income": {
+        "raw": "22.8",
+        "value": 22.8,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "IMMORENTE",
+        "url": "https://www.ammc.ma/sites/default/files/Immorente_Invest_RFS_S1_26.pdf",
+        "page": 4,
+        "sha256": "fd0f56f51345fe60bdd407c08ad38466344349d2dc2fee545ff4b35a2465b77c"
+      }
+    },
+    "MOX": {
+      "equity": {
+        "raw": "324659",
+        "value": 324.659,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      },
+      "revenue": {
+        "raw": "167571",
+        "value": 167.571,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      },
+      "operating_income": {
+        "raw": "8578",
+        "value": 8.578,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      },
+      "net_income": {
+        "raw": "8685",
+        "value": 8.685,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      },
+      "operating_cash_flow": {
+        "raw": "-15397",
+        "value": -15.397,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      }
+    },
+    "NEJ": {
+      "revenue": {
+        "raw": "1993025",
+        "value": 1993.025,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      },
+      "operating_income": {
+        "raw": "197517",
+        "value": 197.517,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      },
+      "net_income": {
+        "raw": "114401",
+        "value": 114.401,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      },
+      "inventory": {
+        "raw": "1655571",
+        "value": 1655.571,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      },
+      "receivables": {
+        "raw": "510542",
+        "value": 510.542,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      }
+    },
+    "UMR": {
+      "inventory": {
+        "raw": "376982",
+        "value": 376.982,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      },
+      "receivables": {
+        "raw": "186486",
+        "value": 186.486,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      },
+      "revenue": {
+        "raw": "443966",
+        "value": 443.966,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      },
+      "operating_income": {
+        "raw": "6194",
+        "value": 6.194,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      },
+      "net_income": {
+        "raw": "29123",
+        "value": 29.123,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      }
+    }
+  },
+  "previous": {
+    "CTM": {
+      "revenue": {
+        "raw": "758542",
+        "value": 758.542,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2"
+      },
+      "operating_income": {
+        "raw": "-55391",
+        "value": -55.391,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2"
+      },
+      "net_income": {
+        "raw": "-18269",
+        "value": -18.269,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "COMPAGNIE DE TRANSPORT AU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/CTM_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "20d280e8e9b107a9bcba6b8103f99d640c014a9c55504d0d0e80a16b9b51d2e2"
+      }
+    },
+    "LES": {
+      "revenue": {
+        "raw": "2824",
+        "value": 2824.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "LESIEUR CRISTAL",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "page": 26,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a"
+      },
+      "operating_income": {
+        "raw": "68",
+        "value": 68.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "LESIEUR CRISTAL",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "page": 26,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a"
+      },
+      "net_income": {
+        "raw": "9",
+        "value": 9.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "LESIEUR CRISTAL",
+        "url": "https://www.ammc.ma/sites/default/files/Lesieur_Cristal_RFS_S1_26.pdf",
+        "page": 26,
+        "sha256": "5ead3f1d78df25259e49e92ba9dd765f3dd87ccd000e8f354b648027da59996a"
+      }
+    },
+    "SBM": {
+      "revenue": {
+        "raw": "1181128",
+        "value": 1181.128,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "page": 13,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661"
+      },
+      "operating_income": {
+        "raw": "137185",
+        "value": 137.185,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "page": 13,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661"
+      },
+      "net_income": {
+        "raw": "84962",
+        "value": 84.962,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE DES BOISSONS DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/SBM_RFS_S1_26.pdf",
+        "page": 13,
+        "sha256": "6fc4ac40ab5cb8bcaa28ebf54fbc701ac9c7385c9e8cedd224f4c4717232c661"
+      }
+    },
+    "MUT": {
+      "revenue": {
+        "raw": "901725",
+        "value": 901.725,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MUTANDIS SCA",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "page": 14,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac"
+      },
+      "operating_income": {
+        "raw": "90167",
+        "value": 90.167,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MUTANDIS SCA",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "page": 14,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac"
+      },
+      "net_income": {
+        "raw": "67833",
+        "value": 67.833,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MUTANDIS SCA",
+        "url": "https://www.ammc.ma/sites/default/files/Mutandis_RFS_S1_26_0.pdf",
+        "page": 14,
+        "sha256": "fb8c57f204d50c6e3e84d4aecb3ce78b98fb8f881fd3723ef954bccd19ba4eac"
+      }
+    },
+    "OUL": {
+      "revenue": {
+        "raw": "1521139",
+        "value": 1521.139,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "page": 15,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f"
+      },
+      "operating_income": {
+        "raw": "105970",
+        "value": 105.97,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "page": 15,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f"
+      },
+      "net_income": {
+        "raw": "34409",
+        "value": 34.409,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE LES EAUX MINERALES D OULMES",
+        "url": "https://www.ammc.ma/sites/default/files/Oulmes_RFS_Juin_26.pdf",
+        "page": 15,
+        "sha256": "cda754ef4d36d0d82032aa95aa77261ca6aff0f26f466cb7104bfc195161863f"
+      }
+    },
+    "NEJ": {
+      "revenue": {
+        "raw": "1831982",
+        "value": 1831.982,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      },
+      "operating_income": {
+        "raw": "237128",
+        "value": 237.128,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      },
+      "net_income": {
+        "raw": "146966",
+        "value": 146.966,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      }
+    },
+    "UMR": {
+      "revenue": {
+        "raw": "392101",
+        "value": 392.101,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      },
+      "operating_income": {
+        "raw": "-9772",
+        "value": -9.772,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      },
+      "net_income": {
+        "raw": "-40773",
+        "value": -40.773,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      }
+    },
+    "SNA": {
+      "revenue": {
+        "raw": "107617",
+        "value": 107.617,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "STOKVIS NORD AFRIQUE",
+        "url": "https://www.ammc.ma/sites/default/files/Stokvis_NA_RFS_S1_26.pdf",
+        "page": 23,
+        "sha256": "942dadb0fa13c56194379426ee3de2231c0b16043cd8260a88c060c957332422"
+      },
+      "operating_income": {
+        "raw": "19724",
+        "value": 19.724,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "STOKVIS NORD AFRIQUE",
+        "url": "https://www.ammc.ma/sites/default/files/Stokvis_NA_RFS_S1_26.pdf",
+        "page": 23,
+        "sha256": "942dadb0fa13c56194379426ee3de2231c0b16043cd8260a88c060c957332422"
+      },
+      "net_income": {
+        "raw": "-325",
+        "value": -0.325,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "STOKVIS NORD AFRIQUE",
+        "url": "https://www.ammc.ma/sites/default/files/Stokvis_NA_RFS_S1_26.pdf",
+        "page": 23,
+        "sha256": "942dadb0fa13c56194379426ee3de2231c0b16043cd8260a88c060c957332422"
+      }
+    },
+    "SNP": {
+      "revenue": {
+        "raw": "359803",
+        "value": 359.803,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "page": 19,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56"
+      },
+      "operating_income": {
+        "raw": "-82203",
+        "value": -82.203,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "page": 19,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56"
+      },
+      "net_income": {
+        "raw": "-91075",
+        "value": -91.075,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE NATIONALE D ELECTROLYSE ET DE PETROCHIMIE",
+        "url": "https://www.ammc.ma/sites/default/files/SNEP_RFS_S1_26.pdf",
+        "page": 19,
+        "sha256": "faca2f29a91dce9d3ff695966a15c607f4e54d3e67f7937faad55ee66a940b56"
+      }
+    },
+    "CSR": {
+      "revenue": {
+        "raw": "5362.2",
+        "value": 5362.2,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "COSUMAR",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "page": 16,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d"
+      },
+      "operating_income": {
+        "raw": "622.7",
+        "value": 622.7,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "COSUMAR",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "page": 16,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d"
+      },
+      "net_income": {
+        "raw": "387.6",
+        "value": 387.6,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "COSUMAR",
+        "url": "https://www.ammc.ma/sites/default/files/Cosumar_RFS_S1_26.pdf",
+        "page": 16,
+        "sha256": "5cb9e18874113956dacf21e13794ae67194c40f8e0117687ad96e78f45fa966d"
+      }
+    },
+    "TGC": {
+      "revenue": {
+        "raw": "5071093",
+        "value": 5071.093,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "TRAVAUX GENERAUX DE CONSTRUCTION DE CASABLANCA",
+        "url": "https://www.ammc.ma/sites/default/files/TGCC_RFS_S1_26.pdf",
+        "page": 14,
+        "sha256": "8afdf96360baf9c51a1f145a4926874766b6567f33c899abfc3b6ec9241a16fa"
+      },
+      "operating_income": {
+        "raw": "978256",
+        "value": 978.256,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "TRAVAUX GENERAUX DE CONSTRUCTION DE CASABLANCA",
+        "url": "https://www.ammc.ma/sites/default/files/TGCC_RFS_S1_26.pdf",
+        "page": 14,
+        "sha256": "8afdf96360baf9c51a1f145a4926874766b6567f33c899abfc3b6ec9241a16fa"
+      }
+    },
+    "GTM": {
+      "revenue": {
+        "raw": "7117026",
+        "value": 7117.026,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "page": 8,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29"
+      },
+      "operating_income": {
+        "raw": "991919",
+        "value": 991.919,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "page": 8,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29"
+      },
+      "net_income": {
+        "raw": "738872",
+        "value": 738.872,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE GENERALE DES TRAVAUX DU MAROC",
+        "url": "https://www.ammc.ma/sites/default/files/SGTM_RFS_S1_26.pdf",
+        "page": 8,
+        "sha256": "d4a6e7c132c8957f6375738cda94cb704ae5cfde1b24702c231df88ade3cbf29"
+      }
+    },
+    "MNG": {
+      "revenue": {
+        "raw": "4422",
+        "value": 4422.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MANAGEM",
+        "url": "https://www.ammc.ma/sites/default/files/Managem_RFS_S1_26.pdf",
+        "page": 13,
+        "sha256": "030896a558fa5b36799236533c39560820a5e74b2775babcf07c3ec3b9b88951"
+      },
+      "operating_income": {
+        "raw": "723",
+        "value": 723.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MANAGEM",
+        "url": "https://www.ammc.ma/sites/default/files/Managem_RFS_S1_26.pdf",
+        "page": 13,
+        "sha256": "030896a558fa5b36799236533c39560820a5e74b2775babcf07c3ec3b9b88951"
+      }
+    },
+    "SID": {
+      "revenue": {
+        "raw": "3054.0",
+        "value": 3054.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "page": 36,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115"
+      },
+      "operating_income": {
+        "raw": "146.7",
+        "value": 146.7,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE NATIONALE DE SIDERURGIE",
+        "url": "https://www.ammc.ma/sites/default/files/Sonasid_RFS_S1_26.pdf",
+        "page": 36,
+        "sha256": "82384d7ba093a341ed0eed41f54e4e2ba030449aa8f343db1dd3ddeecba6d115"
+      }
+    },
+    "T2S": {
+      "revenue": {
+        "raw": "773478",
+        "value": 773.478,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "T2S GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02"
+      },
+      "operating_income": {
+        "raw": "216388",
+        "value": 216.388,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "T2S GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02"
+      }
+    },
+    "HPS": {
+      "revenue": {
+        "raw": "615742478",
+        "value": 615.742478,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "page": 19,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7"
+      },
+      "operating_income": {
+        "raw": "36276500",
+        "value": 36.2765,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "page": 19,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7"
+      },
+      "net_income": {
+        "raw": "-47254113",
+        "value": -47.254113,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "HIGHTECH PAYMENT SYSTEMS",
+        "url": "https://www.ammc.ma/sites/default/files/HPS_RFS_S1_26_0.pdf",
+        "page": 19,
+        "sha256": "fa36cd669c354b401f1cbe5f735f2d53c7a58364cd13cb75f18611e39b56e9a7"
+      }
+    },
+    "M2M": {
+      "revenue": {
+        "raw": "60739514",
+        "value": 60.739514,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "M2M GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/M2M_group_RFS_S1_26_0.pdf",
+        "page": 24,
+        "sha256": "7ce0edc7fbe162b3356292796fe4106faac4e68600c0662d7f466f6ed3986318"
+      },
+      "operating_income": {
+        "raw": "2487622",
+        "value": 2.487622,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "M2M GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/M2M_group_RFS_S1_26_0.pdf",
+        "page": 24,
+        "sha256": "7ce0edc7fbe162b3356292796fe4106faac4e68600c0662d7f466f6ed3986318"
+      },
+      "net_income": {
+        "raw": "32371",
+        "value": 0.032371,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "M2M GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/M2M_group_RFS_S1_26_0.pdf",
+        "page": 24,
+        "sha256": "7ce0edc7fbe162b3356292796fe4106faac4e68600c0662d7f466f6ed3986318"
+      }
+    },
+    "DWY": {
+      "revenue": {
+        "raw": "951779359.83",
+        "value": 951.77935983,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "DISWAY",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572"
+      },
+      "operating_income": {
+        "raw": "57591539.59",
+        "value": 57.59153959,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "DISWAY",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572"
+      },
+      "net_income": {
+        "raw": "50207736.30",
+        "value": 50.2077363,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "DISWAY",
+        "url": "https://www.ammc.ma/sites/default/files/Disway_RFS_S1_26.pdf",
+        "page": 11,
+        "sha256": "0d40d047a79856c9ccd36c960d0622b18684afb5bc7cefe980555c50de617572"
+      }
+    },
+    "SOT": {
+      "revenue": {
+        "raw": "1549262",
+        "value": 1549.262,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "page": 8,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d"
+      },
+      "operating_income": {
+        "raw": "296358",
+        "value": 296.358,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "SOCIETE DE THERAPEUTIQUE MAROCAINE",
+        "url": "https://www.ammc.ma/sites/default/files/Sothema_RFS_S1_26.pdf",
+        "page": 8,
+        "sha256": "f8b86d3b496bdf2ad0e7a417952cdf189c43b5c5b38feda1cdca118a108ad40d"
+      }
+    },
+    "MOX": {
+      "revenue": {
+        "raw": "154478",
+        "value": 154.478,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      },
+      "operating_income": {
+        "raw": "4940",
+        "value": 4.94,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      },
+      "net_income": {
+        "raw": "9279",
+        "value": 9.279,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "issuer": "MAGHREB OXYGENE",
+        "url": "https://www.ammc.ma/sites/default/files/MOX_S1_2026_0.pdf",
+        "page": 3,
+        "sha256": "cc57695d686fc1b1de3df9fe07b9fdaea4477cb6560ca60e7325de8e77918040"
+      }
+    }
+  },
+  "debt": {
+    "T2S": {
+      "current": {
+        "raw": "781",
+        "value": 781.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "T2S GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "page": 3,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02"
+      },
+      "previous": {
+        "raw": "216",
+        "value": 216.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "issuer": "T2S GROUP",
+        "url": "https://www.ammc.ma/sites/default/files/T2S_Group_RFS_S1_26.pdf",
+        "page": 3,
+        "sha256": "628f85c064f2a77b23dd8da911dbb3db27458755eb809d33b19ede36587c3a02"
+      }
+    },
+    "LBV": {
+      "current": {
+        "raw": "4650",
+        "value": 4650.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "LABEL VIE",
+        "url": "https://www.ammc.ma/sites/default/files/LabelVie_RFS_S1_26.pdf",
+        "page": 5,
+        "sha256": "cb9c6496db1ec17ac49fb9b3e3f818b2c69cf906e65cf74f8276b2f42b72b2a3"
+      },
+      "previous": {
+        "raw": "4606",
+        "value": 4606.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "issuer": "LABEL VIE",
+        "url": "https://www.ammc.ma/sites/default/files/LabelVie_RFS_S1_26.pdf",
+        "page": 5,
+        "sha256": "cb9c6496db1ec17ac49fb9b3e3f818b2c69cf906e65cf74f8276b2f42b72b2a3"
+      }
+    },
+    "IAM": {
+      "current": {
+        "raw": "18194",
+        "value": 18194.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "ITISSALAT AL MAGHRIB",
+        "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+        "page": 41,
+        "sha256": "4725a0af572837af7bf175881e4cd2403bf3f5a4b660b0dddb94fe1468591965"
+      },
+      "previous": {
+        "raw": "17610",
+        "value": 17610.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "issuer": "ITISSALAT AL MAGHRIB",
+        "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+        "page": 41,
+        "sha256": "4725a0af572837af7bf175881e4cd2403bf3f5a4b660b0dddb94fe1468591965"
+      }
+    }
+  },
+  "seeds": {
+    "vicenne": {
+      "period_end": "2026-06-30",
+      "scope": "consolidated",
+      "unit": "M DH",
+      "url": "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf",
+      "revenue": 591.111205,
+      "ebitda": 144,
+      "operating_income": 135.27867,
+      "net_income": 93.837967,
+      "net_income_group": 93.759082,
+      "operating_cash_flow": 5.364875,
+      "capex": 8.558272,
+      "equity": 1247.637238,
+      "net_debt_excluding_leasing": -211,
+      "receivables": 1079.529351,
+      "inventory": 168.689703,
+      "warnings": [
+        "Marge brute : 239 MDH dans le tableau, 233 MDH dans le texte ; à vérifier.",
+        "Flux opérationnels faibles par rapport au résultat net.",
+        "Dette nette annoncée hors leasing."
+      ]
+    },
+    "capex_total": [
+      [
+        "2026-06-30",
+        131.56
+      ],
+      [
+        "2025-06-30",
+        245.964
+      ]
+    ],
+    "total": {
+      "period_end": "2026-06-30",
+      "scope": "consolidated",
+      "unit": "M DH",
+      "url": "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf",
+      "revenue": 8627.94,
+      "operating_income": 435.138,
+      "net_income": 284.955,
+      "operating_cash_flow": 319.557,
+      "equity": 1468.318
+    },
+    "iam": {
+      "period_end": "2026-06-30",
+      "scope": "consolidated",
+      "unit": "M DH",
+      "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+      "revenue": 19009,
+      "ebitda": 9543,
+      "operating_income": 5687,
+      "net_income": 3030,
+      "operating_cash_flow": 5511,
+      "capex": 4725,
+      "equity": 23396
+    },
+    "marsa": {
+      "period_end": "2026-06-30",
+      "scope": "consolidated",
+      "unit": "M DH",
+      "url": "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf",
+      "revenue": 3214.272,
+      "ebitda": 1873,
+      "operating_income": 1570.706,
+      "net_income": 975.749,
+      "operating_cash_flow": 803.717,
+      "capex": 603.744,
+      "net_debt": -1138,
+      "equity": 4559.758
+    },
+    "baseline": {
+      "period_end": "2026-06-30",
+      "scope": "consolidated",
+      "unit": "M DH",
+      "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf",
+      "revenue": 2532.21892,
+      "ebitda": 634,
+      "operating_income": 402.543406,
+      "net_income": 252.460278,
+      "operating_cash_flow": 770.812676,
+      "capex": 875.042003,
+      "net_debt": 4858,
+      "equity": 2961.051612
+    }
+  },
+  "legacy_hashes": {
+    "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf": "010655065bffd9efa174eb65fc59e6b702b267f8696f1cda9e3eebf91a3a0d9d",
+    "https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf": "1105e13b282391a016a0c95bdb8da7b353d0e732040c138a73e268c60142350e",
+    "https://www.ammc.ma/sites/default/files/AWB_S1_26_0.pdf": "5e50e3ab60535e09d7b51e27c9ef66b867561f3fbe90c76f787add1b9e785ca9",
+    "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "4725a0af572837af7bf175881e4cd2403bf3f5a4b660b0dddb94fe1468591965",
+    "https://www.ammc.ma/sites/default/files/Marsa_RFS_S1_26.pdf": "d45f1d3a44ada5c3843529d50af3bf61c93e4fb420215ecb8379b4731d73c568",
+    "https://www.ammc.ma/sites/default/files/Total_Maroc_RFS_S1_26.pdf": "0b329761e6d11b0e92eae290f12df85969dc5e3fe1385a0ddf4ba35a0c798d40",
+    "https://www.ammc.ma/sites/default/files/Vicenne_RFS_S1_26_0.pdf": "0a497ef3aa54f918d61820a9259442f17914f7722d52aa6dc0ebc4f2442101e6"
+  },
+  "supplemental": {
+    "ATH": {
+      "operating_cash_flow": {
+        "raw": "-202394",
+        "value": -202.394,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO HALL",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf",
+        "page": 14,
+        "sha256": "1105e13b282391a016a0c95bdb8da7b353d0e732040c138a73e268c60142350e"
+      }
+    },
+    "NEJ": {
+      "operating_cash_flow": {
+        "raw": "-174873",
+        "value": -174.873,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AUTO NEJMA",
+        "url": "https://www.ammc.ma/sites/default/files/Auto_Nejma_RFS_S1_26.pdf",
+        "page": 12,
+        "sha256": "d1b05497a3ac02681ee711bac8abda2967ffe24979a719dd2bd83e087dcb3f73"
+      }
+    },
+    "DHO": {
+      "operating_cash_flow": {
+        "raw": "-57474567.55",
+        "value": -57.47456755,
+        "scale": "D",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "DELTA HOLDING",
+        "url": "https://www.ammc.ma/sites/default/files/DHO_RFS_S1_26.pdf",
+        "page": 12,
+        "sha256": "8b8b6eaf2b79ec93f20065d736335652c58be871d95604143bc9977e5b0d6606"
+      }
+    },
+    "UMR": {
+      "net_income_group": {
+        "raw": "-10489",
+        "value": -10.489,
+        "scale": "K",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "UNIMER",
+        "url": "https://www.ammc.ma/sites/default/files/Unimer_RFS_S1_26.pdf",
+        "page": 25,
+        "sha256": "672b178d9c2982e762a48e52ac54097966b88df632af8926903ed6e83d11710f"
+      }
+    },
+    "AKT": {
+      "net_debt": {
+        "raw": "4858",
+        "value": 4858.0,
+        "scale": "M",
+        "scope": "consolidated",
+        "period_end": "2026-06-30",
+        "issuer": "AKDITAL",
+        "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf",
+        "page": 5,
+        "sha256": "010655065bffd9efa174eb65fc59e6b702b267f8696f1cda9e3eebf91a3a0d9d"
+      }
+    }
+  },
+  "decisions_d8": [
+    {
+      "issuer": "AKDITAL",
+      "period_end": "2025-06-30",
+      "field": "net_income",
+      "value": 214.226312,
+      "candidates": [
+        210,
+        214.226312
+      ],
+      "url": "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf",
+      "page": 14,
+      "reference": "Résultat net consolidé, S1 2025, 214 226 312 DH. RFS 2025 p. 13–14 et comparatif 2026 p. 14. Le graphique p. 4 de 2026 reste non rapproché.",
+      "documents": {
+        "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf": "010655065bffd9efa174eb65fc59e6b702b267f8696f1cda9e3eebf91a3a0d9d",
+        "https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_25.pdf": "55cc123b19e5af5acc04edb2af7ca34b597b9470220c2019c61ffa030c89e6af"
+      },
+      "scope": "consolidated",
+      "unit": "M DH"
+    },
+    {
+      "issuer": "ITISSALAT AL MAGHRIB",
+      "period_end": "2026-06-30",
+      "field": "revenue",
+      "value": 19009,
+      "candidates": [
+        0.019009,
+        19009
+      ],
+      "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+      "page": 27,
+      "reference": "CA consolidé S1 2026 en millions de MAD, p. 27 et note 2 p. 32. Aucune division supplémentaire.",
+      "documents": {
+        "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "4725a0af572837af7bf175881e4cd2403bf3f5a4b660b0dddb94fe1468591965"
+      },
+      "scope": "consolidated",
+      "unit": "M DH"
+    },
+    {
+      "issuer": "ITISSALAT AL MAGHRIB",
+      "period_end": "2025-06-30",
+      "field": "net_income_group",
+      "value": 4117,
+      "candidates": [
+        4117,
+        4145
+      ],
+      "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+      "page": 27,
+      "reference": "RFS S1 2026 p. 27, colonne S1 2025, résultat net part du groupe confirmé par le calcul par action. 4145 correspond au résultat global part du groupe.",
+      "documents": {
+        "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "4725a0af572837af7bf175881e4cd2403bf3f5a4b660b0dddb94fe1468591965"
+      },
+      "scope": "consolidated",
+      "unit": "M DH"
+    },
+    {
+      "issuer": "ITISSALAT AL MAGHRIB",
+      "period_end": "2026-06-30",
+      "field": "net_income_group",
+      "value": 2482,
+      "candidates": [
+        2482,
+        2498
+      ],
+      "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf",
+      "page": 27,
+      "reference": "RFS S1 2026 p. 27, colonne S1 2026, résultat net part du groupe confirmé par le calcul par action. 2498 correspond au résultat global part du groupe.",
+      "documents": {
+        "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFS_S1_26.pdf": "4725a0af572837af7bf175881e4cd2403bf3f5a4b660b0dddb94fe1468591965"
+      },
+      "scope": "consolidated",
+      "unit": "M DH"
+    }
+  ]
+}
