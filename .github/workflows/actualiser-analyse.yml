@@ -1,29 +1,12 @@
-name: Tester les publications RC3 D11.8 (sans publication)
-# Mon Portfolio V36.12 RC3 — validation manuelle
+name: Actualisation financière Aziz — test de reprise automatique
+# Test manuel sur test-rc3-d11-8 ; aucune modification de main.
 on:
   workflow_dispatch:
     inputs:
-      enable_favorable_assessment:
-        description: Autoriser la règle prudente D11.8 (évaluation uniquement, pas un ordre d’achat)
+      publish_test_preview:
+        description: Mettre à jour uniquement le JSON du pilote après contrôles
         type: boolean
         default: false
-      history_run_id:
-        description: Identifiant numérique Actions de l’historique validé, distinct du numéro de run
-        required: true
-        type: string
-      migrate_v80:
-        description: Utiliser la migration du run 80
-        type: boolean
-        default: false
-      history_v80:
-        description: Archive de migration du run 80
-        default: publications-analyse-v36-8
-        type: string
-      history_artifact:
-        description: Archive du run 81 par défaut, puis publications-analyse-v36-12-audit
-        required: false
-        default: publications-analyse-v36-9
-        type: string
 permissions:
   contents: read
   actions: read
@@ -32,24 +15,51 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publications:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/test-rc3-d11-8'
+    if: github.ref == 'refs/heads/test-rc3-d11-8' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     outputs:
       preview_sha256: ${{ steps.preview_check.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: test-rc3-d11-8
           persist-credentials: false
       - name: Vérifier le répertoire d’import
         run: test ! -e .analyse-history && test ! -L .analyse-history && test ! -e reprise && test ! -L reprise
+      - name: Identifier le dernier historique chiffré validé
+        id: history
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - <<'HISTORY'
+          import json, os, subprocess
+          repo=os.environ['REPO']
+          artifact='publications-analyse-v36-12-audit'
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path],text=True))
+          candidates=api(f'repos/{repo}/actions/workflows/actualiser-analyse.yml/runs?branch=test-rc3-d11-8&status=success&per_page=30')['workflow_runs']
+          # Les runs réussis du même workflow et de la même branche suffisent.
+          for run in candidates:
+              if run.get('conclusion')!='success' or run.get('head_branch') != 'test-rc3-d11-8' or run.get('path','').split('@')[0] != '.github/workflows/actualiser-analyse.yml':
+                  continue
+              artifacts=api(f'repos/{repo}/actions/runs/{run["id"]}/artifacts?per_page=100')['artifacts']
+              if any(a['name']==artifact and not a['expired'] for a in artifacts):
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                      f.write(f'run_id={int(run["id"])}\n')
+                  break
+          else:
+              raise SystemExit('Aucun historique chiffré validé disponible ; flux précédent conservé.')
+          HISTORY
       - name: Reprendre l'historique d'un run de confiance de ce dépôt
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.history_run_id }}
-          name: ${{ inputs.migrate_v80 && inputs.history_v80 || inputs.history_artifact }}
+          run-id: ${{ steps.history.outputs.run_id }}
+          name: publications-analyse-v36-12-audit
           path: .analyse-history
       - name: Actualiser les autorités de certification et installer pdftotext
         run: |
@@ -67,9 +77,9 @@ jobs:
       - name: Lire les publications officielles
         id: analyse
         env:
-          PORTFOLIO_ENABLE_FAVORABLE: ${{ inputs.enable_favorable_assessment }}
+          PORTFOLIO_ENABLE_FAVORABLE: 'false'
           PORTFOLIO_REGISTER: registre-rc3.json
-          PORTFOLIO_INPUT_NAME: ${{ inputs.migrate_v80 && inputs.history_v80 || inputs.history_artifact }}
+          PORTFOLIO_INPUT_NAME: publications-analyse-v36-12-audit
           PORTFOLIO_AUDIT_KEY: ${{ secrets.PORTFOLIO_AUDIT_KEY }}
         run: |
           python3 - <<'PY'
@@ -3919,7 +3929,10 @@ jobs:
           path: publications-analyse.audit.aead
           if-no-files-found: error
       - name: Contrôler le résultat du test Bourse
+        env:
+          AUDIT_OK: ${{ steps.analyse.outputs.audit_chiffre }}
         run: |
+          test "$AUDIT_OK" = true && test -s publications-analyse.audit.aead || exit 1
           python3 - <<'CHECK'
           import json
           from pathlib import Path
@@ -3934,3 +3947,51 @@ jobs:
               raise SystemExit("Cote officielle indisponible : dernier référentiel conservé")
           CHECK
 
+
+  publish_preview:
+    needs: publications
+    if: ${{ success() && inputs.publish_test_preview == true && github.ref == 'refs/heads/test-rc3-d11-8' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test-rc3-d11-8
+      - uses: actions/download-artifact@v4
+        with:
+          name: couverture-v36-12
+          path: ${{ runner.temp }}/aziz-preview
+      - name: Publier uniquement le JSON validé sur le pilote
+        env:
+          EXPECTED_SHA: ${{ needs.publications.outputs.preview_sha256 }}
+          PREVIEW_DIR: ${{ runner.temp }}/aziz-preview
+        run: |
+          set -euo pipefail
+          python3 - <<'PUBLISH'
+          import datetime, hashlib, json, os
+          from pathlib import Path
+          src=Path(os.environ['PREVIEW_DIR'])/'apercu-portfolio.json'
+          raw=src.read_bytes()
+          if hashlib.sha256(raw).hexdigest()!=os.environ['EXPECTED_SHA']:
+              raise SystemExit('Empreinte incorrecte')
+          dest=Path('apercu-portfolio.json')
+          if dest.is_symlink(): raise SystemExit('Destination symbolique interdite')
+          new=json.loads(raw)
+          def stamp(d): return datetime.datetime.fromisoformat(d['checked_at'].replace('Z','+00:00'))
+          if not dest.is_file(): raise SystemExit('Flux pilote initial absent')
+          old=json.loads(dest.read_bytes())
+          if stamp(new)<=stamp(old): raise SystemExit('Flux non plus récent ; conservation du précédent')
+          if not set(old['analysis_restrictions'])<=set(new['analysis_restrictions']):
+              raise SystemExit('Régression du périmètre des restrictions')
+          if any(r.get('favorable_recommendation_allowed') for root in new['analysis_restrictions'].values() for r in [root,*root['other_periods']]):
+              raise SystemExit('Autorisation favorable interdite pendant le pilote')
+          dest.write_bytes(raw)
+          PUBLISH
+          git add -- apercu-portfolio.json
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git diff --cached --name-only)" = apercu-portfolio.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Actualiser le flux financier pilote Aziz'
+          git push origin HEAD:refs/heads/test-rc3-d11-8
