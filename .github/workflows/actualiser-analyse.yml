@@ -3600,6 +3600,61 @@ jobs:
                           other_periods=[project(d) for d in sorted(periods) if d!=current])
 
 
+          def project_verified_observations(feed, verified_sets):
+              # Export public minimal : jamais les observations brutes ni les preuves privées.
+              from datetime import date as calendar_date
+              def day(value):
+                  try: return isinstance(value,str) and calendar_date.fromisoformat(value).isoformat()==value and value<=now[:10]
+                  except (ValueError,TypeError): return False
+              def held(issuer, field, period):
+                  root=feed['analysis_restrictions'][issuer]
+                  return any(field in row.get('blocked_indicators',[]) for row in [root,*root.get('other_periods',[])] if row.get('period_end')==period)
+              def period_of(item):
+                  m=re.fullmatch(r'(S1|T[1-4]|9 mois|Exercice|FY) (20\d{2})',str(item.get('period','')))
+                  if not m: return None
+                  end={'S1':'06-30','T1':'03-31','T2':'06-30','T3':'09-30','T4':'12-31','9 mois':'09-30','Exercice':'12-31','FY':'12-31'}[m[1]]
+                  d=m[2]+'-'+end
+                  return d if day(d) and item.get('period_end',d)==d else None
+              def valid_proof(item, key, proof='verification'):
+                  v=item.get(proof)
+                  return (item.get('verified') is True and not item.get('divergent_percentages')
+                          and financial_number(item.get(key)) and documented(v,item[key])
+                          and safe_link(item.get('url')) and safe_link(v.get('url'))
+                          and item['url'].split('#')[0]==v['url'].split('#')[0])
+              for category, mapping in verified_sets.items():
+                  single=category in ('net_debt','positive_signals')
+                  for issuer, raw in mapping.items():
+                      if issuer not in feed['analysis_restrictions']: continue
+                      candidates=[]
+                      for item in ([raw] if single else raw):
+                          if not isinstance(item,dict): continue
+                          if category in ('fundamental_signals','positive_signals'):
+                              d=period_of(item); kind=item.get('kind')
+                              if not d or kind not in ('revenue','earnings') or not day(item.get('published_on')) or item['published_on']<d or not valid_proof(item,'percent'): continue
+                              fields=('revenue','banking_income') if kind=='revenue' else ('net_income','net_income_group')
+                              prior=str(int(d[:4])-1)+d[4:]
+                              if any(held(issuer,f,t) for f in fields for t in (d,prior)): continue
+                              entry={k:item[k] for k in ('kind','percent','period','published_on','url')}
+                              entry.update(verified=True,period_end=d)
+                              signature=(kind,item['period']); number=item['percent']
+                          elif category=='net_debt':
+                              d=item.get('date'); prior=item.get('prior_date')
+                              if not day(d) or not day(prior) or prior>=d or not valid_proof(item,'current_mdh') or not valid_proof(item,'prior_mdh','prior_verification') or any(held(issuer,'net_debt',t) for t in (d,prior)): continue
+                              entry={k:item[k] for k in ('date','prior_date','current_mdh','prior_mdh','url')}; entry['verified']=True
+                              signature=(d,prior); number=(item['current_mdh'],item['prior_mdh'])
+                          else:
+                              d=item.get('period_end'); kind=item.get('kind'); unit=item.get('unit')
+                              if not day(d) or kind not in ('solvency','cost_of_risk') or unit!=('%' if kind=='solvency' else 'M DH') or item.get('scope')!='consolidated' or not valid_proof(item,'value') or held(issuer,kind,d): continue
+                              if kind=='solvency' and not 0<item['value']<=100: continue
+                              entry={k:item[k] for k in ('kind','unit','value','period_end','scope','url')}; entry['verified']=True
+                              signature=(kind,d,unit); number=item['value']
+                          candidates.append((signature,number,entry))
+                      accepted=[]
+                      for sig,num,row in candidates:
+                          if len({n for k,n,_ in candidates if k==sig})==1 and row not in accepted: accepted.append(row)
+                      if accepted: feed[category][issuer]=accepted[0] if single else accepted
+              return feed
+
           def bridge(public, records, archive=None):
               feed={'export_schema':'portfolio-preview-1','restrictions_version':2,'analysis_restrictions':{},'checked_at':now,'sources':public['sources'],'publications':[],'corporate_reports':{},
                     'net_debt':{},'positive_signals':{},'bank_metrics':{},'fundamental_signals':{}}
@@ -3622,7 +3677,9 @@ jobs:
                           if not safe_link(url):continue
                           groups.setdefault(url,{'url':url,'scope':'consolidated','period_end':row['period_end'],'unit':'M DH'})[field]=fact['value']
                   if groups:feed['corporate_reports'][key]=sorted(groups.values(),key=lambda x:(-len(x),x['url']))
-              return feed
+              return project_verified_observations(feed, {
+                  'net_debt':decidable_debts, 'positive_signals':decidable_signals,
+                  'bank_metrics':decidable_banking, 'fundamental_signals':decidable_fundamental})
 
           ammc_discovery["additional_holds"]=[{"issuer":"AUTO HALL","period_end":"2025-12-31","scope":"consolidated","unit":"M DH","field":"operating_cash_flow","status":"disputed","evidence":[{"value":442.585,"page":59,"url":"https://www.ammc.ma/sites/default/files/Auto_Hall_RFA_2025_1.pdf"},{"value":431.248,"page":14,"url":"https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf"}]}]
           candidate=candidate_view(coverage,listed,reviewed,additional,corporate_reports,observations.get('bank_metrics',{}),hashes)
@@ -3906,6 +3963,14 @@ jobs:
               data = json.loads(raw, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
               validate(data)
               print('Flux public validé :',len(data['analysis_restrictions']),'émetteurs')
+              for key in ('net_debt','positive_signals','bank_metrics','fundamental_signals'):
+                  require(isinstance(data[key],dict) and set(data[key])<=set(data['analysis_restrictions']), 'Observations hors périmètre : '+key)
+                  print(key, ':', len(data[key]), 'émetteurs exportés')
+              if summary:=os.environ.get('GITHUB_STEP_SUMMARY'):
+                  with open(summary,'a',encoding='utf8') as out:
+                      out.write('\n## Observations vérifiées exportées\n\n')
+                      for key in ('net_debt','positive_signals','bank_metrics','fundamental_signals'):
+                          out.write(f'- {key} : {len(data[key])} émetteurs\n')
               with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
                   out.write('sha256='+hashlib.sha256(raw).hexdigest()+'\n')
           PREVIEW
