@@ -6,11 +6,12 @@ on:
     - cron: '25 22 * * 1-5'
   workflow_dispatch:
   push:
+    branches: [main, c46-a1-clotures-test]
     paths:
       - '.github/workflows/clotures-masi.yml'
       - 'scripts/collecter_clotures.py'
 permissions:
-  contents: write
+  contents: read
 concurrency: clotures-masi
 jobs:
   clotures:
@@ -25,12 +26,7 @@ jobs:
           sudo update-ca-certificates
           export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
           python3 scripts/collecter_clotures.py
-      - name: Publier les nouvelles clôtures
+      - name: Contrôler les archives sans publication
         run: |
-          git add clotures-masi.json clotures-actions.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Actualiser les clôtures officielles de la séance'
-          git pull --rebase
-          git push
+          git diff --stat
+          git diff -- clotures-masi.json clotures-actions.json
