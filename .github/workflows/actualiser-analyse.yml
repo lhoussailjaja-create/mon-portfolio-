@@ -2,11 +2,6 @@ name: Actualisation financière Aziz — test de reprise automatique
 # Test manuel sur test-rc3-d11-8 ; aucune modification de main.
 on:
   workflow_dispatch:
-    inputs:
-      publish_test_preview:
-        description: Mettre à jour uniquement le JSON du pilote après contrôles
-        type: boolean
-        default: false
 permissions:
   contents: read
   actions: read
@@ -2676,7 +2671,7 @@ jobs:
                   candidates.setdefault(key, set()).add(row["value"])
               return {key for key, amounts in candidates.items() if len(amounts) > 1}
 
-          CORPORATE_READER_REVISION = 24
+          CORPORATE_READER_REVISION = 25
           def reader_current(status):
               return status.get("reader_revision") == CORPORATE_READER_REVISION and status.get("status") in ("extracted", "review_required")
           corporate_done = {url for url in previous.get("corporate_reports_done", []) if reader_current(previous.get("corporate_import_status", {}).get(url, {}))}
@@ -2993,7 +2988,7 @@ jobs:
               old=validators.get(url,{})
               headers={"User-Agent":"MonPortfolio/1.0"}
               tag=old.get("etag")
-              if reader_current(corporate_import_status.get(url,{})) and hashes.get(url) and old.get("digest")==hashes[url] and not retries.get(url,{}).get("failures") and isinstance(tag,str) and re.fullmatch(r'"[!-~]{1,180}"',tag):
+              if url not in {p[1] for p in priority45} and reader_current(corporate_import_status.get(url,{})) and hashes.get(url) and old.get("digest")==hashes[url] and not retries.get(url,{}).get("failures") and isinstance(tag,str) and re.fullmatch(r'"[!-~]{1,180}"',tag):
                   headers["If-None-Match"]=tag
               try:
                   with ammc_client.open(Request(url,headers=headers),timeout=10) as response:
@@ -3062,8 +3057,41 @@ jobs:
                               for c in extract_annual_eps(body,url=url,page=page,period_end=y+'-12-31',scope='consolidated'):
                                   out.append({**c,'issuer':issuer,'pdf_sha256':digest,'status':'review_required'})
                   return out
-              return collect_eps_candidates(document, issuer, url, digest)
-          valuation_candidates_c37 = {}
+              out=collect_eps_candidates(document, issuer, url, digest)
+              # Notes annuelles à colonnes « de base / dilué ». Un candidat reste soumis à approbation.
+              if not isinstance(issuer,str) or not issuer or not re.fullmatch(r'[a-f0-9]{64}',digest):return []
+              u=urlsplit(url)
+              if u.scheme!='https' or u.netloc not in ('ammc.ma','www.ammc.ma') or not u.path.lower().endswith('.pdf') or u.query or u.fragment:return []
+              for page,body in enumerate(document.split('\f'),1):
+                  if re.search(r'(?i)comptes sociaux|états financiers individuels',body):continue
+                  if not re.search(r'(?i)(?:résultat net.{0,25}part du groupe|états financiers consolidés|comptes consolidés)',body):continue
+                  lines=body.splitlines()
+                  for pos,line in enumerate(lines):
+                      if not re.match(r'(?i)^\s*(résultat|bénéfice)( net)?( de base)? par action\s*\((?:en )?(MAD|DH)(?:/action)?\)',line):continue
+                      left,right=line.split(')',1)
+                      nums=right.split()
+                      if not nums or not all(re.fullmatch(NUM,v) for v in nums):continue
+                      header=lines[max(0,pos-12):pos]
+                      years=[(i,re.findall(r'(?i)\b31[-/ ](?:12|déc\.?|dec\.?)[-/ ](20\d\d|\d\d)\b',s)) for i,s in enumerate(header)]
+                      years=[(i,ys) for i,ys in years if len(ys)>=2]
+                      if len(years)!=1:continue
+                      i,ys=years[0]; ys=[int(v) if len(v)==4 else int('20'+v) for v in ys]
+                      if len(set(ys))!=len(ys) or any(abs(a-b)!=1 for a,b in zip(ys,ys[1:])):continue
+                      stride=1
+                      if len(nums)==2*len(ys):
+                          tags=re.findall(r'(?i)de\s+base|dilu[ée]e?', ' '.join(header[i+1:i+3]))
+                          if len(tags)!=len(nums) or not all(tag.lower().startswith('de') if j%2==0 else tag.lower().startswith('dilu') for j,tag in enumerate(tags)):continue
+                          stride=2
+                      elif len(nums)!=len(ys) or 'de base' not in left.lower():continue
+                      for j,y in enumerate(ys):
+                          n=float(Decimal(nums[j*stride].replace(',','.').replace('−','-')))
+                          out.append(dict(issuer=issuer,kind='basic_eps',scope='consolidated',unit='DH/share',value=n,period_start=f'{y}-01-01',period_end=f'{y}-12-31',url=url,page=page,pdf_sha256=digest,header=header[i],row=line,verified=False,requires_basic_eps_confirmation=True,status='review_required'))
+              return out
+
+          # Réutiliser seulement les candidats de l’archive authentifiée dont le PDF reste identique.
+          valuation_candidates_c37 = {u:[c for c in rows if isinstance(c,dict) and c.get('url')==u and c.get('pdf_sha256')==hashes.get(u) and c.get('verified') is False]
+              for u,rows in discovery_state.get('valuation_candidates_c37',{}).items() if isinstance(rows,list) and u in hashes}
+          valuation_failed_c45=set()
           def collect_corporate(task):
               issuer, pdf = task
               profile = listed_by_key[issuer]["metric_profile"]
@@ -3083,7 +3111,7 @@ jobs:
                       raise ValueError("Devise hors MAD, lecture séparée obligatoire")
                   digest=hashlib.sha256(data).hexdigest()
                   observed_hashes[pdf]=digest
-                  if reader_current(corporate_import_status.get(pdf,{})) and pdf in queue3 and hashes.get(pdf)==digest and not retries.get(pdf,{}).get("failures") and corporate_import_status.get(pdf,{}).get("status") in ("review_required","extracted"):
+                  if (issuer,pdf) not in priority45 and reader_current(corporate_import_status.get(pdf,{})) and pdf in queue3 and hashes.get(pdf)==digest and not retries.get(pdf,{}).get("failures") and corporate_import_status.get(pdf,{}).get("status") in ("review_required","extracted"):
                       return issuer,pdf,[],[],None
                   document = subprocess.check_output(["pdftotext", "-layout", "-", "-"], input=data, env={k:os.environ[k] for k in ("PATH","SYSTEMROOT","LANG","TEMP","TMP") if k in os.environ}, timeout=20).decode("utf-8")
                   if not document.strip():raise ValueError("PDF sans texte exploitable")
@@ -3106,6 +3134,7 @@ jobs:
                   return issuer, pdf, reports, list(banking.values()), True
               except (OSError, ValueError, subprocess.SubprocessError) as error:
                   if isinstance(error,(TimeoutError,ConnectionResetError,ConnectionAbortedError)):raise
+                  valuation_failed_c45.add(pdf)
                   print("Rapport entreprise :", issuer, type(error).__name__)
                   return issuer, pdf, [], [], False
 
@@ -3144,7 +3173,31 @@ jobs:
           pending=[(i,u) for i,u,_ in all_tasks if u in completed and u not in ambiguous and completed[u].get("reader_revision")==CORPORATE_READER_REVISION and completed[u]['result'][0]==i]
           # Appliquer les résultats déjà authentifiés sans consommer le quota réseau.
           done_pairs=set(pending)
-          scheduled=list(dict.fromkeys(pending))+[z for z in scheduled if z not in done_pairs][:12]
+          # Les PDF annuels cités par un dossier de valorisation restent soumis au référentiel et au délai de reprise.
+          def load_valuation_registry(path):
+              """Read reviewed input only; missing registry cannot masquerade as populated."""
+              path=Path(path)
+              if not path.exists():
+                  return {}, 'missing'
+              if path.is_symlink() or not path.is_file():
+                  raise ValueError('Registre de valorisation non régulier')
+              def unique(pairs):
+                  result={}
+                  for k,v in pairs:
+                      if k in result: raise ValueError('Clé dupliquée: '+k)
+                      result[k]=v
+                  return result
+              def invalid(x): raise ValueError('Nombre non fini: '+x)
+              data=json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=unique,parse_constant=invalid)
+              if not isinstance(data,dict) or any(not isinstance(v,dict) for v in data.values()):
+                  raise ValueError('Structure du registre invalide')
+              return data, 'available' if data else 'empty'
+
+          reviewed45,registry_state45=load_valuation_registry('preuves-valorisation-verifiees.json')
+          priority45=[(i,u) for i,u,_ in all_tasks if u not in ambiguous and u not in done_pairs and
+                      isinstance(reviewed45.get(i,{}).get('eps_verification'),dict) and reviewed45[i]['eps_verification'].get('url')==u and not valuation_candidates_c37.get(u)
+                      and not retries.get(u,{}).get('failures')]
+          scheduled=list(dict.fromkeys(pending))+list(dict.fromkeys(priority45+[z for z in scheduled if z not in done_pairs]))[:12]
           ammc_discovery['ambiguous_documents']=sorted(ambiguous)
           def resilient_reader(task):
               # Une seule reprise immédiate des erreurs transitoires de transport.
@@ -3169,6 +3222,7 @@ jobs:
           reading_ledger=copy.deepcopy(discovery_state.get("reading_ledger_v1",{}))
           with ThreadPoolExecutor(max_workers=4) as executor:
               for issuer, pdf, reports, banking, ok in collect_in_waves(executor,resilient_reader,scheduled,4):
+                  if ok is False:valuation_failed_c45.add(pdf)
                   checkpoint((issuer,pdf,reports,banking,ok))
                   corporate_attempts[pdf] = now
                   retries[pdf]=next_attempt(retries.get(pdf,{}),ok is not False,now)
@@ -4277,32 +4331,13 @@ jobs:
           import json
           from pathlib import Path
           
-          def load_valuation_registry(path):
-              """Read reviewed input only; missing registry cannot masquerade as populated."""
-              path=Path(path)
-              if not path.exists():
-                  return {}, 'missing'
-              if path.is_symlink() or not path.is_file():
-                  raise ValueError('Registre de valorisation non régulier')
-              def unique(pairs):
-                  result={}
-                  for k,v in pairs:
-                      if k in result: raise ValueError('Clé dupliquée: '+k)
-                      result[k]=v
-                  return result
-              def invalid(x): raise ValueError('Nombre non fini: '+x)
-              data=json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=unique,parse_constant=invalid)
-              if not isinstance(data,dict) or any(not isinstance(v,dict) for v in data.values()):
-                  raise ValueError('Structure du registre invalide')
-              return data, 'available' if data else 'empty'
-
           def c38_match_reviewed_eps(approved, candidates):
               """Require exact evidence correspondence; never promote extracted candidates."""
               import re, math
               out={}
               for issuer, record in approved.items():
                   if not isinstance(record,dict): continue
-                  clean=dict(record)
+                  clean={k:v for k,v in record.items() if k in ('eps_verification','price_verification') and isinstance(v,dict)}
                   e=record.get('eps_verification')
                   if e is not None:
                       matches=[]
@@ -4310,7 +4345,7 @@ jobs:
                           rows=[c for group in candidates.values() for c in group if c.get('issuer')==issuer and c.get('period_end')==e.get('period_end')]
                           keys=('issuer','url','page','pdf_sha256','period_start','period_end','scope','kind','unit','value')
                           matches=[c for c in rows if all(k in c and k in e and c[k]==e[k] for k in keys)]
-                          if any(c.get('value')!=e.get('value') for c in rows): matches=[]
+                          if type(e.get('value')) not in (int,float) or not math.isfinite(e['value']) or any(c.get('value')!=e.get('value') for c in rows): matches=[]
                           if any(c.get('requires_basic_eps_confirmation') for c in matches) and e.get('basic_eps_confirmed') is not True: matches=[]
                       if not matches: clean.pop('eps_verification',None)
                   if clean: out[issuer]=clean
@@ -4334,14 +4369,77 @@ jobs:
                   periods={r['period_end']:r for r in [root,*root['other_periods']]}
                   e=entry.get('eps_verification'); q=entry.get('price_verification'); record={}
                   def common(p): return isinstance(p,dict) and p.get('issuer')==issuer and p.get('verified') is True and p.get('status')=='verified' and p.get('unit')=='DH/share' and number(p.get('value'))
-                  if common(e):
+                  if common(e) and isinstance(e.get('pdf_sha256'),str) and len(e['pdf_sha256'])==64 and all(ch in '0123456789abcdef' for ch in e['pdf_sha256']):
                       d=e.get('period_end'); r=periods.get(d) if isinstance(d,str) else None
-                      if r and day(d) and d.endswith('-12-31') and d<=root['period_end'] and e.get('period_start')==d[:4]+'-01-01' and not {'eps','net_income_group','net_income'} & set(r['blocked_indicators']) and e.get('scope')=='consolidated' and e.get('kind')=='basic_eps' and type(e.get('page')) is int and e['page']>0 and url(e.get('url'),{'www.ammc.ma','ammc.ma'}):
-                          record['eps_verification']={k:e[k] for k in ('issuer','verified','status','unit','value','period_end','period_start','scope','kind','page','url')}
+                      if r and day(d) and d.endswith('-12-31') and d<=root['period_end'] and e.get('period_start')==d[:4]+'-01-01' and not {'eps','net_income_group','net_income'} & set(r['blocked_indicators']) and e.get('scope')=='consolidated' and e.get('kind')=='basic_eps' and type(e.get('page')) is int and e['page']>0 and url(e.get('url'),{'www.ammc.ma','ammc.ma'}) and e['url'].lower().endswith('.pdf'):
+                          record['eps_verification']={k:e[k] for k in ('issuer','verified','status','unit','value','period_end','period_start','scope','kind','page','url','pdf_sha256')}
                   if common(q) and day(q.get('date')) and q['date']<=datetime.datetime.now(datetime.timezone.utc).date().isoformat() and q['value']>0 and url(q.get('url'),{'www.casablanca-bourse.com','casablanca-bourse.com'}):
                       record['price_verification']={k:q[k] for k in ('issuer','verified','status','unit','value','date','url')}
                   if record: out[issuer]=record
               return out
+
+          def c45_debt_projection(feed):
+              """Les comptes sont déjà filtrés par bridge et enrich_verified_reports."""
+              from datetime import date
+              from urllib.parse import urlsplit
+              import math
+              def day(d):
+                  try: return date.fromisoformat(d).isoformat()==d and d<=feed['checked_at'][:10]
+                  except (TypeError, ValueError): return False
+              def number(x): return type(x) in (float,int) and math.isfinite(x)
+              def source(s):
+                  try:
+                      u=urlsplit(s)
+                      return u.scheme=='https' and u.netloc in ('www.ammc.ma','ammc.ma','www.casablanca-bourse.com','casablanca-bourse.com') and u.path.lower().endswith('.pdf') and not u.query and not u.fragment
+                  except (ValueError,TypeError,AttributeError):return False
+              result={}
+              for issuer,root in feed['analysis_restrictions'].items():
+                  dates={}; reject=set()
+                  for r in [root,*root['other_periods']]:
+                      if 'net_debt' in r['blocked_indicators']:reject.add(r['period_end'])
+                  for r in feed['corporate_reports'].get(issuer,[]):
+                      d=r.get('period_end')
+                      if 'net_debt' not in r or not day(d) or d>root['period_end'] or r.get('scope')!='consolidated' or r.get('unit')!='M DH':continue
+                      v=r['net_debt']; u=r.get('url')
+                      if not number(v) or not source(u) or r.get('verified') is False or r.get('status','verified')!='verified' or r.get('field_verification_status',{}).get('net_debt','verified')!='verified' or any('net_debt' in r.get(k,[]) for k in ('unverified','disputed','extraction_conflicts')):
+                          reject.add(d);continue
+                      if d in dates and dates[d][0]!=v:reject.add(d)
+                      dates[d]=(v,u)
+                  # Préserver aussi les observations trimestrielles complètement documentées.
+                  old=feed.get('net_debt',{}).get(issuer,{})
+                  if old.get('verified') is True and day(old.get('date')) and day(old.get('prior_date')) and old['prior_date']<old['date'] and source(old.get('url')) and all(number(old.get(k)) for k in ('current_mdh','prior_mdh')):
+                      for field,k in [('date','current_mdh'),('prior_date','prior_mdh')]:
+                          d=old[field]
+                          if d in dates and dates[d][0]!=old[k]:reject.add(d)
+                      if not reject.intersection((old['date'],old['prior_date'])) and old['date']>=root['period_end']:
+                          result[issuer]={**old,'prior_url':old.get('prior_url',old['url']),'unit':'M DH','scope':'consolidated','status':'verified'}
+                          continue
+                  d=root['period_end']
+                  if d in reject or d not in dates:continue
+                  v,u=dates[d]
+                  item=dict(date=d,current_mdh=v,url=u,verified=True,status='verified',scope='consolidated',unit='M DH')
+                  prior=str(int(d[:4])-1)+'-12-31'
+                  if prior in dates and prior not in reject:
+                      item.update(prior_date=prior,prior_mdh=dates[prior][0],prior_url=dates[prior][1])
+                  result[issuer]=item
+              feed['net_debt']=result
+              return feed
+
+          def c45_periods(feed,matched):
+              """Ne jamais déduire de droit favorable de la présence d'un justificatif."""
+              import datetime
+              for name,root in feed['analysis_restrictions'].items():
+                  e=matched.get(name,{}).get('eps_verification',{})
+                  d=e.get('period_end')
+                  if not isinstance(d,str) or not d.endswith('-12-31') or d>root['period_end']:continue
+                  try:
+                      if datetime.date.fromisoformat(d).isoformat()!=d:continue
+                  except ValueError:continue
+                  if any(r['period_end']==d for r in [root,*root['other_periods']]):continue
+                  # Projection historique minimale, jamais complète. Les verrous préexistants restent prioritaires.
+                  if valuation_bridge({name:{**root,'other_periods':[{'period_end':d,'blocked_indicators':[]}]}},{name:matched[name]}).get(name,{}).get('eps_verification'):
+                      root['other_periods'].append(dict(period_end=d,analysis_complete=False,favorable_recommendation_allowed=False,blocked_indicators=[],limitations=[],alerts=[]))
+              return feed
 
           def bridge(public, records, archive=None):
               feed={'export_schema':'portfolio-preview-1','restrictions_version':2,'analysis_restrictions':{},'checked_at':now,'sources':public['sources'],'publications':[],'corporate_reports':{},
@@ -4384,15 +4482,22 @@ jobs:
                       approved=(certify_semester_revenue if item.get('kind')=='revenue' else certify_semester_earnings)(item,(archive or {}).get(issuer,[]))
                       if approved: certified.setdefault(issuer,[]).append(approved)
               approved_path = Path('preuves-valorisation-verifiees.json')
-              approved, registry_status = load_valuation_registry(approved_path)
-              matched_approved = c38_match_reviewed_eps(approved, valuation_candidates_c37)
+              approved, registry_status = reviewed45,registry_state45
+              eligible={u:[c for c in rows if c.get('issuer') in owners.get(u,set()) and c.get('pdf_sha256')==observed_hashes.get(u,hashes.get(u))]
+                        for u,rows in valuation_candidates_c37.items() if u not in ambiguous and u not in valuation_failed_c45 and not retries.get(u,{}).get('failures')}
+              matched_approved = c38_match_reviewed_eps(approved,eligible)
               if matched_approved != approved: print('::warning::BPA non rapproché de la preuve extraite ; export bloqué')
+              for issuer, entry in matched_approved.items():
+                  d=(entry.get('eps_verification') or {}).get('period_end')
+                  if any((issuer,d,k) in d9_holds or (issuer,d,k) in prior_locks for k in ('eps','net_income','net_income_group')):
+                      entry.pop('eps_verification',None)
+              c45_periods(feed,matched_approved)
               feed['valuation_proofs'] = valuation_bridge(feed['analysis_restrictions'], matched_approved)
               print('Valorisation : registre', registry_status, '| émetteurs reçus', len(approved), '| émetteurs exportés', len(feed['valuation_proofs']))
               if registry_status != 'available': print('::warning::Registre de valorisation absent ou vide ; BPA/PER non alimentés')
-              return project_verified_observations(feed, {
+              return c45_debt_projection(project_verified_observations(feed, {
                   'net_debt':decidable_debts, 'positive_signals':decidable_signals,
-                  'bank_metrics':decidable_banking, 'fundamental_signals':certified})
+                  'bank_metrics':decidable_banking, 'fundamental_signals':certified}))
 
           ammc_discovery["additional_holds"]=[{"issuer":"AUTO HALL","period_end":"2025-12-31","scope":"consolidated","unit":"M DH","field":"operating_cash_flow","status":"disputed","evidence":[{"value":442.585,"page":59,"url":"https://www.ammc.ma/sites/default/files/Auto_Hall_RFA_2025_1.pdf"},{"value":431.248,"page":14,"url":"https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf"}]}]
           candidate=candidate_view(coverage,listed,reviewed,additional,corporate_reports,observations.get('bank_metrics',{}),hashes)
@@ -4725,14 +4830,62 @@ jobs:
                   periods={r['period_end']:r for r in [root,*root['other_periods']]}
                   e=entry.get('eps_verification'); q=entry.get('price_verification'); record={}
                   def common(p): return isinstance(p,dict) and p.get('issuer')==issuer and p.get('verified') is True and p.get('status')=='verified' and p.get('unit')=='DH/share' and number(p.get('value'))
-                  if common(e):
+                  if common(e) and isinstance(e.get('pdf_sha256'),str) and len(e['pdf_sha256'])==64 and all(ch in '0123456789abcdef' for ch in e['pdf_sha256']):
                       d=e.get('period_end'); r=periods.get(d) if isinstance(d,str) else None
-                      if r and day(d) and d.endswith('-12-31') and d<=root['period_end'] and e.get('period_start')==d[:4]+'-01-01' and not {'eps','net_income_group','net_income'} & set(r['blocked_indicators']) and e.get('scope')=='consolidated' and e.get('kind')=='basic_eps' and type(e.get('page')) is int and e['page']>0 and url(e.get('url'),{'www.ammc.ma','ammc.ma'}):
-                          record['eps_verification']={k:e[k] for k in ('issuer','verified','status','unit','value','period_end','period_start','scope','kind','page','url')}
+                      if r and day(d) and d.endswith('-12-31') and d<=root['period_end'] and e.get('period_start')==d[:4]+'-01-01' and not {'eps','net_income_group','net_income'} & set(r['blocked_indicators']) and e.get('scope')=='consolidated' and e.get('kind')=='basic_eps' and type(e.get('page')) is int and e['page']>0 and url(e.get('url'),{'www.ammc.ma','ammc.ma'}) and e['url'].lower().endswith('.pdf'):
+                          record['eps_verification']={k:e[k] for k in ('issuer','verified','status','unit','value','period_end','period_start','scope','kind','page','url','pdf_sha256')}
                   if common(q) and day(q.get('date')) and q['date']<=datetime.datetime.now(datetime.timezone.utc).date().isoformat() and q['value']>0 and url(q.get('url'),{'www.casablanca-bourse.com','casablanca-bourse.com'}):
                       record['price_verification']={k:q[k] for k in ('issuer','verified','status','unit','value','date','url')}
                   if record: out[issuer]=record
               return out
+
+          def c45_debt_projection(feed):
+              """Les comptes sont déjà filtrés par bridge et enrich_verified_reports."""
+              from datetime import date
+              from urllib.parse import urlsplit
+              import math
+              def day(d):
+                  try: return date.fromisoformat(d).isoformat()==d and d<=feed['checked_at'][:10]
+                  except (TypeError, ValueError): return False
+              def number(x): return type(x) in (float,int) and math.isfinite(x)
+              def source(s):
+                  try:
+                      u=urlsplit(s)
+                      return u.scheme=='https' and u.netloc in ('www.ammc.ma','ammc.ma','www.casablanca-bourse.com','casablanca-bourse.com') and u.path.lower().endswith('.pdf') and not u.query and not u.fragment
+                  except (ValueError,TypeError,AttributeError):return False
+              result={}
+              for issuer,root in feed['analysis_restrictions'].items():
+                  dates={}; reject=set()
+                  for r in [root,*root['other_periods']]:
+                      if 'net_debt' in r['blocked_indicators']:reject.add(r['period_end'])
+                  for r in feed['corporate_reports'].get(issuer,[]):
+                      d=r.get('period_end')
+                      if 'net_debt' not in r or not day(d) or d>root['period_end'] or r.get('scope')!='consolidated' or r.get('unit')!='M DH':continue
+                      v=r['net_debt']; u=r.get('url')
+                      if not number(v) or not source(u) or r.get('verified') is False or r.get('status','verified')!='verified' or r.get('field_verification_status',{}).get('net_debt','verified')!='verified' or any('net_debt' in r.get(k,[]) for k in ('unverified','disputed','extraction_conflicts')):
+                          reject.add(d);continue
+                      if d in dates and dates[d][0]!=v:reject.add(d)
+                      dates[d]=(v,u)
+                  # Préserver aussi les observations trimestrielles complètement documentées.
+                  old=feed.get('net_debt',{}).get(issuer,{})
+                  if old.get('verified') is True and day(old.get('date')) and day(old.get('prior_date')) and old['prior_date']<old['date'] and source(old.get('url')) and all(number(old.get(k)) for k in ('current_mdh','prior_mdh')):
+                      for field,k in [('date','current_mdh'),('prior_date','prior_mdh')]:
+                          d=old[field]
+                          if d in dates and dates[d][0]!=old[k]:reject.add(d)
+                      if not reject.intersection((old['date'],old['prior_date'])) and old['date']>=root['period_end']:
+                          result[issuer]={**old,'prior_url':old.get('prior_url',old['url']),'unit':'M DH','scope':'consolidated','status':'verified'}
+                          continue
+                  d=root['period_end']
+                  if d in reject or d not in dates:continue
+                  v,u=dates[d]
+                  item=dict(date=d,current_mdh=v,url=u,verified=True,status='verified',scope='consolidated',unit='M DH')
+                  prior=str(int(d[:4])-1)+'-12-31'
+                  if prior in dates and prior not in reject:
+                      item.update(prior_date=prior,prior_mdh=dates[prior][0],prior_url=dates[prior][1])
+                  result[issuer]=item
+              feed['net_debt']=result
+              return feed
+
 
           def validate(data):
               allowed_keys = {'export_schema','restrictions_version','analysis_restrictions','checked_at','sources','publications','corporate_reports','net_debt','positive_signals','bank_metrics','fundamental_signals','valuation_proofs'}
@@ -4761,6 +4914,7 @@ jobs:
               require(isinstance(data['corporate_reports'],dict) and set(data['corporate_reports'])<=set(rows), 'Rapports hors périmètre')
               require(isinstance(data['sources'],dict) and isinstance(data['publications'],list), 'Sources invalides')
               require(isinstance(data['valuation_proofs'],dict) and valuation_bridge(rows,data['valuation_proofs'])==data['valuation_proofs'], 'Justificatifs de valorisation invalides')
+              require(c45_debt_projection({**data,'net_debt':{k:v for k,v in data['net_debt'].items() if 'prior_mdh' in v}})['net_debt']==data['net_debt'],'Projection de dette incohérente')
               return timestamp
 
           if __name__ == '__main__':
@@ -4768,13 +4922,13 @@ jobs:
               data = json.loads(raw, parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
               validate(data)
               print('Flux public validé :',len(data['analysis_restrictions']),'émetteurs')
-              for key in ('net_debt','positive_signals','bank_metrics','fundamental_signals'):
+              for key in ('net_debt','positive_signals','bank_metrics','fundamental_signals','valuation_proofs'):
                   require(isinstance(data[key],dict) and set(data[key])<=set(data['analysis_restrictions']), 'Observations hors périmètre : '+key)
                   print(key, ':', len(data[key]), 'émetteurs exportés')
               if summary:=os.environ.get('GITHUB_STEP_SUMMARY'):
                   with open(summary,'a',encoding='utf8') as out:
                       out.write('\n## Observations vérifiées exportées\n\n')
-                      for key in ('net_debt','positive_signals','bank_metrics','fundamental_signals'):
+                      for key in ('net_debt','positive_signals','bank_metrics','fundamental_signals','valuation_proofs'):
                           out.write(f'- {key} : {len(data[key])} émetteurs\n')
               with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as out:
                   out.write('sha256='+hashlib.sha256(raw).hexdigest()+'\n')
@@ -4816,52 +4970,3 @@ jobs:
           if output["listed_issuer_registry"]["mode"] != "live":
               raise SystemExit("Cote officielle indisponible : dernier référentiel conservé")
           CHECK
-
-
-  publish_preview:
-    needs: publications
-    if: ${{ success() && inputs.publish_test_preview == true && github.ref == 'refs/heads/test-rc3-d11-8' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: test-rc3-d11-8
-      - uses: actions/download-artifact@v4
-        with:
-          name: couverture-v36-12
-          path: ${{ runner.temp }}/aziz-preview
-      - name: Publier uniquement le JSON validé sur le pilote
-        env:
-          EXPECTED_SHA: ${{ needs.publications.outputs.preview_sha256 }}
-          PREVIEW_DIR: ${{ runner.temp }}/aziz-preview
-        run: |
-          set -euo pipefail
-          python3 - <<'PUBLISH'
-          import datetime, hashlib, json, os
-          from pathlib import Path
-          src=Path(os.environ['PREVIEW_DIR'])/'apercu-portfolio.json'
-          raw=src.read_bytes()
-          if hashlib.sha256(raw).hexdigest()!=os.environ['EXPECTED_SHA']:
-              raise SystemExit('Empreinte incorrecte')
-          dest=Path('apercu-portfolio.json')
-          if dest.is_symlink(): raise SystemExit('Destination symbolique interdite')
-          new=json.loads(raw)
-          def stamp(d): return datetime.datetime.fromisoformat(d['checked_at'].replace('Z','+00:00'))
-          if not dest.is_file(): raise SystemExit('Flux pilote initial absent')
-          old=json.loads(dest.read_bytes())
-          if stamp(new)<=stamp(old): raise SystemExit('Flux non plus récent ; conservation du précédent')
-          if not set(old['analysis_restrictions'])<=set(new['analysis_restrictions']):
-              raise SystemExit('Régression du périmètre des restrictions')
-          if any(r.get('favorable_recommendation_allowed') for root in new['analysis_restrictions'].values() for r in [root,*root['other_periods']]):
-              raise SystemExit('Autorisation favorable interdite pendant le pilote')
-          dest.write_bytes(raw)
-          PUBLISH
-          git add -- apercu-portfolio.json
-          if git diff --cached --quiet; then exit 0; fi
-          test "$(git diff --cached --name-only)" = apercu-portfolio.json
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Actualiser le flux financier pilote Aziz'
-          git push origin HEAD:refs/heads/test-rc3-d11-8
