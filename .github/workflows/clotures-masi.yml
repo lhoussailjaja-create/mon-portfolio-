@@ -18,6 +18,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Tester API historique officielle sans publication
+        run: |
+          python3 - <<'PY'
+          import json, ssl
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode
+          base = "https://www.casablanca-bourse.com/api/proxy/fr/api/bourse_data/instrument_history"
+          for day in ("2026-12-04", "2026-12-07"):
+              params = {
+                  "fields[instrument_history]": "symbol,created,field_seance_date,closingPrice",
+                  "include": "symbol",
+                  "filter[date][condition][path]": "field_seance_date",
+                  "filter[date][condition][operator]": "=",
+                  "filter[date][condition][value]": day,
+                  "filter[published]": "1",
+                  "page[limit]": "100"
+              }
+              try:
+                  with urlopen(Request(base+"?"+urlencode(params), headers={"User-Agent":"Mozilla/5.0", "Accept":"application/json"}), timeout=30) as r:
+                      raw=r.read(4_000_000)
+                      print(day, "HTTP", r.status, "Content-Type", r.headers.get("Content-Type"))
+                      data=json.loads(raw)
+                      rows=data.get("data", [])
+                      print(day, "rows", len(rows), "pagination", bool(data.get("links",{}).get("next")))
+                      print(day, "sample", json.dumps(rows[:2], ensure_ascii=False)[:3000])
+              except Exception as e:
+                  print(f"::warning::{day}: API non validée: {e}")
+          PY
       - name: Lire les bulletins officiels
         run: |
           sudo apt-get update -qq
