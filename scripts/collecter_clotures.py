@@ -7,7 +7,8 @@ import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
+from html.parser import HTMLParser
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -110,33 +111,98 @@ def read_archive(path):
     return json.loads(path.read_text()) if path.exists() else {}
 
 
+
+OFFICIAL_HOSTS = {"www.casablanca-bourse.com", "casablanca-bourse.com", "media.casablanca-bourse.com"}
+LIST_URL = "https://www.casablanca-bourse.com/market-data/bulletins-de-la-cote"
+
+class BulletinLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+def official_url(url):
+    parts = urlsplit(url)
+    return parts.scheme == "https" and parts.hostname in OFFICIAL_HOSTS and not parts.username and not parts.password
+
+def fetch_official(url, context, limit):
+    if not official_url(url):
+        raise ValueError("URL non officielle")
+    with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0 Mon-Portfolio"}), timeout=20, context=context) as response:
+        if not official_url(response.geturl()):
+            raise ValueError("Redirection non officielle")
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("Document trop volumineux")
+    return data
+
+def discover_links(context):
+    try:
+        parser = BulletinLinks()
+        parser.feed(fetch_official(LIST_URL, context, 4_000_000).decode("utf-8", errors="replace"))
+        return list(dict.fromkeys(urljoin(LIST_URL, href) for href in parser.links
+                                  if official_url(urljoin(LIST_URL, href))))
+    except (OSError, ValueError) as error:
+        print(f"::warning::Liste officielle inaccessible: {error}")
+        return []
+
+def recover_session(day, context, links):
+    suffix = f"/sites/default/files/bulletins/{day:%Y-%m}/fr/BCFR_{day:%Y%m%d}.pdf"
+    candidates = [f"https://{host}{suffix}" for host in ("www.casablanca-bourse.com", "media.casablanca-bourse.com")]
+    tokens = (day.strftime("%Y%m%d"), day.strftime("%Y-%m-%d"), day.strftime("%d-%m-%Y"))
+    candidates.extend(url for url in links if ".pdf" in url.lower() and any(token in url for token in tokens))
+    for url in dict.fromkeys(candidates):
+        try:
+            pdf = fetch_official(url, context, 12_000_000)
+            if not pdf.startswith(b"%PDF-"):
+                raise ValueError("Document non PDF")
+            document = subprocess.run(["pdftotext", "-layout", "-", "-"], input=pdf,
+                                      capture_output=True, check=True, timeout=30).stdout.decode()
+            close, stocks = parse_bulletin(document, day)
+            print(f"{day}: source validée {url}, {len(stocks)} cours")
+            return close, stocks
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"{day}: source rejetée {url}: {error}")
+    return None
+
+
 def main():
     closes = read_archive(MASI_FILE)
     stock_sessions = read_archive(STOCKS_FILE)
     today = datetime.now(ZoneInfo("Africa/Casablanca")).date()
     context = verified_bourse_context()
+    links = discover_links(context)
+    missing = []
+    recovered = 0
     for offset in reversed(range(10)):
         day = today - timedelta(days=offset)
         key = day.isoformat()
         if day.weekday() >= 5 or (key in closes and key in stock_sessions):
             continue
-        url = f"https://www.casablanca-bourse.com/sites/default/files/bulletins/{day:%Y-%m}/fr/BCFR_{day:%Y%m%d}.pdf"
-        try:
-            with urlopen(Request(url, headers={"User-Agent": "Mon-Portfolio-MASI/1.0"}), timeout=20, context=context) as response:
-                pdf = response.read(12_000_000)
-        except HTTPError as error:
-            if error.code in (404, 410):
-                print(f"{key}: bulletin absent")
-                continue
-            raise
-        if not pdf.startswith(b"%PDF-"):
-            raise ValueError(f"{key}: le bulletin obtenu ne contient pas de PDF")
-        document = subprocess.run(["pdftotext", "-layout", "-", "-"], input=pdf,
-                                  capture_output=True, check=True).stdout.decode()
-        close, stocks = parse_bulletin(document, day)
+        result = recover_session(day, context, links)
+        if result is None:
+            missing.append(key)
+            print(f"::warning::{key}: aucune clôture vérifiée; historique conservé")
+            continue
+        close, stocks = result
+        if key in closes and closes[key] != close:
+            missing.append(key)
+            print(f"::warning::{key}: divergence MASI; historique conservé")
+            continue
+        if key in stock_sessions and stock_sessions[key] != stocks:
+            missing.append(key)
+            print(f"::warning::{key}: divergence actions; historique conservé")
+            continue
         closes[key] = close
         stock_sessions[key] = stocks
-        print(f"{key}: MASI et {len(stocks)} cours")
+        recovered += 1
+    print(f"Bilan: {recovered} séance(s) récupérée(s); {len(missing)} non vérifiée(s)")
+    if missing:
+        print("::warning::Séances non vérifiées (jours fériés possibles): " + ", ".join(missing))
     archives = {MASI_FILE: closes, STOCKS_FILE: stock_sessions}
     for path, data in archives.items():
         path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
