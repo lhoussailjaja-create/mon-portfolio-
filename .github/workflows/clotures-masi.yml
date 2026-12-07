@@ -22,25 +22,35 @@ jobs:
         run: |
           export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
           python3 - <<'PY'
-          import json, ssl, sys
+          import json, ssl, sys, subprocess, tempfile
+          from pathlib import Path
           sys.path.insert(0, "scripts")
           from collecter_clotures import verified_bourse_context
           context = verified_bourse_context()
           from urllib.request import Request, urlopen
           from urllib.parse import urlencode
           base = "https://www.casablanca-bourse.com/api/proxy/fr/api/bourse_data/instrument_history"
+          with tempfile.TemporaryDirectory() as tmp:
+              ca = Path(tmp) / "ca.pem"
+              ca.write_text("".join(ssl.DER_cert_to_PEM_cert(cert) for cert in context.get_ca_certs(binary_form=True)))
+              for url in ("https://www.casablanca-bourse.com/", base):
+                  result = subprocess.run(["curl", "--http1.1", "--cacert", str(ca), "--max-time", "20", "-sS", "-o", "/dev/null", "-w", "%{http_code}", url], capture_output=True, text=True)
+                  print("Diagnostic HTTP", url, result.returncode, result.stdout, result.stderr[:300])
           for day in ("2026-12-04", "2026-12-07"):
               params = {
-                  "fields[instrument_history]": "symbol,created,field_seance_date,closingPrice",
+                  "fields[instrument_history]": "symbol,created,closingPrice",
                   "include": "symbol",
                   "filter[date][condition][path]": "field_seance_date",
                   "filter[date][condition][operator]": "=",
                   "filter[date][condition][value]": day,
                   "filter[published]": "1",
-                  "page[limit]": "100"
+                  "page[limit]": "50",
+                  "filter[instrument-history-class][condition][path]": "symbol.codeClasse.field_code",
+                  "filter[instrument-history-class][condition][value]": "1",
+                  "filter[instrument-history-class][condition][operator]": "="
               }
               try:
-                  with urlopen(Request(base+"?"+urlencode(params), headers={"User-Agent":"Mozilla/5.0", "Accept":"application/json"}), timeout=30, context=context) as r:
+                  with urlopen(Request(base+"?"+urlencode(params), headers={"User-Agent":"Mozilla/5.0", "Accept":"application/vnd.api+json", "Referer":"https://www.casablanca-bourse.com/"}), timeout=30, context=context) as r:
                       raw=r.read(4_000_000)
                       print(day, "HTTP", r.status, "Content-Type", r.headers.get("Content-Type"))
                       data=json.loads(raw)
