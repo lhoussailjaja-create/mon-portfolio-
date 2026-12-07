@@ -296,7 +296,68 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #peaFundQuoteDetails th,#peaFundQuoteDetails td{padding:8px;vertical-align:top}
 #peaFundQuoteDetails th:first-child{position:sticky;left:0;white-space:normal;width:112px;background:var(--panel2);text-align:left}
 #peaFundQuoteDetails small{display:block;color:var(--muted);font-weight:400}
-</style></head>
+</style><style id="css119">
+#analysisDiagnostic .d119-card{margin:14px 0;padding:12px;border:1px solid #35636b;border-radius:14px}
+#analysisDiagnostic .d119-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:10px}
+#analysisDiagnostic .d119-box{padding:12px;background:#102837;border-radius:10px;line-height:1.55;color:#e8f3fa;font-size:14px;overflow-wrap:anywhere}
+#analysisDiagnostic .d119-box>b,#analysisDiagnostic .d119-card h3{color:#62e1d0}
+#analysisDiagnostic .d119-box ul{padding-left:17px;margin:5px 0}
+#analysisDiagnostic .d119-red{color:#ff858b!important;font-weight:650;white-space:normal;margin:5px 0}
+#analysisDiagnostic .d119-red :is(small,b){color:inherit}
+#analysisDiagnostic :is(.d119-box,.d119-record,.d119-red) a{color:#89d8ff;text-decoration:underline}
+#analysisDiagnostic .d119-record,#diagnosticTable td:nth-child(n+5),#diagTrading td:last-child{white-space:normal;min-width:210px;line-height:1.5;text-align:left}
+#analysisDiagnostic .d119-record div{margin:6px 0}
+</style>
+<style id="aziz-a3-tables">
+#analyse .tablewrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+#analyse table{font-size:12px;line-height:1.4;border-collapse:separate;border-spacing:0}
+#analyse table th,#analyse table td{padding:8px 10px;white-space:normal;overflow-wrap:break-word;vertical-align:top;text-align:center;border-bottom:1px solid #28434e;border-right:1px solid #203741}
+#analyse table th{background:#183541;color:#e3f5f8;font-weight:700;vertical-align:middle}
+#analyse table td{color:#f5f7fa;font-variant-numeric:tabular-nums}
+#analyse table tbody tr:nth-child(even) td{background:#142430}
+#analyse table tbody tr:nth-child(odd) td{background:#101e29}
+#analyse table tbody td:first-child:not([colspan]){color:#55e0d2;font-weight:750;text-align:left;min-width:125px;max-width:165px}
+#analyse table td small{display:block;font-size:11px;line-height:1.4;margin-top:4px;color:#b6c8d2}
+#analyse table td .a3-missing,#analyse table td.a3-negative,#analyse table td .negative,#analyse table td .d119-red{color:#ff858b!important;font-weight:650}
+#analyse table td .a3-cause{display:block;color:#f5ae58!important;font-size:11px;font-weight:400;line-height:1.4;margin-top:4px;text-align:left}
+#analyse table td .a3-na{color:#9aaab5;font-weight:400}
+#analyse table td .a3-indicative{color:#f5ae58!important}
+#analyse #diagFundamentalTable{width:100%;min-width:0;table-layout:auto}
+#analyse #diagFundamentalTable th:not(:first-child),#analyse #diagFundamentalTable td:not(:first-child){min-width:110px;max-width:175px}
+#analyse #diagFundamentalTable th:last-child,#analyse #diagFundamentalTable td:last-child{min-width:205px;max-width:280px;text-align:left}
+#analyse #diagFundamentalTable th:first-child,#analyse #diagFundamentalTable td:first-child{position:sticky;left:0;z-index:2;background:#172f3b;box-shadow:2px 0 4px #0005}
+#analyse #diagFundamentalTable th:first-child{z-index:3;background:#204553}
+#analyse #diagnosticTable td:nth-child(n+5),#analyse #diagTrading td:last-child{min-width:150px;max-width:255px;text-align:left;line-height:1.4}
+#analyse .analysis-cause,#analyse .analysis-summary-decision{text-align:left}
+#analyse .d119-record{min-width:0!important;line-height:1.4!important;margin:5px 0}
+#analyse .d119-record summary,#analyse .a3-alerts summary{cursor:pointer;color:#a9dce1;font-size:11px;font-weight:650}
+#analyse .a3-alerts{margin-top:5px}
+#analyse .d119-red{margin:4px 0;line-height:1.4}
+@media(max-width:600px){#analyse table th,#analyse table td{padding:7px 8px}#analyse #diagFundamentalTable th:first-child,#analyse #diagFundamentalTable td:first-child{min-width:110px;max-width:125px}}
+@media print{#analyse table td,#analyse table th{background:#fff!important;color:#111!important}#analyse table td .a3-missing,#analyse table td .d119-red{color:#b00020!important}#analyse table td .a3-cause{color:#8a4800!important}}
+</style>
+<style id="aziz-a4-compact">
+#analyse table th,#analyse table td{padding:7px 10px;line-height:1.35;height:auto}
+#analyse #diagFundamentalTable th:not(:first-child),#analyse #diagFundamentalTable td:not(:first-child){min-width:125px;max-width:220px}
+#analyse #diagFundamentalTable th:nth-child(5),#analyse #diagFundamentalTable td:nth-child(5),#analyse #diagFundamentalTable th:nth-child(6),#analyse #diagFundamentalTable td:nth-child(6){min-width:170px;max-width:220px}
+#analyse #diagFundamentalTable th:last-child,#analyse #diagFundamentalTable td:last-child{min-width:265px;max-width:340px}
+#analyse #diagFundamentalTable th{ text-align:center }
+#analyse .a4-alert-details{margin:4px 0;padding:0;border:0;background:none;min-width:0}
+#analyse .a4-alert-details summary{cursor:pointer;color:#ff858b!important;font-size:11px;line-height:1.35;font-weight:650;white-space:normal;text-align:left;padding:2px 0}
+#analyse .a4-alert-details .d119-red{margin:5px 0;font-size:11px}
+#analyse .a4-alert-details small{margin-top:3px}
+#analyse #diagFundamentalTable .d119-record{margin:4px 0;padding:0;background:none;border:0}
+#analyse #diagFundamentalTable td .a3-cause{line-height:1.35;margin-top:3px}
+</style>
+<style id="aziz-a5-watch">
+#analyse #diagFundamentalTable th:last-child,#analyse #diagFundamentalTable td:last-child{min-width:108px;max-width:130px;text-align:center;white-space:normal}
+#analyse .a5-watch{margin:0;padding:0;border:0;background:none;min-width:0}
+#analyse .a5-watch>summary{cursor:pointer;color:#55e0d2;font-weight:700;font-size:12px;white-space:normal;padding:4px 0}
+#analyse .a5-watch>summary.a5-watch-alert{color:#ff858b!important}
+#analyse #diagFundamentalTable td:last-child:has(.a5-watch[open]){min-width:270px;max-width:340px;text-align:left}
+#analyse .a5-watch-body{white-space:normal;overflow-wrap:anywhere;text-align:left;margin-top:8px;line-height:1.45}
+</style>
+</head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="pill">PEA</span></div></header>
 <h2 class="dashboard-title">TABLEAU DE BORD</h2>
@@ -500,16 +561,16 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés. « Partiel » indique un calcul sur les montants connus. Un tiret signale une donnée indisponible ou sans objet.</p>
 </details></section>
 <section class="page" id="analyse">
- <div class="pagehead"><div><h2>Analyse</h2><p id="analysisDate"></p></div></div>
+ <div class="pagehead"><div><h2>Analyse</h2><p id="analysisDate"></p></div><button class="btn" type="button" onclick="document.querySelectorAll('#analyse details[open]').forEach(d=>d.open=false);go('accueil')">Fermer l'analyse</button></div>
  <details class="card div-disclosure analysis-disclosure" id="analysisDiagnostic">
   <summary>Diagnostic</summary>
   <details class="card"><summary>Diagnostic des actions</summary>
-<details class="card"><summary>Analyse fondamentale</summary><div class="actions"><button class="btn" type="button" onclick="refreshFundamentalDiagnostic(this)">Actualiser les données fondamentales</button></div><p class="small" id="diagFundamentalStatus"></p><div class="tablewrap"><table id="diagFundamentalTable" class="analysis-pea-table"><thead><tr><th>Action</th><th>PER recalculé</th><th>PER sectoriel (médiane)</th><th>BPA</th><th>Croissance CA / PNB</th><th>Croissance bénéfice</th><th>Dette nette</th><th>Variation dette</th><th>Solvabilité</th><th>Coût du risque</th><th>Dividendes recensés sur 12 mois / rendement indicatif</th><th>Marge EBITDA</th><th>Marge opérationnelle</th><th>Marge nette</th><th>Cash-flow opérationnel</th><th>Free cash-flow</th><th>Dette nette / Capitaux propres</th><th>Couverture des investissements</th><th>Points importants à surveiller</th></tr></thead><tbody id="diagFundamental"></tbody></table></div></details><details class="card"><summary>Analyse boursière</summary><div class="tablewrap"><table class="analysis-pea-table"><thead><tr><th>Action</th><th>Cours</th><th>Date source</th><th>Volume séance</th><th>Volatilité</th><th>Performance / MASI</th></tr></thead><tbody id="diagTrading"></tbody></table></div></details><details class="card"><summary>Analyse du risque</summary>
+<details class="card"><summary>Analyse fondamentale</summary><div class="actions"><button class="btn" type="button" onclick="refreshFundamentalDiagnostic(this)">Actualiser les données fondamentales</button></div><p class="small" id="diagFundamentalStatus"></p><div class="tablewrap"><table id="diagFundamentalTable" class="analysis-pea-table"><thead><tr><th>Action</th><th>PER recalculé</th><th>PER sectoriel (médiane)</th><th>BPA</th><th>Croissance CA / PNB</th><th>Croissance bénéfice</th><th>Dette nette</th><th>Variation dette</th><th>Solvabilité</th><th>Coût du risque</th><th title="Dividendes recensés sur 12 mois / rendement indicatif">Dividendes 12 mois<br>Rendement indicatif</th><th>Marge EBITDA</th><th>Marge opérationnelle</th><th>Marge nette</th><th>Cash-flow opérationnel</th><th>Free cash-flow</th><th>Dette nette / Capitaux propres</th><th>Couverture des investissements</th><th>Points à<br>surveiller</th></tr></thead><tbody id="diagFundamental"></tbody></table></div></details><details class="card"><summary>Analyse boursière</summary><div class="tablewrap"><table class="analysis-pea-table"><thead><tr><th>Action</th><th>Cours</th><th>Date source</th><th>Volume séance</th><th>Volatilité</th><th>Performance / MASI</th></tr></thead><tbody id="diagTrading"></tbody></table></div></details><details class="card"><summary>Analyse du risque</summary>
   <div class="actions">
    <button type="button" class="btn" aria-controls="diagnosticTable" aria-expanded="false" onclick="const table=document.getElementById('diagnosticTable');const shown=table.classList.toggle('show-diagnostic-causes');this.setAttribute('aria-expanded',String(shown));this.textContent=shown?'Masquer les causes':'Afficher les causes'">Afficher les causes</button>
   </div>
-  <div class="tablewrap"><table id="diagnosticTable" class="analysis-pea-table"><thead><tr><th>Valeur</th><th>G/P DH</th><th>G/P %</th><th>Poids</th><th>Avis</th><th scope="col" class="analysis-cause">Cause du mouvement</th></tr></thead><tbody id="analysisLossRows"></tbody></table></div>
-</details><details class="card"><summary>Synthèse du diagnostic</summary><div class="tablewrap"><table class="analysis-pea-table"><thead><tr><th>Action</th><th>Constat et points à vérifier</th></tr></thead><tbody id="diagConclusion"></tbody></table></div></details>
+  <div class="tablewrap"><table id="diagnosticTable" class="analysis-pea-table"><thead><tr><th>Valeur</th><th>G/P DH</th><th>G/P %</th><th>Poids</th><th>Risque financier</th><th>Risque boursier</th><th>Concentration</th><th>Avis favorable</th><th scope="col" class="analysis-cause">Événements et causalité</th></tr></thead><tbody id="analysisLossRows"></tbody></table></div>
+</details><details class="card"><summary>Synthèse du diagnostic</summary><div id="diagConclusion"></div></details>
   </details>
   <details class="card"><summary>Diagnostic des OPCVM</summary>
   <div class="actions">
@@ -553,16 +614,16 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
    <label class="market-review-slider small">Défilement horizontal
     <input type="range" min="0" max="1000" value="0" id="marketReviewScroll" aria-controls="marketReviewTable" oninput="const table=document.getElementById('marketReviewTable');table.scrollLeft=(table.scrollWidth-table.clientWidth)*this.value/1000">
    </label>
-   <div class="tablewrap" id="marketReviewTable" onscroll="const width=this.scrollWidth-this.clientWidth;document.getElementById('marketReviewScroll').value=width>0?Math.round(1000*this.scrollLeft/width):0"><table><thead><tr><th>Action / Cours</th><th>PER</th><th>Point favorable</th><th>BPA publié</th><th>BPA hors exceptionnels</th><th>Prix d’entrée prudent</th><th>Volume de la séance</th><th>Volume moyen sur plusieurs séances</th><th>Dette nette</th><th>Variation de la dette</th><th>Dette nette / EBITDA</th><th>Coût du risque</th><th>Solvabilité</th><th>Marge opérationnelle</th><th>Flux de trésorerie opérationnels</th><th>Impact PEA</th><th>Statut</th></tr></thead><tbody id="marketReviewRows"></tbody></table></div>
+   <div class="tablewrap" id="marketReviewTable" onscroll="const width=this.scrollWidth-this.clientWidth;document.getElementById('marketReviewScroll').value=width>0?Math.round(1000*this.scrollLeft/width):0"><table><thead><tr><th>Action / Cours</th><th>PER</th><th>Publication officielle récente (fait)</th><th>BPA publié</th><th>BPA hors exceptionnels</th><th>Prix d’entrée prudent</th><th>Volume de la séance</th><th>Volume moyen sur plusieurs séances</th><th>Dette nette</th><th>Variation de la dette</th><th>Dette nette / EBITDA</th><th>Coût du risque</th><th>Solvabilité</th><th>Marge opérationnelle</th><th>Flux de trésorerie opérationnels</th><th>Impact PEA</th><th>Statut</th></tr></thead><tbody id="marketReviewRows"></tbody></table></div>
   </div>
   <h3>Détail du marché</h3>
-  <p class="small">Le score du tableau détaillé sert au repérage. Le statut de la synthèse tient compte des vérifications encore nécessaires avant un achat.</p>
+  <p class="small">Le score du tableau détaillé sert au repérage, uniquement lorsque les restrictions financières confirment une analyse complète et une autorisation explicite. Une publication positive reste un fait, pas une recommandation.</p>
   <div class="tablewrap"><table><thead><tr><th>Valeur / Secteur</th><th>Cours / Séance</th><th>Var. 1M</th><th>Résultats annuels / PER</th><th>Liquidité</th><th>Dette nette</th><th>Var. dette nette</th><th>Poids après +1</th><th>Score</th><th>Motif / Source</th></tr></thead><tbody id="analysisMarketRows"></tbody></table></div>
   <p class="small">Score sur 100 · 50 points pour le PER sectoriel, 30 pour les publications positives des 30 derniers jours, 10 pour le bénéfice annuel et 10 pour la liquidité. Les titres au PER inférieur à la médiane du secteur et avec un signal officiel récent passent en tête. Vérifier l’éligibilité PEA et la dette avant un achat. <a href="https://www.casablanca-bourse.com/en/marches-produits/actions" target="_blank" rel="noopener noreferrer" class="analysis-bvc-link">Bourse de Casablanca ↗</a></p>
  </details>
  <details style="display:none" class="card div-disclosure analysis-disclosure">
   <summary>Décision</summary>
-  <p class="small" id="analysisFeedStatus" role="status"></p><div id="analysisDecisions"></div>
+  <p class="small" id="financialRestrictionsStatusD11" role="status">Restrictions financières D10 : en attente.</p><p class="small" id="analysisFeedStatus" role="status"></p><div id="analysisDecisions"></div>
   <h3>Résumé</h3>
   <div class="tablewrap"><table class="analysis-summary-table"><thead><tr><th scope="col">Action</th><th scope="col">Perte / gain latent</th><th scope="col">Décision</th></tr></thead><tbody id="analysisSummaryRows"></tbody></table></div>
  </details>
@@ -3462,7 +3523,7 @@ function marketScores(rows,date){
  const valid=row=>row.year===year-1&&row.per>0;
  const volume=rows.filter(row=>Number.isFinite(row.volume)).map(row=>row.volume);
  const sectorPers=new Map();
- for(const row of rows.filter(valid)){
+ for(const row of rows.filter(row=>valid(row)&&marketOpportunityGateD115(row).allowed)){
   if(!row.sector)continue;
   const peers=sectorPers.get(row.sector)||[];
   peers.push(row.per);
@@ -3472,6 +3533,9 @@ function marketScores(rows,date){
  if(volume.length<2)return scores;
  for(const row of rows){
   const peers=(sectorPers.get(row.sector)||[]).sort((a,b)=>a-b);
+  // D11.5 : aucun score ou classement favorable sans restriction courante
+  // explicitement complète et autorisée, et sans blocage de l'exercice scoré.
+  if(!marketOpportunityGateD115(row).allowed)continue;
   if(!valid(row)||row.volume<=0||!Number.isFinite(row.volume)||peers.length<2)continue;
   const middle=Math.floor(peers.length/2);
   const median=peers.length%2?peers[middle]:(peers[middle-1]+peers[middle])/2;
@@ -3499,11 +3563,12 @@ function marketHoldingInfo(row,metrics){
 function renderMarketReview(rows,date,query,stale,metrics){
  const filter=document.getElementById('marketReviewFilter').value;
  const candidates=rows.filter(row=>!query||quoteKey([row.name,row.symbol,row.sector].join(' ')).includes(query))
-  .map(row=>({row,signal:stale?null:marketRecentSignal(row.name)}))
-  .sort((a,b)=>Number(Boolean(b.signal))-Number(Boolean(a.signal))||a.row.name.localeCompare(b.row.name,'fr'));
- const shown=candidates.filter(({signal})=>filter==='all'||filter===(signal?'review':'missing'));
- document.getElementById('marketReviewStatus').textContent='Aucune priorité confirmée · '+shown.length+' sur '+rows.length+' actions affichées. Une estimation prudente, la liquidité sur plusieurs séances et les limites du PEA restent à valider.';
- document.getElementById('marketReviewRows').innerHTML=shown.map(({row,signal})=>{
+  .map(row=>({row,signal:stale?null:marketRecentSignal(row.name),gate:marketOpportunityGateD115(row)}))
+  .sort((a,b)=>Number(b.gate.allowed)-Number(a.gate.allowed)||Number(Boolean(b.signal))-Number(Boolean(a.signal))||a.row.name.localeCompare(b.row.name,'fr'));
+ const shown=candidates.filter(({signal,gate})=>filter==='all'||(filter==='review'&&gate.allowed&&Boolean(signal))||(filter==='missing'&&(!signal||!gate.allowed)));
+ const suspended=candidates.filter(({gate})=>!gate.allowed).length;
+ document.getElementById('marketReviewStatus').textContent=shown.length+' sur '+rows.length+' actions affichées · '+suspended+' opportunité(s) suspendue(s). Une publication positive reste un fait à examiner, pas une recommandation.';
+ document.getElementById('marketReviewRows').innerHTML=shown.map(({row,signal,gate})=>{
   const {weight}=marketHoldingInfo(row,metrics);
   const label=signal?(signal.kind==='earnings'?'Bénéfice':'Chiffre d’affaires')+' : +'+fmt(signal.percent,1)+' % · '+formatPositionDate(signal.published_on):'—';
   const source=signal?marketLinkedText(signal.url,/^https:\/\/www\.ammc\.ma\/sites\/default\/files\//,label):label;
@@ -3516,7 +3581,7 @@ function renderMarketReview(rows,date,query,stale,metrics){
   const cash=row.price>0&&Number.isFinite(metrics.cash)?(row.price<=metrics.cash?'Dans les espèces disponibles':'Au-dessus des espèces disponibles'):'Budget à vérifier';
   return `<tr><th scope="row">${esc(row.name)}<br><small>${row.price>0?fmt(row.price)+' DH · '+formatPositionDate(date):'Cours indisponible'}</small></th>
    <td>${row.per>0?withDate(fmt(row.per,1)+'×'+(marketScan.ratios_available?'':' (cache)'),row.year):'—'}</td>
-   <td>${source}</td>
+   <td>${source}${!gate.allowed?'<br><small>Signal factuel uniquement ; opportunité non validée.</small>':''}</td>
    <td>${bpa}</td>
    <td>${metric(figure(row.adjusted_eps,'DH'))}</td>
    <td>${metric(figure(row.prudent_entry_price,'DH'))}</td>
@@ -3530,7 +3595,7 @@ function renderMarketReview(rows,date,query,stale,metrics){
    <td>${metric(figure(row.operating_margin,'%'))}</td>
    <td>${metric(figure(row.operating_cash_flow,'M DH'))}</td>
    <td>${cash}<br><small>Poids après +1 : ${weight===null?'—':fmt(weight,1)+' %'}<br>Éligibilité et limite de poids à vérifier</small></td>
-   <td><span class="market-review-status${signal?' review':''}">${signal?'À approfondir':'Données à compléter'}</span></td></tr>`;
+   <td><span class="market-review-status${!gate.allowed?' suspended':signal?' review':''}"${!gate.allowed?' style="color:#ff6471"':''}>${!gate.allowed?esc(gate.reason):signal?'À approfondir':'Données à compléter'}</span></td></tr>`;
  }).join('')||'<tr><td colspan="17" class="empty">Aucune action pour ce filtre.</td></tr>';
 }
 function renderMarketOpportunities(metrics=portfolioMetrics()){
@@ -3554,7 +3619,9 @@ function renderMarketOpportunities(metrics=portfolioMetrics()){
   return (!query||searchable.includes(query))&&(view!=='ranked'||scores.has(row.symbol))&&
    (view!=='priority'||scores.get(row.symbol)?.priority)&&(view!=='cash'||(row.price>0&&row.price<=metrics.cash));
  }).sort((a,b)=>Number(Boolean(scores.get(b.symbol)?.priority))-Number(Boolean(scores.get(a.symbol)?.priority))||(scores.get(b.symbol)?.score??-1)-(scores.get(a.symbol)?.score??-1)||(b.volume??-1)-(a.volume??-1)||a.name.localeCompare(b.name,'fr'));
- status.textContent=rows.length+' actions recensées · '+scores.size+' classées · Séance du '+formatPositionDate(date)+
+ const marketGates=rows.map(row=>marketOpportunityGateD115(row));
+ const suspendedCount=marketGates.filter(gate=>!gate.allowed).length;
+ status.textContent=rows.length+' actions recensées · '+scores.size+' scores évaluables · '+suspendedCount+' opportunités suspendues · Séance du '+formatPositionDate(date)+
   (stale?' · Données de séance anciennes.':'')+
   (!marketScan.ratios_available?(marketScan.ratios_checked_on?' · Ratios en cache du '+formatPositionDate(marketScan.ratios_checked_on)+'.':' · Ratios indisponibles.'):'')+
   (displayed.length===rows.length?'':' · '+displayed.length+' affichées');
@@ -3562,16 +3629,22 @@ function renderMarketOpportunities(metrics=portfolioMetrics()){
   const key=quoteKey(row.name);
   const {holdings,weight}=marketHoldingInfo(row,metrics);
   const debt=analysisDebtFor(key);
+  const gate=marketOpportunityGateD115(row);
   const evaluation=scores.get(row.symbol);
   const score=evaluation?.score;
   const signal=marketRecentSignal(row.name);
-  const reason=stale?'Séance à actualiser.':!row.price?'Cours de séance indisponible.':row.volume===0?'Aucun échange sur la séance.':
+  const reason=!gate.allowed?gate.reason:stale?'Séance à actualiser.':!row.price?'Cours de séance indisponible.':row.volume===0?'Aucun échange sur la séance.':
    score===undefined?'Comparables ou données financières insuffisants.':weight>=20?'Poids après achat ≥ 20 %.':row.price>metrics.cash?'Au-dessus des espèces disponibles.':'À examiner.';
   const quoteLink=marketLinkedText(row.quote_url,/^https:\/\/www\.yuna\.ma\/bourse(?:\/[a-z0-9-]+)?$/,'Cours');
   const signalLabel=signal?(signal.kind==='earnings'?'Bénéfice':'Chiffre d’affaires')+' : +'+fmt(signal.percent,1)+' %'+(signal.period?' · '+signal.period:'')+' · '+formatPositionDate(signal.published_on):'';
   const news=signal?marketLinkedText(signal.url,/^https:\/\/www\.ammc\.ma\/sites\/default\/files\//,signalLabel):'Aucun signal positif récent repéré.';
-  const valuation=evaluation?'PER médian du secteur : '+fmt(evaluation.median,1)+'×':'';
+  const valuation=evaluation&&gate.allowed?'PER médian du secteur : '+fmt(evaluation.median,1)+'×':'';
   const ratioLink=marketLinkedText(row.ratio_url,/^https:\/\/casabourse\.ma\/(?:entreprise\/[a-z0-9-]+|screener)\/$/,'Ratios');
+  const restrictionAlerts=(gate.current?.alerts||[]).map(alert=>{
+   const refs=(alert.inputs||[]).map(input=>input?.url).filter(url=>/^https:\/\/(?:www\.ammc\.ma\/sites\/default\/files\/|www\.casablanca-bourse\.com\/)/.test(url||''));
+   const links=[...new Set(refs)].map(url=>'<a class="analysis-bvc-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Source officielle ↗</a>').join(' · ');
+   return '<div class="negative" style="white-space:normal;font-weight:650">⚠ '+esc(alert.title||'Alerte financière')+(alert.detail?' · '+esc(alert.detail):'')+(links?' · '+links:'')+'</div>';
+  }).join('');
   return `<tr>
    <td>${esc(row.name)}<br><span class="small">${esc(row.symbol)} · ${esc(row.sector||'Secteur indisponible')}${holdings.length?' · En PEA':''}</span></td>
    <td>${row.price>0?fmt(row.price)+' DH<br><small>'+formatPositionDate(date)+'</small>':'—'}</td>
@@ -3580,7 +3653,7 @@ function renderMarketOpportunities(metrics=portfolioMetrics()){
    <td>${Number.isFinite(row.volume)?fmt(row.volume,0)+' DH':'—'}</td>
    <td>${debt?esc(debt.label)+'<br><small><a class="analysis-bvc-link" href="'+esc(debt.url)+'" target="_blank" rel="noopener noreferrer">'+esc(debt.date)+' ↗</a></small>':'Non documentée'}</td>
    <td>${debt?.variation?esc(debt.variation)+'<br><small>'+esc(debt.comparison)+'</small>':'Comparatif indisponible'}</td>
-   <td>${format(weight)}</td><td>${score??'—'}</td><td>${evaluation?.priority?'<strong>Priorité à court terme</strong><br>':''}${esc(valuation)}${valuation?'<br>':''}${news}<br>${reason}<br>${quoteLink} · ${ratioLink}</td>
+   <td>${format(weight)}</td><td>${!gate.allowed?'Non évaluable':score??'—'}</td><td>${gate.allowed&&evaluation?.priority?'<strong>Priorité à court terme</strong><br>':''}${esc(valuation)}${valuation?'<br>':''}${news}<br>${esc(reason)}${restrictionAlerts?'<br>'+restrictionAlerts:''}<br>${quoteLink} · ${ratioLink}</td>
   </tr>`;
  }).join('')||'<tr><td colspan="10" class="empty">Aucune action pour ce filtre.</td></tr>';
 }
@@ -3611,14 +3684,139 @@ const analysisIssuerAliases={
  'ITISSALAT AL MAGHRIB':['MAROC TELECOM','ITISSALAT AL MAGHRIB'],
  'BCP':['BCP','BANQUE CENTRALE POPULAIRE']
 };
+// D11.3 — réception uniquement. Une fiche est identifiée par émetteur et clôture.
+let financialRestrictionsD11={status:'unavailable',rows:new Map()},restrictionSequenceD11=0;
+function restrictionKeyD11(name){
+ return String(name??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function parseFinancialRestrictionsD11(data){
+ const invalid=()=>{throw Error('Flux de restrictions incomplet ou ambigu')};
+ const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ if(data?.export_schema!=='portfolio-preview-1'||data.restrictions_version!==2||!data.analysis_restrictions||typeof data.analysis_restrictions!=='object'||Array.isArray(data.analysis_restrictions))invalid();
+ const rows=new Map(),aliases=new Map();
+ for(const [issuer,root] of Object.entries(data.analysis_restrictions)){
+  const canonical=restrictionKeyD11(issuer);
+  if(!canonical||!Array.isArray(root?.other_periods))invalid();
+  for(const name of [issuer,root.name,root.ticker].filter(Boolean)){
+   const alias=restrictionKeyD11(name);
+   if(!aliases.has(alias))aliases.set(alias,new Set());
+   aliases.get(alias).add(canonical);
+  }
+  for(const item of [root,...root.other_periods]){
+   const {period_end,analysis_complete,favorable_recommendation_allowed,blocked_indicators,limitations,alerts}=item;
+   if(!validDate(period_end)||typeof analysis_complete!=='boolean'||typeof favorable_recommendation_allowed!=='boolean'||
+      !Array.isArray(blocked_indicators)||!Array.isArray(limitations)||!Array.isArray(alerts))invalid();
+   const fields=new Set(blocked_indicators);
+   if(fields.size!==blocked_indicators.length||blocked_indicators.some(k=>typeof k!=='string'||!/^[a-z][a-z0-9_]*$/.test(k)))invalid();
+   if(limitations.some(x=>!fields.has(x?.field)||x.period_end!==period_end||typeof x.reason!=='string'||!x.reason.trim()||
+      typeof x.status!=='string'||!x.status.trim())||blocked_indicators.some(k=>!limitations.some(x=>x.field===k)))invalid();
+   const key=canonical+'|'+period_end;
+   if(rows.has(key))invalid();
+   const complete=analysis_complete&&!fields.size;
+   rows.set(key,{period_end,analysis_complete:complete,favorable_recommendation_allowed:complete&&favorable_recommendation_allowed,
+     blocked_indicators:[...fields],limitations:limitations.map(x=>({...x})),alerts:JSON.parse(JSON.stringify(alerts))});
+  }
+ }
+ if(!rows.size)invalid();
+ return {status:'received',rows,aliases};
+}
+function financialRestrictionForD11(issuer,period){
+ const key=restrictionKeyD11(issuer),state=financialRestrictionsD11;
+ const matches=state.aliases?.get(key);
+ const row=matches?.size===1?state.rows.get([...matches][0]+'|'+period):null;
+ if(!row)return {period_end:period,analysis_complete:null,favorable_recommendation_allowed:false,status:'unavailable',blocked_indicators:[],limitations:[],alerts:[]};
+ return {...JSON.parse(JSON.stringify(row)),status:row.favorable_recommendation_allowed?'allowed':'restricted'};
+}
+
+
+// C1 — uniquement les avis du Diagnostic, de la synthèse et de Décision.
+const suspendedC1='Avis suspendu — analyse financière incomplète ou autorisation non établie';
+function decisionC1(scope,context){
+ const r=scope.r;
+ const allowed=scope.allowed===true&&r.analysis_complete===true&&r.favorable_recommendation_allowed===true;
+ // Aucun commentaire libre ou libellé composite ne passe par la voie neutre.
+ const neutral=['Surveiller','Surveiller la hausse','Réexaminer la position','Vérifier l’effet du détachement'].includes(context.decision);
+ return {allowed,safe:neutral?context.decision:suspendedC1};
+}
+function authorizedC1(html){
+ return '<span data-authorized-c1>'+html+'</span>';
+}
+// D11.6 — garde propre au module Décision : identité, période et autorisation explicites.
+const decisionNeutralD116=new Set(['Surveiller','Surveiller la hausse','Réexaminer la position','Vérifier l’effet du détachement','Attendre avant de renforcer']);
+function decisionGateD116(scope,context){
+ const r=scope?.r||{};
+ const period=String(scope?.current||'');
+ const issuer=String(scope?.issuer||'').trim();
+ const periodMatches=/^\d{4}-\d{2}-\d{2}$/.test(period)&&r.period_end===period;
+ const noBlocked=Array.isArray(r.blocked_indicators)&&r.blocked_indicators.length===0;
+ const allowed=!!issuer&&periodMatches&&scope?.allowed===true&&r.analysis_complete===true&&
+  r.favorable_recommendation_allowed===true&&noBlocked;
+ const decision=String(context?.decision||'').trim();
+ const neutral=decisionNeutralD116.has(decision);
+ let reason='';
+ if(!issuer||!periodMatches)reason='Identité ou période comptable non confirmée.';
+ else if(r.analysis_complete!==true||!noBlocked)reason='Analyse financière incomplète.';
+ else if(r.favorable_recommendation_allowed!==true||scope?.allowed!==true)reason='Autorisation favorable non établie.';
+ return {allowed,safe:neutral?decision:suspendedC1,reason,period};
+}
+function decisionDetailD116(scope,context){
+ if(!scope)return '';
+ const detail=String(context?.detail??'');
+ if(decisionGateD116(scope,context).allowed)return detail;
+ const favorable=/\b(?:renforc(?:er|e|ez|ement|é(?:e|s|es)?)|acheter|achat|conserver|accumuler|surpond[eé]rer|augmenter\s+(?:(?:la|sa)\s+)?(?:position|ligne|exposition)|prendre\s+position|initier\s+(?:une\s+)?position)\b/i;
+ return detail.split(/(?<=[.!?])\s+|<br\s*\/?\s*>/i)
+  .filter(part=>!favorable.test(part.replace(/<[^>]*>/g,' '))).join(' ').trim();
+}
+function restrictedDecisionD116(position,scope,context){
+ const gate=decisionGateD116(scope,context);
+ const detail=decisionDetailD116(scope,context);
+ return '<p data-restricted-d116><strong>'+esc(position.name)+' · '+esc(gate.safe)+'</strong>'+
+  (detail?'<br><small>'+detail+'</small>':'')+'</p>';
+}
+function authorizedDecisionD116(html){
+ return '<span data-authorized-d116>'+html+'</span>';
+}
+// C2 — neutraliser les commentaires favorables résiduels dans tous les rendus du Diagnostic.
+function diagnosticDetailC1(scope,context){
+ const detail=String(context?.detail??'');
+ if(!scope||decisionC1(scope,context).allowed)return detail;
+ const favorable=/\b(?:renforc(?:er|e|ez|ement|é(?:e|s|es)?)|acheter|achat|conserver|accumuler|surpond[eé]rer|augmenter\s+(?:(?:la|sa)\s+)?(?:position|ligne|exposition)|prendre\s+position|initier\s+(?:une\s+)?position)\b/i;
+ return detail.split(/(?<=[.!?])\s+|<br\s*\/?\s*>/i)
+  .filter(part=>!favorable.test(part.replace(/<[^>]*>/g,' ')))
+  .join(' ').trim();
+}
+async function refreshFinancialRestrictionsD11(){
+ document.querySelectorAll("#analysisDiagnostic [data-d119-auth]").forEach(el=>el.textContent="Avis suspendu · actualisation en cours");
+ // Retirer les avis précédemment autorisés pendant le renouvellement des droits.
+ document.querySelectorAll('#diagConclusion [data-authorized-c1],#analysisSummaryRows [data-authorized-c1],#analysisDecisions [data-authorized-c1],#analysisSummaryRows [data-authorized-d116],#analysisDecisions [data-authorized-d116],#analysisSummaryRows [data-restricted-d116],#analysisDecisions [data-restricted-d116]').forEach(el=>{el.textContent=suspendedC1});
+ document.querySelectorAll('#analysisLossRows [data-restricted-detail-c1],#diagTrading [data-restricted-detail-c1]').forEach(el=>{el.textContent=''});
+ const seq=++restrictionSequenceD11;
+ financialRestrictionsD11={status:'unavailable',rows:new Map()};
+ // D11.5 : retirer immédiatement les scores d'opportunité tant que les droits sont renouvelés.
+ renderMarketOpportunities();
+ const label=document.getElementById('financialRestrictionsStatusD11');
+ if(label)label.textContent='Restrictions financières : chargement…';
+ try{
+  const url='./apercu-portfolio.json';
+  const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(!response.ok)throw Error('Flux indisponible');
+  const payload=await response.json();
+  const incoming=parseFinancialRestrictionsD11(payload);
+  diagnosticFeedsD114.set(incoming,payload);
+  if(seq!==restrictionSequenceD11)return;
+  financialRestrictionsD11=incoming;
+ }catch(error){if(seq!==restrictionSequenceD11)return;financialRestrictionsD11={status:'unavailable',rows:new Map()};}
+ if(label)label.textContent=financialRestrictionsD11.status==='received'?'Restrictions financières D10 reçues : '+financialRestrictionsD11.rows.size+' société(s)/période(s).':'Restrictions financières D10 indisponibles : autorisation favorable non établie.';
+}
 async function refreshAnalysisPublications(){
- const url=location.protocol==='file:'?'https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/publications-analyse.json':'./publications-analyse.json';
+ const url='./apercu-portfolio.json';
  const status=document.getElementById('analysisFeedStatus');
  const button=document.getElementById('marketPublicationsRefresh');
  const marketStatus=document.getElementById('marketPublicationsStatus');
  if(button.disabled)return;
  button.disabled=true;
  marketStatus.textContent='Chargement des dernières publications collectées…';
+ await refreshFinancialRestrictionsD11();
  try{
   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});
   if(!response.ok)throw Error('Flux indisponible');
@@ -3640,6 +3838,7 @@ async function refreshAnalysisPublications(){
   const notice=analysisUnavailable.includes('AMMC')?' · AMMC indisponible à la dernière vérification.':'';
   marketStatus.textContent=(date?'Dernière collecte réussie le '+date:'Date de collecte indisponible')+notice;
  }catch{
+  renderAnalysis();
   status.textContent='Veille automatique indisponible. Les décisions documentées restent affichées.';
   marketStatus.textContent='Chargement indisponible. Les données déjà affichées restent visibles.';
  }finally{
@@ -3727,6 +3926,463 @@ function diagnosticContext(position,localQuotes,savedValues){
  }
  return {detail,status:downturn?'ATT':'SURV',decision:downturn?'Attendre avant de renforcer':'Surveiller la hausse',reason:'Vérifier les volumes et rechercher une annonce propre à la société.'};
 }
+// D11.4 — données du Diagnostic associées à la même réception, sans modifier le flux.
+const diagnosticFeedsD114=new WeakMap();
+function diagnosticScopeD114(position,market){
+ const state=financialRestrictionsD11,feed=diagnosticFeedsD114.get(state);
+ const ids=[position.name,market?.symbol,market?.name,quoteKey(position.name)].filter(Boolean);
+ const keys=new Set(ids.flatMap(x=>[...(state.aliases?.get(restrictionKeyD11(x))||[])]));
+ const issuer=keys.size===1?[...keys][0]:'';
+ const original=Object.keys(feed?.analysis_restrictions||{}).find(k=>restrictionKeyD11(k)===issuer);
+ const current=feed?.analysis_restrictions?.[original]?.period_end;
+ const reports=original&&Array.isArray(feed.corporate_reports?.[original])?feed.corporate_reports[original]:[];
+ const at=date=>financialRestrictionForD11(issuer,date);
+ const r=at(current);
+ const held=(field,date)=>!!date&&at(date).blocked_indicators.includes(field);
+ const history=feed?.analysis_restrictions?.[original]?.other_periods||[];
+ return {issuer,current,reports,at,held,r,history,allowed:r.analysis_complete===true&&r.favorable_recommendation_allowed===true};
+}
+// D11.5 — une opportunité classée exige une autorisation explicite pour
+// la période courante et, si le score utilise cet exercice, pour sa période annuelle.
+function marketOpportunityGateD115(row){
+ const scope=diagnosticScopeD114({name:row?.name||'',type:'Action'},row);
+ const current=scope?.r||{status:'unavailable',analysis_complete:null,favorable_recommendation_allowed:false,alerts:[]};
+ const year=String(row?.year??'');
+ const historicalPeriods=(scope?.history||[]).filter(item=>year&&String(item?.period_end||'').startsWith(year+'-'))
+  .sort((a,b)=>String(b.period_end).localeCompare(String(a.period_end)));
+ const historicalPeriod=historicalPeriods[0]||null;
+ const historical=historicalPeriod?scope.at(historicalPeriod.period_end):null;
+ const currentAllowed=scope?.allowed===true&&current.analysis_complete===true&&current.favorable_recommendation_allowed===true;
+ const historicalAllowed=!historicalPeriod||(historical?.analysis_complete===true&&historical?.favorable_recommendation_allowed===true);
+ const allowed=currentAllowed&&historicalAllowed;
+ let reason='';
+ if(current.status==='unavailable')reason='Autorisation non établie : restrictions financières indisponibles.';
+ else if(current.analysis_complete!==true)reason='Opportunité suspendue : analyse financière incomplète.';
+ else if(current.favorable_recommendation_allowed!==true)reason='Opportunité suspendue : autorisation favorable non établie.';
+ else if(!historicalAllowed)reason='Opportunité suspendue : période annuelle '+year+' incomplète ou non autorisée.';
+ return {allowed,reason,current,historical,scope};
+}
+function diagnosticLabelD114(r){
+ const status=r.analysis_complete===true?'Analyse complète':r.analysis_complete===false?'Analyse incomplète':'Complétude non confirmée';
+ return status+(r.period_end?' · '+formatPositionDate(r.period_end):'')+
+  (r.analysis_complete===true&&r.favorable_recommendation_allowed===true?'':' · Recommandation favorable interdite');
+}
+function diagnosticAlertsD114(scope,official){
+ const {r}=scope;
+ return r.alerts.filter(a=>a?.title&&Array.isArray(a.inputs)&&a.inputs.length&&a.inputs.some(x=>x?.date===r.period_end)&&
+  a.inputs.every(x=>typeof x?.field==='string'&&Number.isFinite(x.value)&&official.test(x.url)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&!scope.held(x.field,x.date)));
+}
+function diagnosticDetailsD114(scope,official){
+ const {r}=scope;
+ const lines=r.limitations.map(x=>'<div>'+esc(x.field.replaceAll('_',' '))+' · <b>Non évaluable</b> · '+esc(x.reason)+'</div>');
+ for(const a of diagnosticAlertsD114(scope,official)){
+  const sources=a.inputs.map(x=>marketLinkedText(x.url.split('#')[0]+(Number.isInteger(x.page)?'#page='+x.page:''),official,
+    x.field+' · '+fmt(x.value,3)+' M DH · '+formatPositionDate(x.date)));
+  lines.push('<div style="color:#f87171;font-weight:600">⚠ '+esc(a.title)+' '+esc(a.detail||'')+'</div><small>'+sources.join(' / ')+'</small>');
+ }
+ for(const past of scope.history){
+  const headings=document.querySelectorAll('#diagFundamentalTable thead th');
+  const affected=diagnosticMeasuresD114(scope,{period_end:past.period_end},()=>null)
+   .flatMap((cell,i)=>cell.blocked?[headings[headings.length-8+i]?.textContent].filter(Boolean):[]);
+  const notes=past.limitations.map(x=>x.reason).join(' ');
+  lines.push('<div><b>Historique · '+formatPositionDate(past.period_end)+'</b> · '+esc(notes)+
+   (affected.length?'<br>'+esc(affected.join(', '))+' · Non évaluable':'')+'</div>');
+ }
+ return '<div class="neutral">'+esc(diagnosticLabelD114(r))+'</div>'+lines.join('');
+}
+function diagnosticMeasuresD114(scope,report,ratio){
+ // Chaque formule lit ses propres opérandes. Une lecture bloquée interrompt la formule.
+ const blocked=Symbol('blocked');
+ const input=new Proxy(report||{},{get(obj,key){
+  if(scope.held(key,report?.period_end||scope.current))throw blocked;
+  return obj[key];
+ }});
+ const measure=calculate=>{
+  try{return {value:calculate(input)}}catch(e){if(e!==blocked)throw e;return {blocked:true}}
+ };
+ return [
+  measure(x=>ratio(x.ebitda,x.revenue)),
+  measure(x=>ratio(x.operating_income,x.revenue)),
+  measure(x=>ratio(x.net_income,x.revenue)),
+  measure(x=>x.operating_cash_flow),
+  measure(x=>{const flow=x.operating_cash_flow,cap=x.capex;return Number.isFinite(flow)&&Number.isFinite(cap)&&cap>=0?flow-cap:null}),
+  measure(x=>ratio(x.net_debt,x.equity)),
+  measure(x=>ratio(x.operating_cash_flow,x.capex))
+ ];
+}
+function diagnosticPeriodD114(value){
+ const s=String(value||'').trim();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+ const fr=s.match(/^(?:vs )?(\d\d)\/(\d\d)\/(\d{4})$/);
+ if(fr)return fr[3]+'-'+fr[2]+'-'+fr[1];
+ const y=s.match(/^(S1\s*|FY\s*)?(20\d\d)$/i);
+ return y?y[2]+(/^S1/i.test(s)?'-06-30':'-12-31'):undefined;
+}
+// D11.9 · Lecture seule du flux reçu par D11.8. Aucun calcul ne modifie les observations.
+const d119Names={
+ revenue:'Chiffre d’affaires',operating_income:'Résultat opérationnel',net_income:'Résultat net consolidé',net_income_group:'Résultat net part du groupe',
+ gross_profit:'Marge brute',equity:'Capitaux propres',net_debt:'Dette nette',capex:'Investissements',operating_cash_flow:'Flux d’exploitation',
+ ebitda:'EBITDA',cash:'Trésorerie',inventory:'Stocks',receivables:'Créances',banking_income:'Produit net bancaire',cost_of_risk:'Coût du risque',
+ solvency:'Solvabilité',insurance_technical_income:'Résultat technique',earned_premiums:'Primes acquises',rental_income:'Revenus locatifs',funds_from_operations:'Fonds provenant des opérations'
+};
+const d119Official=/^https:\/\/(?:www\.)?(?:ammc\.ma|casablanca-bourse\.com)\//i;
+const d119Num=Number.isFinite;
+const d119Label=k=>Object.hasOwn(d119Names,k)?d119Names[k]:String(k).replaceAll('_',' ');
+const d119Day=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d<=dividendCalendarToday();
+function d119Stamp(feed){
+ const v=feed?.checked_at;
+ if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(v)||!d119Day(v.slice(0,10))||!Number.isFinite(Date.parse(v))||Date.parse(v)>Date.now()+60000)return null;
+ return new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',dateStyle:'short',timeStyle:'medium'}).format(new Date(v));
+}
+function d119Link(u,page,label){
+ if(!d119Official.test(u))return '';
+ const n=Number.isInteger(page)&&page>0?page:null;
+ return marketLinkedText(u.split('#')[0]+(n?'#page='+n:''),d119Official,label||(u.includes('ammc.ma')?'AMMC':'Bourse')+(n?' p. '+n:''));
+}
+// Aziz A1 : variations publiées, distinctes des calculs sur comptes consolidés.
+function azizGrowthPeriod(x){
+ const m=String(x?.period||'').trim().match(/^(S1|T[1-4]|9 mois|Exercice|FY)\s+(20\d{2})$/i);
+ if(!m)return null;
+ const kind=m[1].toUpperCase(), end=({'S1':'06-30','T1':'03-31','T2':'06-30','T3':'09-30','T4':'12-31','9 MOIS':'09-30','EXERCICE':'12-31','FY':'12-31'})[kind];
+ const date=m[2]+'-'+end;
+ if(x.period_end&&x.period_end!==date)return null;
+ return {date,prior:(Number(m[2])-1)+'-'+end,kind:kind==='FY'?'EXERCICE':kind};
+}
+function azizPublishedGrowth(p,m,scope,feed,kind){
+ if(!scope.issuer||scope.r.status==='unavailable')return '';
+ const names=new Set([scope.issuer,p.name,m?.name,m?.symbol].filter(Boolean).map(quoteKey));
+ const rows=[];
+ for(const data of (feed ? [feed.fundamental_signals,feed.positive_signals] : [fundamentalSignals,marketSignals])){
+  for(const [key,value] of Object.entries(data||{}))if(names.has(quoteKey(key)))rows.push(...(Array.isArray(value)?value:[value]));
+ }
+ const groups=new Map();
+ for(const x of rows){
+  if(x?.kind!==kind||!d119Official.test(x.url)||!d119Num(x.percent)||!d119Day(x.published_on))continue;
+  const period=azizGrowthPeriod(x);if(!period||!d119Day(period.date)||period.date>x.published_on)continue;
+  const fields=kind==='earnings'?['net_income','net_income_group']:['revenue','banking_income'];
+  if(fields.some(k=>scope.held(k,period.date)||scope.held(k,period.prior)))continue;
+  const key=period.date+'|'+period.kind;
+  const group=groups.get(key)||[];group.push(x);groups.set(key,group);
+ }
+ const ordered=[...groups.entries()].sort((a,b)=>b[0].localeCompare(a[0]));
+ return ordered.slice(0,3).map(([,xs])=>{
+  if(xs.some(x=>x.verified===false||['disputed','unverified','missing'].includes(x.status)||x.divergent_percentages?.length)||new Set(xs.map(x=>x.percent)).size!==1)return '<span class="d119-red">'+esc(xs[0].period)+' · divergence ou validation insuffisante · Non évaluable</span>';
+  const x=xs.sort((a,b)=>Number(b.verified===true)-Number(a.verified===true)||b.published_on.localeCompare(a.published_on))[0];
+  const verified=x.verified===true;
+  const label=(x.percent>0?'+':'')+fmt(x.percent,2)+' % · '+x.period;
+  return '<div'+(x.percent<0&&verified?' class="d119-red"':'')+'>'+marketLinkedText(x.url,d119Official,label)+'<br><small>'+esc(formatPositionDate(x.published_on))+' · '+(verified?'Taux vérifié dans le flux':'Taux publié · vérification individuelle non établie (indicatif)')+'</small></div>';
+ }).join('');
+}
+function azizBridgeMarket(row,scope,feed){
+ const matches=Object.entries(feed?.valuation_proofs||{}).filter(([k])=>restrictionKeyD11(k)===scope.issuer);
+ const e=matches.length===1?matches[0][1]?.eps_verification:null;
+ const q=matches.length===1?matches[0][1]?.price_verification:null;
+ const m={...(row||{}),eps:null,eps_verification:null,price_verification:null,verified:false};
+ if(e&&e.issuer&&restrictionKeyD11(e.issuer)===scope.issuer){m.year=Number(e.period_end?.slice(0,4));m.eps=e.value;m.eps_verification=e;m.verified=e.verified===true;}
+ if(q&&restrictionKeyD11(q.issuer)===scope.issuer)m.price_verification=q;
+ return m;
+}
+function azizVerifiedAnnualEPS(m,scope,f){
+ const date=diagnosticPeriodD114(m?.year), proof=m?.eps_verification;
+ if(!f.ok||!date||!date.endsWith('-12-31')||date>f.date||scope.held('eps',date)||scope.held('net_income_group',date))return null;
+ if(scope.held('net_income',date)||!d119Official.test(proof?.url||'')||!/^https:\/\/(?:www\.)?ammc\.ma\/[^?#]+\.pdf$/i.test(proof?.url||'')||!(/^[a-f0-9]{64}$/.test(proof?.pdf_sha256||''))||!scope.issuer||scope.at(date).status==='unavailable'||m.verified!==true||!proof||proof.verified!==true||proof.status!=='verified'||restrictionKeyD11(proof.issuer)!==scope.issuer||proof.period_end!==date||proof.period_start!==date.slice(0,4)+'-01-01'||proof.scope!=='consolidated'||proof.unit!=='DH/share'||!d119Official.test(proof.url||'')||!Number.isInteger(proof.page)||proof.page<1||!Number.isFinite(m.eps)||proof.value!==m.eps||proof.kind!=='basic_eps')return null;
+ return m.eps;
+}
+function azizPositionQuoteDate(p){
+ const d=p?.marketQuoteDate;
+ return typeof d==='string'&&d119Day(d)&&d<=tradeEntryToday()?d:null;
+}
+function azizVerifiedQuote(q,issuer,date,price){
+ return !!(issuer&&d119Day(date)&&date<=tradeEntryToday()&&Date.parse(tradeEntryToday())-Date.parse(date)<=10*86400000&&q&&q.verified===true&&q.status==='verified'&&restrictionKeyD11(q.issuer)===issuer&&q.date===date&&q.unit==='DH/share'&&/^https:\/\/(?:www\.)?casablanca-bourse\.com\//i.test(q.url||'')&&Number.isFinite(price)&&price>0&&q.value===price);
+}
+function azizComparableSectorPER(rows, target, end, quoteDate, issuer, resolve){
+ if(!target?.sector||!end||!quoteDate||!issuer)return null;
+ const byIssuer=new Map(), conflicts=new Set();
+ for(const x of rows){
+  if(x.sector!==target.sector||diagnosticPeriodD114(x.year)!==end)continue;
+  const a=resolve(x); if(!a?.issuer||a.issuer===issuer)continue;
+  const q=x.price_verification;
+  if(!azizVerifiedQuote(q,a.issuer,quoteDate,q?.value))continue;
+  
+  const e=azizVerifiedAnnualEPS(x,a.scope,a.f);if(e===null||e<=0)continue;
+  const v=q.value/e;if(!Number.isFinite(v))continue;
+  if(byIssuer.has(a.issuer)&&byIssuer.get(a.issuer)!==v)conflicts.add(a.issuer);
+  byIssuer.set(a.issuer,v);
+ }
+ const values=[...byIssuer].filter(([k])=>!conflicts.has(k)).map(([,v])=>v).sort((a,b)=>a-b);
+ const mid=Math.floor(values.length/2);return values.length<2?null:values.length%2?values[mid]:(values[mid-1]+values[mid])/2;
+}
+function azizA3Cell(v){
+ const html=String(v??'');
+ if(html==='Non applicable')return '<span class="a3-na">Non applicable</span>';
+ if(html==='—')return '<span class="a3-missing">—</span><small class="a3-cause">Donnée non disponible</small>';
+ if(/^(Non évaluable|Manquant|Litigieux|Non vérifié)(?: · Non évaluable)?(?:<br><small>[^<]*<\/small>)?$/.test(html)){
+  const m=html.match(/<small>([^<]*)<\/small>/);
+  const label=html.split('<')[0];
+  return '<span class="a3-missing">'+label+'</span><small class="a3-cause">'+(m?m[1]:label.startsWith('Litigieux')?'Donnée litigieuse':label.startsWith('Non vérifié')?'Vérification insuffisante':label==='Manquant'?'Montant exploitable absent':'Cause précise à vérifier')+'</small>';
+ }
+ return html.replace(/<small>([^<]*(?:indicatif|vérification individuelle non établie)[^<]*)<\/small>/gi,'<small class="a3-indicative">$1</small>');
+}
+function d119Financial(scope,feed){
+ const date=scope.current,r=scope.r,ok=!!(scope.issuer&&d119Day(date)&&r.period_end===date&&r.status!=='unavailable'&&d119Stamp(feed)&&Date.parse(date)<=Date.parse(feed.checked_at));
+ const series=new Map(), issues=new Map(),sources=new Map(),history=[],ratios={},strengths=[],warnings=[],watch=new Set(),observed=new Set();
+ const id=(k,d)=>d+'|'+k;
+ const mark=(k,d,status,reason)=>issues.set(id(k,d),{field:k,period_end:d,status,reason});
+ const validPeriod=d=>d119Day(d)&&d<=date&&/(06-30|12-31)$/.test(d);
+ for(const row of [r,...scope.history])for(const x of row.limitations||[])mark(x.field,x.period_end,x.status,x.reason);
+ function add(k,d,value,url,page,label){
+  if(!ok||!validPeriod(d)||!Object.hasOwn(d119Names,k)||!d119Num(value)||!d119Official.test(url)||scope.held(k,d))return;
+  const key=id(k,d),old=series.get(key);
+  if(old&&old.value!==value){mark(k,d,'disputed','Montants incompatibles entre justificatifs du flux.');return}
+  const a=old||{field:k,date:d,value,refs:new Map()};
+  const link=d119Link(url,page);
+  if(!a.refs.has(url)||page)a.refs.set(url,link);
+  series.set(key,a);
+  if(d===date)observed.add(k);
+ }
+ for(const x of scope.reports){
+  if(!x||x.scope!=='consolidated'||x.unit!=='M DH'||!validPeriod(x.period_end)||!d119Official.test(x.url))continue;
+  const d=x.period_end;
+  for(const [k,n] of Object.entries(x)){
+   if(!Object.hasOwn(d119Names,k)||scope.held(k,d))continue;
+   if(!d119Num(n)){mark(k,d,'missing','Montant absent ou non numérique.');continue;}
+   if(x.verified===false||["unverified","disputed","missing"].includes(x.status)||x.unverified?.includes?.(k)||x.field_verification_status?.[k]&&x.field_verification_status[k]!=='verified'){
+    mark(k,d,'unverified','Validation absente ou contradictoire.');continue;
+   }
+   add(k,d,n,x.url);
+  }
+ }
+ // Les opérandes datés et sourcés des alertes consolidées font partie du contrat de l’export.
+ if(ok)for(const a of diagnosticAlertsD114(scope,d119Official)){
+  if(!a.inputs.every(x=>validPeriod(x.date)&&(!x.scope||x.scope==='consolidated')&&(!x.unit||x.unit==='M DH')&&x.verified!==false&&(!x.status||x.status==='verified')))continue;
+  for(const x of a.inputs)add(x.field,x.date,x.value,x.url,x.page,x.label);
+ }
+ // C45 · Même contrôle de période pour l'observation courante et sa comparaison.
+ if(ok){
+  const items=Object.entries(feed?.net_debt||{}).filter(([name])=>restrictionKeyD11(name)===scope.issuer);
+  const item=items.length===1?items[0][1]:null;
+  if(item?.verified===true&&item.status==='verified'&&item.unit==='M DH'&&item.scope==='consolidated'&&item.date===date){
+   const accept=(d,v,url)=>{
+    if(!validPeriod(d)||!d119Num(v)||!d119Official.test(url)||scope.held('net_debt',d)||issues.has(id('net_debt',d)))return;
+    const corroborated=scope.reports.some(x=>x?.period_end===d&&x.scope==='consolidated'&&x.unit==='M DH'&&x.url===url&&x.net_debt===v&&x.verified!==false&&(!x.status||x.status==='verified')&&(!x.field_verification_status||x.field_verification_status.net_debt==='verified'));
+    if(corroborated)add('net_debt',d,v,url);
+    else if(series.has(id('net_debt',d))&&series.get(id('net_debt',d)).value!==v)mark('net_debt',d,'disputed','Discordance entre les deux exports de la dette nette.');
+   };
+   accept(item.date,item.current_mdh,item.url);
+   if(item.prior_date<date)accept(item.prior_date,item.prior_mdh,item.prior_url);
+  }
+ }
+
+ const get=(k,d=date)=>issues.has(id(k,d))?undefined:series.get(id(k,d));
+ const val=(k,d=date)=>get(k,d)?.value;
+ const refs=xs=>[...new Set(xs.flatMap(x=>x?[...x.refs.values()]:[]))].join(' · ');
+ const number=n=>fmt(n,Math.abs(n)<0.001&&n!==0?6:3);
+ const fact=x=>esc(d119Label(x.field))+' '+number(x.value)+' M DH · '+formatPositionDate(x.date)+' '+refs([x]);
+ const limits=[...issues.values()].sort((a,b)=>b.period_end.localeCompare(a.period_end));
+ const status=x=>({missing:'Manquant',disputed:'Litigieux',unverified:'Non vérifié',not_applicable:'Non applicable'})[x.status]||'Non vérifié';
+ const unavailable=k=>{const x=issues.get(id(k,date));return x?status(x)+(x.status==='not_applicable'?'':' · Non évaluable'):'Manquant'};
+ const raw=k=>get(k)?number(val(k))+' M DH<br><small>'+refs([get(k)])+'</small>':unavailable(k);
+ const all=[...series.values()].filter(x=>get(x.field,x.date));
+ const keys=new Set([...observed,...limits.filter(x=>x.period_end===date).map(x=>x.field)]);
+ const bank=keys.has('banking_income')||keys.has('cost_of_risk');
+ const specialty=bank||keys.has('insurance_technical_income')||keys.has('earned_premiums');
+ function ratio(key,label,a,b,fn=(x,y)=>100*x/y,unit='%'){
+  const x=get(a),y=get(b);
+  if(!x||!y||y.value<=0)return;
+  const v=fn(x.value,y.value);
+  if(d119Num(v))ratios[key]={label,value:v,unit,inputs:[x,y]};
+ }
+ if(!specialty){
+  ratio('ffo','FFO / revenus locatifs','funds_from_operations','rental_income');
+  ratio('op','Marge opérationnelle','operating_income','revenue');
+  ratio('eb','Marge EBITDA','ebitda','revenue');
+  ratio('net','Marge nette','net_income','revenue');
+  ratio('gross','Taux de marge brute','gross_profit','revenue');
+  ratio('gear','Dette nette / capitaux propres','net_debt','equity');
+  ratio('cashMargin','Flux d’exploitation / CA','operating_cash_flow','revenue');
+  ratio('conversion','Flux d’exploitation / bénéfice net','operating_cash_flow','net_income');
+  ratio('investment','Investissements / CA','capex','revenue');
+  ratio('cover','Couverture des investissements','operating_cash_flow','capex');
+  ratio('receivables','Créances / CA de la période','receivables','revenue');
+  ratio('stocks','Stocks / CA de la période','inventory','revenue');
+  if(date?.endsWith('-12-31'))ratio('leverage','Dette nette / EBITDA annuel','net_debt','ebitda',(x,y)=>x/y,'×');
+  const flow=get('operating_cash_flow'),cap=get('capex');
+  if(flow&&cap&&cap.value>=0)ratios.fcf={label:'Flux disponible simplifié',value:flow.value-cap.value,unit:'M DH',inputs:[flow,cap]};
+ }else if(bank){
+  if(val('cost_of_risk')<=0)ratio('cost','Charge de risque / PNB','cost_of_risk','banking_income',(x,y)=>100*Math.abs(x)/y);
+  ratio('group','RNPG / PNB','net_income_group','banking_income');
+ }else ratio('technical','Résultat technique / primes acquises','insurance_technical_income','earned_premiums');
+ const show=k=>{
+  const a=ratios[k];if(!a)return 'Non évaluable';
+  return fmt(a.value,a.unit==='M DH'?3:2)+' '+a.unit+' <small>'+refs(a.inputs)+'</small>';
+ };
+ function warn(title,detail,inputs,next){
+  warnings.push({title,detail,inputs});watch.add(next);
+ }
+ function change(k,prior,caption){
+  const x=get(k),p=get(k,prior);if(!p||!x)return;
+  const diff=x.value-p.value;
+  const amount=(diff>0?'+':'')+number(diff)+' M DH'+(p.value>0&&x.value>=0?' ('+fmt(100*diff/p.value,2)+' %)':'');
+  const item={label:caption,text:amount,inputs:[p,x]};history.push(item);
+  if(k==='net_debt'&&diff>0&&x.value>0)warn('Hausse de la dette nette',amount,[p,x],'Comparer le désendettement aux flux générés.');
+  else if(k!=='net_debt'&&diff<0)warn('Baisse · '+caption,amount,[p,x],'Vérifier si le recul de '+caption.toLowerCase()+' persiste à période comparable.');
+  else if(k!=='net_debt'&&diff>0&&x.value>0)strengths.push(caption+' en hausse · '+amount+' '+refs([p,x]));
+  return item;
+ }
+ if(ok){
+  const prior=String(Number(date.slice(0,4))-1)+date.slice(4);
+  for(const k of ['revenue','operating_income','net_income','net_income_group','banking_income'])change(k,prior,d119Label(k));
+  const lastYear=(Number(date.slice(0,4))-1)+'-12-31';
+  change('net_debt',lastYear,'Dette nette');
+  for(const [k,m] of [['operating_income','op'],['net_income','net'],['gross_profit','gross'],['ebitda','eb']]){
+   if(!ratios[m]||!(val('revenue',prior)>0)||!get(k,prior))continue;
+   const old=100*val(k,prior)/val('revenue',prior),cur=ratios[m].value,delta=cur-old;
+   const inputs=[get(k,prior),get('revenue',prior),...ratios[m].inputs];
+   const text=fmt(old,2)+' % → '+fmt(cur,2)+' % ('+fmt(delta,2)+' pts)';
+   history.push({label:ratios[m].label,text,inputs});
+   if(delta<0)warn(ratios[m].label+' en recul',text,inputs,'Contrôler les charges et les marges au prochain semestre comparable.');
+  }
+  for(const k of ['net_income','net_income_group','operating_income','equity','insurance_technical_income','cash','operating_cash_flow']){
+   if(val(k)<0)warn(d119Label(k)+' · montant négatif',number(val(k))+' M DH',[get(k)],k==='operating_cash_flow'?'Suivre le retour à un flux d’exploitation positif.':'Contrôler le prochain montant publié pour '+d119Label(k).toLowerCase()+'.');
+  }
+  if(ratios.gear?.value>100)warn('Dette nette supérieure aux capitaux propres',fmt(ratios.gear.value,2)+' %',ratios.gear.inputs,'Vérifier les échéances de dette et la capacité de remboursement.');
+  if(ratios.fcf?.value<0&&val('capex')>0)warn('Investissements supérieurs au flux d’exploitation','Écart de '+number(-ratios.fcf.value)+' M DH',ratios.fcf.inputs,'Vérifier comment l’écart entre flux et investissements est financé.');
+  if(ratios.conversion?.value>=0&&ratios.conversion.value<50)warn('Moins de la moitié du bénéfice convertie en flux',fmt(ratios.conversion.value,2)+' %',ratios.conversion.inputs,'Rapprocher le bénéfice des encaissements et du besoin en fonds de roulement.');
+  if(val('net_income')>0)strengths.push('Bénéfice net positif · '+fact(get('net_income')));
+  if(val('operating_income')>0)strengths.push('Exploitation bénéficiaire · '+fact(get('operating_income')));
+  if(val('net_income_group')>0)strengths.push('Part du groupe bénéficiaire · '+fact(get('net_income_group')));
+  if(val('net_debt')<0)strengths.push('Dette nette négative · '+fact(get('net_debt')));
+  if(ratios.fcf?.value>0)strengths.push('Flux disponible positif · '+show('fcf'));
+  else if(val('operating_cash_flow')>0)strengths.push('Flux d’exploitation positif · '+fact(get('operating_cash_flow')));
+ }
+ const lines=limits.map(x=>{
+  const d=x.period_end;
+  const doc=scope.reports.find(y=>y?.period_end===d&&y.scope==='consolidated'&&y.unit==='M DH'&&d119Official.test(y.url));
+  return {type:x.status,text:esc(d119Label(x.field))+' · '+status(x)+' · '+esc(formatPositionDate(d))+' · '+esc(x.reason)+
+    (doc?' '+d119Link(doc.url,null,'Rapport de période'):'')};
+ });
+ const conflicts=lines.filter(x=>x.type==='disputed').map(x=>x.text);
+ const gaps=lines.filter(x=>x.type!=='disputed').map(x=>x.text);
+ if(conflicts.length)watch.add('Obtenir un rapprochement officiel pour '+limits.filter(x=>x.status==='disputed').map(x=>d119Label(x.field)+' du '+formatPositionDate(x.period_end)).join(', ')+'.');
+ const blocked=limits.some(x=>x.period_end===date&&x.status!=='not_applicable');
+ const complete=ok&&r.analysis_complete===true&&!blocked&&all.some(x=>x.date===date);
+ const allowed=complete&&scope.allowed===true&&r.favorable_recommendation_allowed===true;
+ if(!ok)gaps.push('Flux, horodatage ou identité non confirmé.');
+ if(!all.length)gaps.push('Aucun montant consolidé exploitable.');
+ if(!specialty)for(const k of ['revenue','operating_income','net_income','operating_cash_flow','capex','net_debt','equity']){
+  if(!keys.has(k))gaps.push(esc(d119Label(k))+' · non fourni dans cet export');
+ }
+ if(!history.some(h=>['net_income','net_income_group','operating_income'].includes(h.inputs[0].field)))gaps.push('Pas de série comparable pour établir la tendance des résultats.');
+ if(!history.some(h=>['revenue','banking_income'].includes(h.inputs[0].field)))gaps.push('Pas de montants comparables pour établir la croissance du CA / PNB dans les comptes.');
+ if(!specialty){
+  if(!ratios.eb)gaps.push('Marge EBITDA : EBITDA ou chiffre d’affaires exploitable absent.');
+  if(!ratios.net)gaps.push('Marge nette : résultat net consolidé ou chiffre d’affaires exploitable absent.');
+ }
+ const diagnosticComplete=complete&&gaps.length===0&&conflicts.length===0;
+ if(!watch.size)watch.add(gaps.length?'Compléter en priorité · '+gaps[0]:'Comparer les résultats à la prochaine période comparable.');
+ const risks=warnings.map(w=>'<div class="d119-red"><b>⚠ '+esc(w.title)+'</b> · '+esc(w.detail)+'<br><small>'+w.inputs.map(fact).join(' / ')+'</small></div>');
+ const audit=conflicts.map(x=>'<div class="d119-red">⚠ '+x+'</div>');
+ const period=ok?formatPositionDate(date):'Période non confirmée';
+ const record='<details class="d119-record"><summary>Montants, ratios et justificatifs · '+period+'</summary>'+
+  all.map(x=>'<div>'+fact(x)+'</div>').join('')+Object.entries(ratios).map(([k,v])=>'<div>'+esc(v.label)+' · '+show(k)+'</div>').join('')+
+  history.map(h=>'<div>'+esc(h.label)+' · '+esc(h.text)+'<br>'+h.inputs.map(fact).join(' / ')+'</div>').join('')+'</details>';
+ return {date,ok,bank,specialty,period,complete,diagnosticComplete,allowed,all,raw,ratios,show,limits,gaps,conflicts,audit,risks,warnings,watch:[...watch],strengths,record,history,get,val,refs};
+}
+function d119Trading(p,m,scope,feed,localQuotes,saved){
+ const prices=new Map(),conflict=new Set();
+ const ids=new Set([p.name,m?.name,m?.symbol,scope.issuer].filter(Boolean).map(quoteKey));
+ const add=(d,v)=>{
+  if(!d119Day(d)||!d119Num(v)||v<=0)return;
+  if(prices.has(d)&&Math.abs(prices.get(d)-v)>1e-7)conflict.add(d);
+  prices.set(d,v);
+ };
+ for(const k of ids)for(const [d,v] of Object.entries(saved[k]||{}))add(d,v);
+ for(const x of localQuotes)if(ids.has(quoteKey(x.name||''))){
+  add(positionDateIso(x.before?.marketQuoteDate||x.before?.sourceDate),parseWafaNumber(x.before?.price));
+  add(x.quote?.quote_date,x.quote?.price_mad);
+ }
+ const bulletin=analysisMarketBulletin;
+ const addTable=(d,rows)=>{for(const k of ids){
+  const q=rows?.[k];if(q&&(!q.quote_date||q.quote_date===d))add(d,q.price);
+ }};
+ for(const [d,rows] of Object.entries(bulletin?.history||{}))addTable(d,rows);
+ addTable(bulletin?.date,bulletin?.values);
+ const end=positionDateIso(p.marketQuoteDate||p.sourceDate),price=parseWafaNumber(p.price);
+ add(end,price);
+ const valid=d119Day(end)&&price>0&&!conflict.has(end);
+ const vd=m?.volume_date||m?.date||marketScan?.date;
+ const match=valid&&d119Num(m?.volume)&&m.volume>=0&&vd===end&&marketScan?.date===end&&(!m.quote_date||m.quote_date===end)&&
+  (!m.date||m.date===end)&&(m.price==null||d119Num(m.price)&&Math.abs(m.price-price)<1e-7);
+ const volume=match?fmt(m.volume,0)+' DH · '+formatPositionDate(end):'Non évaluable · '+(d119Num(m?.volume)?'dates ou cours discordants':'volume absent');
+ const dates=[...prices.keys()].filter(x=>x<=end).sort(),start=dates.at(-2);
+ const closes=new Map(),ambiguous=new Set();
+ for(const x of [PORTFOLIO_MASI_VERIFIED_CLOSES,state.masiCloses,publishedMasiCloses])for(const [d,n] of Object.entries(x||{})){
+  const v=typeof n==='number'?n:n?.value;
+  if(d119Day(d)&&v>0&&d119Num(v)&&d<=end){if(closes.has(d)&&closes.get(d)!==v)ambiguous.add(d);closes.set(d,v);}
+ }
+ for(const d of ambiguous)closes.delete(d);
+ const sessions=[...closes.keys()].sort().slice(-21);
+ let sigma=null,relative=null,change=null,perf='Historique de cours insuffisant ou contradictoire.';
+ if(valid&&start&&!conflict.has(start)){
+  change=100*(price/prices.get(start)-1);
+  perf=formatPositionDate(start)+' → '+formatPositionDate(end)+' · Titre '+fmt(change,2)+' %';
+  if(closes.has(start)&&closes.has(end)){
+   const masi=100*(closes.get(end)/closes.get(start)-1);
+   relative=change-masi;
+   perf+=' · MASI '+fmt(masi,2)+' % · Écart '+fmt(relative,2)+' pts';
+  }else perf+=' · MASI non comparable aux mêmes dates';
+ }
+ if(valid&&sessions.length===21&&sessions.at(-1)===end&&sessions.every((d,i)=>prices.has(d)&&!conflict.has(d)&&
+  (!i||Date.parse(d)-Date.parse(sessions[i-1])<=5*86400000))&&dates.filter(d=>d>=sessions[0]).every(d=>closes.has(d))){
+  const returns=sessions.slice(1).map((d,i)=>Math.log(prices.get(d)/prices.get(sessions[i])));
+  const mean=returns.reduce((a,b)=>a+b,0)/20;
+  sigma=100*Math.sqrt(returns.reduce((s,v)=>s+(v-mean)**2,0)/19);
+ }
+ const vol=sigma===null?'Non évaluable · 21 clôtures concordantes requises':fmt(sigma,2)+' % par séance · '+formatPositionDate(sessions[0])+' → '+formatPositionDate(end);
+ const names=[...ids,...[...ids].flatMap(k=>(analysisIssuerAliases[k]||[]).map(n=>restrictionKeyD11(n)))].filter(k=>k.length>3);
+ const events=[],seen=new Set();
+ const pubs=[...(Array.isArray(feed?.publications)?feed.publications:[]),...analysisPublications];
+ for(const a of pubs.sort((a,b)=>String(b?.published_on).localeCompare(String(a?.published_on)))){
+  if(!d119Day(a?.published_on)||!d119Official.test(a.url)||seen.has(a.url)||!names.some(n=>(' '+restrictionKeyD11(a.title||'')+' ').includes(' '+n+' ')))continue;
+  const inside=valid&&!!start&&a.published_on>=start&&a.published_on<=end;
+  const type=/indicateur/i.test(a.title)?'Indicateurs publiés':/résultat/i.test(a.title)?'Résultats publiés':'Publication officielle';
+  events.push(d119Link(a.url,null,type+' · '+formatPositionDate(a.published_on))+(inside?' · dans la fenêtre observée':' · hors comparaison'));
+  seen.add(a.url);if(events.length===3)break;
+ }
+ const detachments=new Set([...(state.dividends||[]).filter(d=>d.confirmed===true),...(state.officialDividendHistory||[])]
+ .filter(d=>ids.has(quoteKey(d.company||d.name||''))).map(d=>marketIsoDate(d.exDate)).filter(d=>valid&&start&&d>start&&d<=end));
+ for(const d of detachments)events.push('Détachement enregistré le '+formatPositionDate(d));
+ const eventText=(events.join('<br>')||'Aucune publication identifiée dans les flux consultés.')+'<br>Cause du mouvement non établie. Cours hors dividendes.';
+ return {valid,match,sigma,relative,change,perf,volume,vol,eventText,
+  cells:[valid?fmt(price)+' DH':'Non évaluable',d119Day(end)?formatPositionDate(end):'Date absente',volume,vol,perf+'<br>'+eventText]};
+}
+function d119Synthesis(x,f,b,concentration){
+ const list=items=>items.length?'<ul>'+items.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'';
+ const section=(name,body)=>'<div class="d119-box"><b>'+name+'</b><div>'+body+'</div></div>';
+ const auth=f.allowed?'Autorisation explicite reçue. Aucun ordre automatique.':'Avis suspendu · recommandation favorable interdite';
+ const stateText=!f.ok?'Complétude non confirmée':(f.complete?'Grille du flux complète':'Grille du flux incomplète')+' · '+(f.diagnosticComplete?'Indicateurs financiers examinés disponibles':'Diagnostic financier partiel');
+ const risk=f.risks.length?f.risks.join(''):'Aucune alerte financière établie sur les éléments exploitables. Niveau de risque non déterminé.';
+ const market=(b.change!==null&&b.change<0?'<div class="d119-red">'+b.perf+'</div>':b.perf)+'<br>Volatilité · '+b.vol+'<br>Volume · '+b.volume;
+ const q=f.warnings[0];
+ let rationale;
+ if(q)rationale=q.title+' · '+q.detail+'.';
+ else if(f.conflicts.length)rationale='La divergence comptable empêche de conclure sur les postes litigieux.';
+ else if(f.ratios.fcf)rationale='Le flux disponible simplifié atteint '+fmt(f.ratios.fcf.value,3)+' M DH après investissements.';
+ else if(f.ratios.op)rationale='La marge opérationnelle ressort à '+fmt(f.ratios.op.value,2)+' %.';
+ else rationale=f.all.length?'Les indicateurs reçus ne permettent pas de conclure sur la capacité de financement.':'Aucun montant consolidé exploitable pour cette clôture.';
+ const priorities=[...f.watch];
+ if(!b.match)priorities.push('Rapprocher volume et cours à la même clôture.');
+ if(b.sigma===null)priorities.push('Compléter les clôtures du titre et du MASI.');
+ const note=f.conflicts.length&&q?' Un litige comptable est également signalé.':'';
+ return '<div class="d119-summary">'+
+  section('Points forts vérifiés',list(f.strengths)||'Aucun point fort établi avec les éléments disponibles.')+
+  section('Faiblesses et risque financier',risk)+
+  section('Risque boursier',market)+section('Concentration du portefeuille',concentration)+
+  section('Anomalies comptables',f.audit.join('')||'Aucune divergence signalée dans les éléments reçus.')+
+  section('Informations manquantes ou non vérifiées',list(f.gaps)||'Aucune lacune identifiée dans cette grille.')+
+  section('Priorités de suivi',list(priorities)+f.record)+
+  section('Conclusion · '+f.period,esc(rationale+note)+'<br>'+stateText+'<br><strong data-authorized-c1>'+auth+'</strong>')+'</div>';
+}
 function renderAnalysis(){
  const localQuotes=analysisPriceHistory();
  const fundValues=recordAnalysisValues(state.positions,'OPCVM');
@@ -3754,95 +4410,108 @@ function renderAnalysis(){
  };
  const pct=value=>value===null?'—':fmt(value)+' %';
  document.getElementById('analysisDate').textContent=metrics.titlesSource;
+ const diagMarket=p=>marketScan?.rows?.find(m=>marketHoldingInfo(m,metrics).holdings.includes(p));
+ const diagScope=p=>diagnosticScopeD114(p,diagMarket(p));
  const diagnosticRows=rows=>rows.map(({position,pl,percent,weight,context})=>{
+  const guard=position.type==='Action'?diagScope(position):null;
   const [status,reason]=review[quoteKey(position.name)]??['REV','Examiner les résultats et le poids de la ligne avant de renforcer.'];
-  return `<tr><td>${esc(position.name)}</td><td class="${pl<0?'negative':''}">${pl===null?'—':fmt(pl)}</td><td class="${pl<0?'negative':''}">${pct(percent)}</td><td>${pct(weight)}</td><td>${context.status||status}</td><td class="analysis-cause">${quoteKey(position.name)==='TOTALENERGIES MAROC'?'Marges sous pression au 1er semestre 2026. Lien avec le cours à confirmer.':'Piste à vérifier : '+reason}<br><small>${context.detail}</small></td></tr>`;
+  const detail=diagnosticDetailC1(guard,context);
+  return `<tr><td>${esc(position.name)}</td><td class="${pl<0?'negative':''}">${pl===null?'—':fmt(pl)}</td><td class="${pl<0?'negative':''}">${pct(percent)}</td><td>${pct(weight)}</td><td>${guard&&!guard.allowed?'Non évaluable · '+esc(diagnosticLabelD114(guard.r)):context.status||status}</td><td class="analysis-cause">${guard&&!guard.allowed?'Avis suspendu.':quoteKey(position.name)==='TOTALENERGIES MAROC'?'Marges sous pression au 1er semestre 2026. Lien avec le cours à confirmer.':'Piste à vérifier : '+reason}<br><small><span data-restricted-detail-c1>${detail}</span></small></td></tr>`;
  }).join('')||'<tr><td colspan="6" class="empty">Aucune moins-value ni variation marquée à signaler.</td></tr>';
  const activeActions=positionResults.filter(row=>row.position.type==='Action'&&parseWafaNumber(row.position.qty)>0).sort((a,b)=>(a.pl??0)-(b.pl??0));
- document.getElementById('analysisLossRows').innerHTML=diagnosticRows(activeActions);
- const diagFigure=(v,u)=>Number.isFinite(v)?fmt(v)+' '+u:'—';
- const diagMarket=p=>marketScan?.rows?.find(m=>marketHoldingInfo(m,metrics).holdings.includes(p));
- const diagRow=(id,fn,n)=>document.getElementById(id).innerHTML=activeActions.map(x=>'<tr><td>'+esc(x.position.name)+'</td>'+fn(x).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+n+'">Aucune action détenue.</td></tr>';
- const fStatus=document.getElementById('diagFundamentalStatus');
- fStatus.textContent='Cours du flux marché : '+(marketScan?.date||'—')+' · Publications vérifiées : '+(analysisCheckedAt?new Date(analysisCheckedAt).toLocaleString('fr-FR',{timeZone:'Africa/Casablanca'}):'—')+' · — : donnée indisponible. N/A : non applicable. PER sectoriel : médiane des PER positifs du même exercice (2 valeurs minimum).';
- diagRow('diagFundamental',({position:p})=>{
- const m=diagMarket(p), key=quoteKey(m?.name||p.name), debt=analysisDebtFor(key), signal=marketSignals[key];
- const bank=['BCP','CIH'].includes(m?.symbol)||['BCP','CIH'].includes(quoteKey(p.name));
+ const feed119=diagnosticFeedsD114.get(financialRestrictionsD11);
+ const stamp119=d119Stamp(feed119);
+ document.getElementById('diagFundamentalStatus').textContent='Flux financier · '+(stamp119?stamp119+' UTC':'horodatage indisponible')+' · Comptes consolidés en M DH. Données de marché indicatives, hors évaluation financière. PER sectoriel médian sur au moins deux PER positifs du même exercice.';
+ const valued=metrics.titles>0&&state.positions.every(p=>parseWafaNumber(p.qty)===0||portfolioPositionValue(p)>0);
+ const models=activeActions.map(x=>{
+  const p=x.position,m=diagMarket(p),scope=diagScope(p);
+  const f=d119Financial(scope,feed119),b=d119Trading(p,m,scope,feed119,localQuotes,actionValues);
+  return {x,p,m,scope,f,b,id:scope.issuer||quoteKey(p.name)};
+ });
+ const table119=(id,n,fn)=>document.getElementById(id).innerHTML=models.map(row=>{
+  const cells=fn(row);
+  return '<tr><td>'+esc(row.p.name)+'</td>'+cells.map((v,i)=>'<td'+(id==='analysisLossRows'&&i===cells.length-1?' class="analysis-cause"':'')+'>'+azizA3Cell(v)+'</td>').join('')+'</tr>';
+ }).join('')||'<tr><td colspan="'+n+'">Aucune action détenue.</td></tr>';
+ table119('analysisLossRows',9,row=>{
+  const {x,f,b}=row;
+  const amount=models.filter(y=>y.id===row.id).reduce((s,y)=>s+portfolioPositionValue(y.p),0);
+  const weight=valued?100*amount/metrics.titles:null;
+  row.concentration=weight===null?'Valorisation insuffisante':pct(weight)+' des titres · '+fmt(amount)+' DH sur '+fmt(metrics.titles)+' DH. Une baisse de 1 % du titre représenterait '+fmt(weight/100,3)+' % de la valeur des titres, toutes choses égales par ailleurs.';
+  const market=b.change!==null&&b.change<0?'<span class="d119-red">'+b.perf+'</span>':b.perf;
+  return [x.pl===null?'—':fmt(x.pl),pct(x.percent),valued?pct(x.weight):'—',[...f.risks,...f.audit].join('')||'Niveau non déterminé · '+f.period,
+   market+'<br>'+b.vol,row.concentration,'<strong data-authorized-c1 data-d119-auth>'+(f.allowed?'Autorisation explicite':'Avis suspendu')+'</strong>',b.eventText];
+ });
+ table119('diagFundamental',19,({p,m,scope,f,b})=>{
+ m=azizBridgeMarket(m,scope,feed119);
+ const key=quoteKey(m?.name||p.name),na='Non applicable',ne='Non évaluable';
+ const epsDate=diagnosticPeriodD114(m?.year);
+ const annualEPS=azizVerifiedAnnualEPS(m,scope,f),epsOK=annualEPS!==null;
  const price=parseWafaNumber(p.price), ratioDate=m?.year?' · '+esc(String(m.year)):'';
- const peers=(marketScan?.rows||[]).filter(x=>m?.sector&&m.year&&x.sector===m.sector&&x.year===m.year&&x.per>0).map(x=>x.per).sort((a,b)=>a-b);
- const mid=Math.floor(peers.length/2), median=peers.length<2?null:peers.length%2?peers[mid]:(peers[mid-1]+peers[mid])/2;
- const growth=kind=>{
- const aliases=[key,quoteKey(p.name),quoteKey(m?.symbol||''),...(analysisIssuerAliases[key]||[]).map(quoteKey)];
- const official=/^https:\/\/(?:www\.)?(?:ammc\.ma|casablanca-bourse\.com)\//;
- const complementary=/^https:\/\/(?:www\.)?(?:tradingview\.com|zonebourse\.com|leboursier\.ma)\//;
- const candidates=aliases.flatMap(k=>[...(Array.isArray(fundamentalSignals[k])?fundamentalSignals[k]:[]),marketSignals[k]]).filter(x=>x?.kind===kind&&Number.isFinite(x.percent)&&Number.isFinite(Date.parse(x.published_on))&&Date.parse(x.published_on)<=Date.now()&&(official.test(x.url)||complementary.test(x.url))&&(official.test(x.url)||x.verified===true)&&x.period);
- candidates.sort((a,b)=>Number(official.test(b.url))-Number(official.test(a.url))||Date.parse(b.published_on)-Date.parse(a.published_on));
- const x=candidates[0];
- return x?marketLinkedText(x.url,official.test(x.url)?official:complementary,fmt(x.percent,1)+' % · '+x.period+' · '+formatPositionDate(x.published_on))+'<br><small>'+ (official.test(x.url)?'Source officielle':'Source complémentaire vérifiée')+'</small>':'—';
- };
- const bankMetric=(kind,unit)=>{
- const entries=[key,quoteKey(p.name),quoteKey(m?.symbol||'')].flatMap(k=>Array.isArray(fundamentalBankMetrics[k])?fundamentalBankMetrics[k]:[]);
- const official=/^https:\/\/(?:www\.)?ammc\.ma\//;
- const valid=entries.filter(x=>x?.kind===kind&&Number.isFinite(x.value)&&x.unit===unit&&x.scope==='consolidated'&&/^\d{4}-\d{2}-\d{2}$/.test(x.period_end||'')&&Number.isFinite(Date.parse(x.period_end))&&Date.parse(x.period_end)<=Date.now()&&official.test(x.url));
- valid.sort((a,b)=>b.period_end.localeCompare(a.period_end));
- const x=valid[0];
- return x?marketLinkedText(x.url,official,fmt(x.value,2)+' '+unit+' · '+formatPositionDate(x.period_end))+'<br><small>Consolidé · AMMC</small>':'—';
- };
+ const median=azizComparableSectorPER((marketScan?.rows||[]).map(x=>azizBridgeMarket(x,diagnosticScopeD114({name:x.name},x),feed119)),m,epsDate,azizVerifiedQuote(m?.price_verification,scope.issuer,azizPositionQuoteDate(p),price)?m.price_verification.date:null,scope.issuer,x=>{
+  const peerScope=diagnosticScopeD114({name:x.name},x);
+  return {issuer:peerScope.issuer,scope:peerScope,f:d119Financial(peerScope,feed119)};
+ });
+ 
  const today=dividendCalendarToday(), cutoff=new Date(Date.parse(today+'T00:00:00Z')-365*86400000).toISOString().slice(0,10);
  const events=(state.officialDividendHistory||[]).filter(d=>quoteKey(d.company)===key||quoteKey(d.company)===quoteKey(p.name)).filter(d=>/^https:\/\/(www\.)?casablanca-bourse\.com\//.test(d.source||'')&&/^\d{4}-\d{2}-\d{2}$/.test(marketIsoDate(d.exDate))&&marketIsoDate(d.exDate)<=today&&marketIsoDate(d.exDate)>cutoff&&parseWafaNumber(d.amount)>0);
  const unique=[...new Map(events.map(d=>[marketIsoDate(d.exDate)+'|'+parseWafaNumber(d.amount),d])).values()];
  const total=unique.reduce((sum,d)=>sum+parseWafaNumber(d.amount),0);
- const divText=unique.length?fmt(total)+' DH'+(price>0?' · '+fmt(100*total/price,2)+' %':'')+'<br><small>Historique recensé, exhaustivité non garantie · '+unique.map(d=>marketLinkedText(d.source,/^https:\/\/(www\.)?casablanca-bourse\.com\//,marketIsoDate(d.exDate))).join(' · ')+'</small>':'—';
- const officialReport=/^https:\/\/(?:www\.)?(?:ammc\.ma|casablanca-bourse\.com)\//;
- const reports=[...new Set([key,quoteKey(p.name),quoteKey(m?.symbol||'')])].flatMap(k=>Array.isArray(fundamentalCorporateReports[k])?fundamentalCorporateReports[k]:[]);
- if(key==='AKDITAL'||quoteKey(p.name)==='AKDITAL')reports.push({period_end:'2026-06-30',scope:'consolidated',url:'https://www.ammc.ma/sites/default/files/Akdital_RFS_S1_26.pdf',revenue:2532.218920,ebitda:634,operating_income:402.543406,net_income:252.460278,operating_cash_flow:770.812676,capex:875.042003,net_debt:4858,equity:2961.051612,unit:'M DH'});
- const report=reports.filter(x=>x&&x.scope==='consolidated'&&x.unit==='M DH'&&officialReport.test(x.url)&&/^\d{4}-\d{2}-\d{2}$/.test(x.period_end)&&Date.parse(x.period_end)<=Date.now()).sort((a,b)=>b.period_end.localeCompare(a.period_end))[0];
- const ratio=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&b>0?100*a/b:null;
- const v=report||{};
- const alerts=[];
- if(Number.isFinite(v.operating_cash_flow)&&Number.isFinite(v.capex)&&v.operating_cash_flow<v.capex)alerts.push('Flux opérationnels inférieurs aux investissements.');
- if(Number.isFinite(v.net_income)&&v.net_income<0)alerts.push('Résultat net consolidé négatif.');
- if(Number.isFinite(v.net_debt)&&Number.isFinite(v.equity)&&v.equity>0&&v.net_debt>v.equity)alerts.push('Dette nette supérieure aux capitaux propres.');
- const alertSources=[];
- const officialSignals=[...new Set([key,quoteKey(p.name),quoteKey(m?.symbol||'')])].flatMap(k=>Array.isArray(fundamentalSignals[k])?fundamentalSignals[k]:[]).filter(x=>x&&officialReport.test(x.url)&&Number.isFinite(x.percent)&&x.period&&Number.isFinite(Date.parse(x.published_on))&&Date.parse(x.published_on)<=Date.now()).sort((a,b)=>Date.parse(b.published_on)-Date.parse(a.published_on));
- for(const kind of ['earnings','revenue']){
-  const x=officialSignals.find(x=>x.kind===kind);
-  if(x&&x.percent<0)alertSources.push('<div style="color:#f87171;font-weight:600">'+esc((kind==='earnings'?'Baisse du bénéfice : ':'Recul du CA / PNB : ')+fmt(x.percent,1)+' % · '+x.period)+'</div><small>'+marketLinkedText(x.url,officialReport,formatPositionDate(x.published_on))+'</small>');
- }
- const prior=report?reports.filter(x=>x.scope==='consolidated'&&x.unit==='M DH'&&officialReport.test(x.url)&&x.period_end===String(Number(v.period_end.slice(0,4))-1)+v.period_end.slice(4)).find(x=>Number.isFinite(x.net_debt)&&Number.isFinite(v.net_debt)):null;
- if(prior&&v.net_debt>prior.net_debt)alerts.push('Hausse de la dette nette sur un an : '+fmt(v.net_debt-prior.net_debt,1)+' M DH.');
- const alertCell=(alerts.length?'<div style="color:#f87171;font-weight:600;white-space:normal;min-width:210px">'+alerts.map(esc).join('<br>')+'</div><small>'+marketLinkedText(v.url,officialReport,formatPositionDate(v.period_end))+'</small>':'')+alertSources.join('<br>')||'—';
- const corporate=[ratio(v.ebitda,v.revenue),ratio(v.operating_income,v.revenue),ratio(v.net_income,v.revenue),v.operating_cash_flow,Number.isFinite(v.operating_cash_flow)&&Number.isFinite(v.capex)&&v.capex>=0?v.operating_cash_flow-v.capex:null,ratio(v.net_debt,v.equity),ratio(v.operating_cash_flow,v.capex)];
- return [price>0&&m?.eps>0?diagFigure(price/m.eps,'×')+ratioDate:'—',median!==null?diagFigure(median,'×')+ratioDate:'—',Number.isFinite(m?.eps)?diagFigure(m.eps,'DH')+ratioDate:'—',growth('revenue'),growth('earnings'),bank?'N/A':debt?esc(debt.label)+' · '+marketLinkedText(debt.url,/^https:\/\/(?:www\.ammc\.ma|lematin\.ma)\//,debt.date):'—',bank?'N/A':debt?.variation?esc(debt.variation)+' · '+esc(debt.comparison||''):'—',bank?bankMetric('solvency','%'):'N/A',bank?bankMetric('cost_of_risk','M DH'):'N/A',divText,...(bank?Array(7).fill('N/A'):corporate.map((value,i)=>Number.isFinite(value)?marketLinkedText(v.url,officialReport,fmt(value,1)+(i===3||i===4?' M DH':' %'))+'<br><small>Consolidé · '+formatPositionDate(v.period_end)+'</small>':'—')),alertCell];
- },19);
- diagRow('diagTrading',({position:p,context})=>{const m=diagMarket(p);return [diagFigure(parseWafaNumber(p.price),'DH'),esc(String(p.marketQuoteDate||p.sourceDate||'—')),Number.isFinite(m?.volume)?diagFigure(m.volume,'DH')+' · '+formatPositionDate(marketScan.date):'—','—',context.detail];},6);
- diagRow('diagConclusion',({position:p,context,weight})=>[esc('Poids dans les titres : '+pct(weight)+'. '+(context.reason||'Vérifier les données financières et les risques avant toute décision.'))+'<br><small>'+context.detail+'</small>'],2);
+ const divText=unique.length?fmt(total)+' DH'+(b.valid&&price>0?' · '+fmt(100*total/price,2)+' %':'')+'<br><small>Historique recensé, exhaustivité non garantie · '+unique.map(d=>marketLinkedText(d.source,/^https:\/\/(www\.)?casablanca-bourse\.com\//,marketIsoDate(d.exDate))).join(' · ')+'</small>':ne+'<br><small>Aucun détachement admissible recensé sur 12 mois ; exhaustivité non garantie</small>';
+ 
+ const trend=fields=>f.history.filter(h=>fields.includes(h.inputs[0].field)&&h.inputs.length===2).map(h=>{const adverse=h.inputs[0].field==='net_debt'?h.inputs[1].value>h.inputs[0].value&&h.inputs[1].value>0:h.inputs[1].value<h.inputs[0].value;return (adverse?'<span class="d119-red">':'<span>')+esc(h.label)+' · '+esc(h.text)+'</span><br><small>'+h.inputs.map(i=>formatPositionDate(i.date)).join(' → ')+' '+f.refs(h.inputs)+'</small>';}).join('<br>')||ne;
+ const why=(fields,date=f.date)=>{
+  if(!f.ok)return 'Flux financier ou période non confirmé';
+  const absent=fields.filter(k=>!f.get(k,date));
+  return absent.map(k=>{const issue=f.limits.find(x=>x.field===k&&x.period_end===date);return d119Label(k)+' : '+(issue?({disputed:'litigieux',unverified:'non vérifié',missing:'manquant',not_applicable:'non applicable'}[issue.status]||'statut à vérifier'):'absent du flux')}).join(' ; ');
+ };
+ const miss=(cause,label=ne)=>label+'<br><small>'+esc(cause||'Conditions de calcul non réunies')+'</small>';
+ const ratioCell=(k,fields)=>f.ratios[k]?f.show(k):miss(why(fields));
+ const debtPrior=f.date?String(Number(f.date.slice(0,4))-1)+'-12-31':null;
+ const debtTrend=trend(['net_debt']);
+ const debtReason=[why(['net_debt']),debtPrior?why(['net_debt'],debtPrior):'Clôture antérieure inconnue'].filter(Boolean).join(' ; ');
+ const redIf=(v,test)=>test?'<span class="a3-missing">'+v+'</span>':v;
+ const corp=f.specialty?Array(7).fill(na):[redIf(ratioCell('eb',['ebitda','revenue']),f.ratios.eb?.value<0),redIf(ratioCell('op',['operating_income','revenue']),f.ratios.op?.value<0),redIf(ratioCell('net',['net_income','revenue']),f.ratios.net?.value<0),redIf(f.raw('operating_cash_flow'),f.val('operating_cash_flow')<0),redIf(ratioCell('fcf',['operating_cash_flow','capex']),f.ratios.fcf?.value<0),redIf(ratioCell('gear',['net_debt','equity']),f.ratios.gear?.value>100),ratioCell('cover',['operating_cash_flow','capex'])];
+ return [epsOK&&b.valid&&azizVerifiedQuote(m?.price_verification,scope.issuer,azizPositionQuoteDate(p),price)&&annualEPS>0?fmt(price/annualEPS)+' ×'+ratioDate+' '+d119Link(m.price_verification.url,null,'Cours '+formatPositionDate(m.price_verification.date)):miss(!epsOK?'BPA annuel non confirmé':annualEPS<=0?'BPA non positif':'Cours officiel absent, périmé ou différent de la position'),median!==null?fmt(median)+' ×'+ratioDate:miss('Moins de deux PER positifs comparables ou secteur absent'),epsOK?redIf(fmt(annualEPS)+' DH'+ratioDate+' '+d119Link(m.eps_verification.url,m.eps_verification.page),annualEPS<0):miss(!m.eps_verification?'BPA annuel absent du registre rapproché':'BPA non admissible pour la période ou preuve incomplète'),
+ [trend(['revenue','banking_income']),azizPublishedGrowth(p,m,scope,feed119,'revenue')].filter(x=>x&&x!==ne).join('<br>')||(ne+'<br><small>Comparatif ou taux publié exploitable absent</small>'),[trend(['net_income','net_income_group']),azizPublishedGrowth(p,m,scope,feed119,'earnings')].filter(x=>x&&x!==ne).join('<br>')||(ne+'<br><small>Comparatif ou taux publié exploitable absent</small>'),f.specialty?na:f.get('net_debt')?f.raw('net_debt'):miss(why(['net_debt']),f.raw('net_debt')),f.specialty?na:debtTrend===ne?miss(debtReason):debtTrend,
+ f.bank?ne:na,f.bank?f.raw('cost_of_risk'):na,divText,...corp,'<details class="a5-watch"><summary'+(f.risks.length||f.audit.length?' class="a5-watch-alert"':'')+'>'+(f.risks.length||f.audit.length?'⚠ ':'')+'Afficher'+(f.risks.length||f.audit.length?' ('+(f.risks.length+f.audit.length)+')':'')+'</summary><div class="a5-watch-body">'+f.period+' · '+(f.complete?'Grille du flux complète':'Grille du flux incomplète')+'<br><b>'+(f.diagnosticComplete?'Indicateurs financiers examinés disponibles':'Diagnostic financier partiel')+'</b>'+f.record+f.risks.map((html,i)=>'<details class="a4-alert-details"><summary>⚠ '+esc(f.warnings[i].title)+' · '+esc(f.warnings[i].detail)+'</summary>'+html+'</details>').join('')+f.audit.map((html,i)=>'<details class="a4-alert-details"><summary>⚠ '+f.conflicts[i].split(' · ').slice(0,3).join(' · ')+'</summary>'+html+'</details>').join('')+'</div></details>'];
+ });
+ table119('diagTrading',6,row=>row.b.cells);
+ document.getElementById('diagConclusion').innerHTML=models.map(({p,f,b,x,concentration})=>'<article class="d119-card"><h3>'+esc(p.name)+' · '+f.period+'</h3>'+d119Synthesis(x,f,b,concentration)+'</article>').join('')||'Aucune action détenue.';
  document.getElementById('analysisFundRows').innerHTML=diagnosticRows(diagnosed.filter(row=>row.position.type==='OPCVM'));
  const priority=losses[0];
  const marsaResult=positionResults.find(row=>quoteKey(row.position.name)==='MARSA MAROC');
  const summaryRows=[...new Set([...diagnosed.filter(row=>row.context.status),priority,marsaResult].filter(Boolean))];
  document.getElementById('analysisSummaryRows').innerHTML=summaryRows.map(({position,pl,context})=>{
   const key=quoteKey(position.name);
+  const scope=diagScope(position),gate=decisionGateD116(scope,context);
   const decision=context.decision||(key==='MARSA MAROC'?'Conserver et surveiller':key==='TOTALENERGIES MAROC'?'Conserver, attendre avant de renforcer':'Attendre avant de renforcer');
   const amount=pl===null?'—':(pl>0?'+':'')+fmt(pl)+' DH';
-  return `<tr><td>${esc(position.name)}</td><td>${amount}</td><td class="analysis-summary-decision">${decision}</td></tr>`;
+  const rendered=gate.allowed?authorizedDecisionD116(esc(decision)):'<span data-restricted-d116>'+esc(gate.safe)+'</span>';
+  return `<tr><td>${esc(position.name)}</td><td>${amount}</td><td class="analysis-summary-decision">${rendered}</td></tr>`;
  }).join('')||'<tr><td colspan="3" class="empty">Aucune action à signaler dans le résumé.</td></tr>';
  renderMarketOpportunities(metrics);
  const decisions=diagnosed.map(({position,context})=>{
-  if(context.decision)return `<p><strong>${esc(position.name)} · ${context.decision}.</strong> ${context.reason}<br><small>${context.detail}</small></p>`;
+  const scope=diagScope(position),gate=decisionGateD116(scope,context);
+  if(!gate.allowed)return restrictedDecisionD116(position,scope,context);
+  if(context.decision)return `<p>${authorizedDecisionD116('<strong>'+esc(position.name)+' · '+esc(context.decision)+'.</strong> '+esc(context.reason||"")+'<br><small>'+context.detail+'</small>')}</p>`;
   const key=quoteKey(position.name);
   if(key==='TOTALENERGIES MAROC'){
-   return `<p><strong>${esc(position.name)} · Conserver, renforcement en attente.</strong> Au 1er semestre 2026, le bénéfice net social a reculé de 20,2 %. L’entreprise signale une pression sur ses marges et des perturbations logistiques. Le lien avec la baisse du cours reste à confirmer. Réexaminer le renforcement si les marges se redressent. Si elles continuent de se dégrader, revoir le poids de la ligne. <a href="https://www.ammc.ma/fr/node/55834" target="_blank" rel="noopener noreferrer">Résultats · AMMC ↗</a></p>`;
+   return `<p>${authorizedDecisionD116('<strong>'+esc(position.name)+' · Conserver, renforcement en attente.</strong> Au 1er semestre 2026, le bénéfice net social a reculé de 20,2 %. L’entreprise signale une pression sur ses marges et des perturbations logistiques. Le lien avec la baisse du cours reste à confirmer. Réexaminer le renforcement si les marges se redressent. Si elles continuent de se dégrader, revoir le poids de la ligne. <a href="https://www.ammc.ma/fr/node/55834" target="_blank" rel="noopener noreferrer">Résultats · AMMC ↗</a>')}</p>`;
   }
   if(key==='MARSA MAROC')return '';
   const [,reason]=review[key]??['REV','Examiner les derniers résultats et comparer l’évolution du cours au marché.'];
-  return `<p><strong>${esc(position.name)} · Attendre avant de renforcer.</strong> Cause non confirmée. ${reason}</p>`;
+  return `<p>${authorizedDecisionD116('<strong>'+esc(position.name)+' · Attendre avant de renforcer.</strong> Cause non confirmée. '+esc(reason))}</p>`;
  });
  if(marsaResult&&!marsaResult.context.decision){
+  const scope=diagScope(marsaResult.position),gate=decisionGateD116(scope,marsaResult.context);
+  if(!gate.allowed){
+   if(!diagnosed.includes(marsaResult))decisions.push(restrictedDecisionD116(marsaResult.position,scope,marsaResult.context));
+  }else{
   const price=analysisMarketBulletin?.values['MARSA MAROC']?.price??parseWafaNumber(marsaResult.position.price);
   const weight=price>0&&metrics.titles>0?100*(portfolioPositionValue(marsaResult.position)+price)/(metrics.titles+price):null;
   const impact=weight===null?'':' Une action de plus porterait la ligne à '+pct(weight)+' des titres.';
-  decisions.push(`<p><strong>Marsa Maroc · Conserver et surveiller.</strong> Les ventes progressent de 13 % à fin septembre 2026. Étudier un renforcement si les bénéfices confirment la progression, si le prix est justifié et si le poids reste acceptable.${impact} <a href="https://www.ammc.ma/sites/default/files/CP_Marsa_Maroc_T3_26.pdf" target="_blank" rel="noopener noreferrer">Publication · AMMC ↗</a></p>`);
+  decisions.push(`<p>${authorizedDecisionD116('<strong>Marsa Maroc · Conserver et surveiller.</strong> Les ventes progressent de 13 % à fin septembre 2026. Étudier un renforcement si les bénéfices confirment la progression, si le prix est justifié et si le poids reste acceptable.'+esc(impact)+' <a href="https://www.ammc.ma/sites/default/files/CP_Marsa_Maroc_T3_26.pdf" target="_blank" rel="noopener noreferrer">Publication · AMMC ↗</a>')}</p>`);
+  }
  }
  const feedStatus=document.getElementById('analysisFeedStatus');
  if(analysisCheckedAt){
