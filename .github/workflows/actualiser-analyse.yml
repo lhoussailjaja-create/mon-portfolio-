@@ -1,16 +1,18 @@
-name: Actualisation financière Aziz — test de reprise automatique
-# Test manuel sur test-rc3-d11-8 ; aucune modification de main.
+name: Actualiser les publications pour Analyse
+# C46 : collecte en lecture seule, publication du flux public après contrôles.
 on:
+  schedule:
+    - cron: '30 8,12,17 * * 1-5'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: test-rc3-d11-8
+  group: actualiser-analyse
   cancel-in-progress: false
 jobs:
   publications:
-    if: github.ref == 'refs/heads/test-rc3-d11-8' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -18,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: test-rc3-d11-8
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Vérifier le répertoire d’import
         run: test ! -e .analyse-history && test ! -L .analyse-history && test ! -e reprise && test ! -L reprise
@@ -35,18 +37,20 @@ jobs:
           artifact='publications-analyse-v36-12-audit'
           def api(path):
               return json.loads(subprocess.check_output(['gh','api',path],text=True))
-          candidates=api(f'repos/{repo}/actions/workflows/actualiser-analyse.yml/runs?branch=test-rc3-d11-8&status=success&per_page=30')['workflow_runs']
-          # Les runs réussis du même workflow et de la même branche suffisent.
-          for run in candidates:
-              if run.get('conclusion')!='success' or run.get('head_branch') != 'test-rc3-d11-8' or run.get('path','').split('@')[0] != '.github/workflows/actualiser-analyse.yml':
-                  continue
-              artifacts=api(f'repos/{repo}/actions/runs/{run["id"]}/artifacts?per_page=100')['artifacts']
-              if any(a['name']==artifact and not a['expired'] for a in artifacts):
-                  with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-                      f.write(f'run_id={int(run["id"])}\n')
-                  break
-          else:
-              raise SystemExit('Aucun historique chiffré validé disponible ; flux précédent conservé.')
+          # Priorité à main ; amorçage depuis la branche pilote validée.
+          for branch in ('main','test-rc3-d11-8'):
+              candidates=api(f'repos/{repo}/actions/workflows/actualiser-analyse.yml/runs?branch={branch}&status=success&per_page=30')['workflow_runs']
+              for run in candidates:
+                  if run.get('conclusion')!='success' or run.get('head_branch') != branch or run.get('path','').split('@')[0] != '.github/workflows/actualiser-analyse.yml':
+                      continue
+                  if branch != 'main' and run.get('run_number') != 86:
+                      continue
+                  artifacts=api(f'repos/{repo}/actions/runs/{run["id"]}/artifacts?per_page=100')['artifacts']
+                  if any(a['name']==artifact and not a['expired'] for a in artifacts):
+                      with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                          f.write(f'run_id={int(run["id"])}\n')
+                      raise SystemExit(0)
+          raise SystemExit('Aucun historique chiffré validé disponible ; flux précédent conservé.')
           HISTORY
       - name: Reprendre l'historique d'un run de confiance de ce dépôt
         uses: actions/download-artifact@v4
@@ -4970,3 +4974,45 @@ jobs:
           if output["listed_issuer_registry"]["mode"] != "live":
               raise SystemExit("Cote officielle indisponible : dernier référentiel conservé")
           CHECK
+  publier:
+    needs: publications
+    if: github.ref == 'refs/heads/main' && needs.publications.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: couverture-v36-12
+          path: ${{ runner.temp }}/c46-public
+      - name: Publier uniquement le flux public validé
+        env:
+          EXPECTED_SHA256: ${{ needs.publications.outputs.preview_sha256 }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git diff --quiet "$SOURCE_COMMIT" HEAD -- .github/workflows/actualiser-analyse.yml registre-rc3.json preuves-valorisation-verifiees.json index.html || { echo 'Configuration modifiée pendant la collecte'; exit 1; }
+          python3 - <<'PUBLISH'
+          import os,json,hashlib,datetime
+          from pathlib import Path
+          source=Path(os.environ['RUNNER_TEMP'])/'c46-public'/'apercu-portfolio.json'
+          raw=source.read_bytes()
+          if hashlib.sha256(raw).hexdigest()!=os.environ['EXPECTED_SHA256']:
+              raise SystemExit('Empreinte du flux invalide')
+          data=json.loads(raw)
+          target=Path('apercu-portfolio.json')
+          def stamp(d):return datetime.datetime.fromisoformat(d['checked_at'].replace('Z','+00:00'))
+          if target.exists() and stamp(data)<stamp(json.loads(target.read_bytes())):
+              raise SystemExit('Flux plus ancien que la version publiée')
+          target.write_bytes(raw)
+          PUBLISH
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- apercu-portfolio.json
+          git diff --cached --quiet && exit 0
+          git commit -m "C46 : actualiser le flux financier public vérifié"
+          git push origin HEAD:main
