@@ -20,8 +20,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tester API historique officielle sans publication
         run: |
+          export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
           python3 - <<'PY'
-          import json, ssl
+          import json, ssl, sys
+          sys.path.insert(0, "scripts")
+          from collecter_clotures import verified_bourse_context
+          context = verified_bourse_context()
           from urllib.request import Request, urlopen
           from urllib.parse import urlencode
           base = "https://www.casablanca-bourse.com/api/proxy/fr/api/bourse_data/instrument_history"
@@ -36,7 +40,7 @@ jobs:
                   "page[limit]": "100"
               }
               try:
-                  with urlopen(Request(base+"?"+urlencode(params), headers={"User-Agent":"Mozilla/5.0", "Accept":"application/json"}), timeout=30) as r:
+                  with urlopen(Request(base+"?"+urlencode(params), headers={"User-Agent":"Mozilla/5.0", "Accept":"application/json"}), timeout=30, context=context) as r:
                       raw=r.read(4_000_000)
                       print(day, "HTTP", r.status, "Content-Type", r.headers.get("Content-Type"))
                       data=json.loads(raw)
