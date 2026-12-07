@@ -1,0 +1,19 @@
+{
+  "ITISSALAT AL MAGHRIB": {
+    "eps_verification": {
+      "issuer": "ITISSALAT AL MAGHRIB",
+      "url": "https://www.ammc.ma/sites/default/files/Maroc_Telecom_RFA_2025.pdf",
+      "page": 64,
+      "pdf_sha256": "90e8b73c7f11bfde45d0c7ddb3ce506d162bac2030244d48d9ca2f641ddd4214",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "scope": "consolidated",
+      "kind": "basic_eps",
+      "unit": "DH/share",
+      "value": 7.93,
+      "verified": true,
+      "status": "verified",
+      "basic_eps_confirmed": true
+    }
+  }
+}
