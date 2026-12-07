@@ -1043,13 +1043,17 @@ jobs:
               table.close()
               records = {}
               for cells, links in table.rows:
-                  if len(cells) != 4 or not re.fullmatch(r"20\d{2}", cells[2]) or not cells[1] or not cells[3]:
+                  years = [i for i, cell in enumerate(cells) if re.fullmatch(r"20\d{2}", cell)]
+                  if len(years) != 1:
                       continue
-                  targets = {url for column, href in links if column in (1, 3) if (url := ammc_url(report_base, href))}
+                  yi = years[0]
+                  if yi < 1 or yi + 1 >= len(cells) or not cells[yi-1] or not cells[yi+1]:
+                      continue
+                  targets = {url for column, href in links if column in (yi-1, yi+1) if (url := ammc_url(report_base, href))}
                   if len(targets) != 1:
                       continue
                   url, = targets
-                  item = {"ammc_issuer": cells[1], "ammc_year": int(cells[2]), "ammc_report_type": cells[3]}
+                  item = {"ammc_issuer": cells[yi-1], "ammc_year": int(cells[yi]), "ammc_report_type": cells[yi+1]}
                   if url in records and records[url] != item:
                       records[url] = {}
                   else:
@@ -1243,7 +1247,61 @@ jobs:
                   return chosen
               return None
 
+          def reconcile_semester_revenue(prior, observed):
+              from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+              if not prior or any(x.get("verified") is True or x.get("divergent_percentages") or x.get("resolved_conflict") for x in (prior, observed)):
+                  return None
+              if any(prior.get(k) != observed.get(k) for k in ("kind", "period", "url")) or observed.get("kind") != "revenue":
+                  return None
+              proof = observed.get("semester_rounding_proof")
+              if not proof or proof.get("period") != observed.get("period") or proof.get("url") != observed.get("url"):
+                  return None
+              if any(x.get("period_end", proof["period_end"]) != proof["period_end"] for x in (prior, observed)):
+                  return None
+              try:
+                  a, b, pub = (Decimal(proof[k]) for k in ("prior", "current", "published"))
+                  if a <= 0 or b < 0: return None
+                  exact = (b-a)*100/a
+                  calculated = exact.quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
+                  if exact.quantize(Decimal(1).scaleb(pub.as_tuple().exponent), rounding=ROUND_HALF_UP) != pub:
+                      return None
+                  if {Decimal(str(x["percent"])) for x in (prior, observed)} != {calculated, pub}:
+                      return None
+              except (InvalidOperation, KeyError, TypeError, ValueError):
+                  return None
+              return {**prior, **observed, "percent": float(calculated), "published_percent": float(pub), "rounding_reconciled": True, "verified": False}
+
+          def explicit_semester_revenue(document, pdf, publication):
+              # Strict layout: IFRS, separate quarter/semester nominal and constant-currency columns.
+              # Reject other layouts rather than infer the column or precision.
+              from decimal import Decimal, ROUND_HALF_UP
+              rows = document.splitlines()
+              output = []
+              for i, line in enumerate(rows):
+                  h = normalized(line)
+                  m = re.search(r"ifrs en millions mad.*t2 (20\d{2}).*t2 (20\d{2}).*variation.*s1 (20\d{2}).*s1 (20\d{2}).*variation", h)
+                  if not m or m[1]!=m[3] or m[2]!=m[4] or int(m[4])!=int(m[3])+1: continue
+                  if "constant" not in normalized(" ".join(rows[max(0,i-1):i+3])): continue
+                  if publication[:4] != m[4] or publication < m[4]+"-06-30": continue
+                  for row in rows[i+1:i+9]:
+                      cells = re.split(r"\s{2,}", row.strip())
+                      if len(cells)!=9 or normalized(cells[0]) not in ("chiffre d'affaires", "chiffre d’affaires"): continue
+                      if not all(re.fullmatch(r"[0-9][0-9 ]*", cells[j]) for j in (1,2,5,6)): continue
+                      if not all(re.fullmatch(r"[+-]?\d+(?:[,.]\d+)?%", cells[j]) for j in (3,4,7,8)): continue
+                      a,b = (Decimal(cells[j].replace(" ","")) for j in (5,6))
+                      pub = Decimal(cells[7][:-1].replace(",","."))
+                      if a<=0 or b<0: continue
+                      exact=(b-a)*100/a
+                      if exact.quantize(Decimal(1).scaleb(pub.as_tuple().exponent),rounding=ROUND_HALF_UP)!=pub: continue
+                      period="S1 "+m[4]; end=m[4]+"-06-30"
+                      proof=dict(period=period,period_end=end,url=pdf,prior=str(a),current=str(b),published=str(pub),header=line,row=row)
+                      output.append(dict(kind="revenue",period=period,period_end=end,url=pdf,published_on=publication,percent=float(pub),verified=False,semester_rounding_proof=proof))
+              return output if len(output)==1 else []
+
           def merge_fundamental_metric(prior, observed):
+              reconciled = reconcile_semester_revenue(prior, observed)
+              if reconciled is not None:
+                  return reconciled
               approved = prior.get("resolved_conflict", {})
               if (approved and not prior.get("divergent_percentages")
                       and prior.get("percent") == approved.get("value")
@@ -1333,7 +1391,7 @@ jobs:
                   for period, values in found.items():
                       if len(values) == 1:
                           results.append({"kind": kind, "percent": next(iter(values)), "period": period, "published_on": publication, "url": pdf})
-              return results
+              return results + explicit_semester_revenue(document, pdf, publication)
 
           bank_metrics = previous.get("bank_metrics", {})
           def extract_bank(document, pdf):
@@ -1541,6 +1599,31 @@ jobs:
               prior = f"{int(target[:4]) - 1}-12-31" if target.endswith("-06-30") else target[:4] + "-06-30"
               return (target, prior)
 
+          def historical_periods(target, years=5):
+              year=int(target[:4])
+              return tuple(f'{y}-{suffix}' for y in range(year, year-years, -1)
+                           for suffix in ('12-31','06-30') if f'{y}-{suffix}' <= target)
+
+          def reserve_history(tasks, attempts, index, target, limit, preferred=()):
+              # One third of the capacity for older annual and half-year notices.
+              # Notice dates guide retrieval only; the PDF must establish its own period.
+              periods=set(historical_periods(target))-{target}
+              candidates={}
+              for notice, record in index.items():
+                  period=notice_period(record)
+                  issuer=record.get('issuer') or identify_report(record)
+                  if period not in periods or not issuer: continue
+                  for url in [notice, *record.get('pdf_urls',())]:
+                      candidates.setdefault((issuer,url),set()).add(period)
+              older=[t for t in tasks if len(candidates.get(t[:2],()))==1]
+              chosen=[]; used=set()
+              for task in sorted(older,key=lambda t:(bool(attempts.get(t[1])), attempts.get(t[1],''),
+                                   t[0] not in preferred, -int(next(iter(candidates[t[:2]]))[:4]),t[0],t[1])):
+                  if len(chosen)>=max(0,limit//3): break
+                  if task[0] in used: continue
+                  chosen.append(task[:2]);used.add(task[0])
+              remaining=[t for t in tasks if t[:2] not in chosen and t[0] not in used]
+              return chosen+prioritize_reports(remaining,attempts,index,target,limit-len(chosen),preferred)
           def report_gaps(periods, roster, index, corporate, bank_observations, import_status, index_outcomes=None):
               index_outcomes = index_outcomes or {}
               notices, parsed = {}, {}
@@ -1771,7 +1854,7 @@ jobs:
                   continue
               index_candidates.append((key, url, record.get("ammc_year", 0)))
           with ThreadPoolExecutor(max_workers=6) as executor:
-              for issuer, url, pdfs, ok in collect_in_waves(executor,index_listed_report, prioritize_reports(index_candidates, index_attempts, report_index, target_periods[0], 30),6):
+              for issuer, url, pdfs, ok in collect_in_waves(executor,index_listed_report, reserve_history(index_candidates, index_attempts, report_index, target_periods[0], 30),6):
                   index_attempts[url] = now
                   index_outcomes[url] = "linked" if pdfs else "no_pdf" if ok else "read_error"
                   if pdfs:
@@ -1900,27 +1983,33 @@ jobs:
               existing["pdf_urls"] = sorted(set(existing.get("pdf_urls", [])) | {pdf})
 
           issuer_sections = {
-              "income": r"compte(?:s)? de resultat consolide|etat du resultat consolide|compte(?:s)? de produits et (?:de )?charges(?: consolide)?|etat de resultat global des premiers semestres",
-              "balance": r"etat de la situation financiere|bilan consolide|bilan\s*[-–]\s*passif",
+              "income": r"compte(?:s)? de resultat consolide|etat du resultat consolide|etat consolide du resultat|compte(?:s)? de produits et (?:de )?charges(?: consolide)?|etat de resultat global des premiers semestres",
+              "balance": r"etat (?:de la |de )?situation financiere|bilan consolide|etat consolide de la situation financiere|bilan\s*[-–]\s*passif",
               "cash_flow": r"tableau (?:de|des) flux de tresorerie consolide|tableau de flux de tresorerie|^tft consolide\b",
               "equity_change": r"variation des capitaux propres",
           }
           issuer_rows = {
               "income": {
-                  "revenue": r"chiffre d['’]affaires(?: consolide)?",
+                  "revenue": r"chiffre d['’]affaires(?: net| consolide| net consolide)?",
+                  "ebitda": r"ebitda(?: consolide)?",
+                  "depreciation_amortization_expense": r"dotations aux amortissements",
                   "operating_income": r"resultat operationnel(?: courant)?|resultat d['’]exploitation(?: iii \(i\s*-\s*ii\))?",
                   "net_income": r"resultat(?: net)?(?: de l['’]ensemble)? consolide|resultat net de l['’]exercice|resultat net",
-                  "net_income_group": r"(?:resultat net(?: -)? )?part du groupe|resultat net attribuable aux proprietaires de la societe mere",
+                  "net_income_group": r"(?:resultat net(?: -)? )?part du groupe|resultat net part groupe|rnpg|resultat net attribuable aux proprietaires de la societe mere",
               },
               "balance": {
                   "equity": r"total (?:des )?capitaux propres(?: consolides)?|capitaux propres(?: de l[\'’]ensemble consolide)?",
                   "inventory": r"stocks(?: et en.cours)?",
                   "receivables": r"clients et comptes rattaches|creances clients(?: et comptes rattaches)?",
-                  "cash_assets": r"tresorerie et equivalents de tresorerie",
+                  "financial_debt_current": r"dettes financieres courantes",
+                  "financial_debt_noncurrent": r"dettes financieres non courantes",
+                  "cash_assets": r"tresorerie et equiv\s*alents de tresorerie",
+                  "cash_balance_assets": r"tresorerie\s*[-–]\s*actif",
+                  "net_debt": r"dette nette(?: consolidee)?|endettement net(?: consolide)?|endettement financier net|dette financiere nette",
               },
               "cash_flow": {
-                  "operating_cash_flow": r"flux (?:nets? )?de tresorerie (?:d['’]exploitation|lies? aux activites operationnelles)",
-                  "capex": r"i\s*nv\s*estissements corporels et incorporels|acquisitions? d['’]immobilisations corporelles et incorporelles",
+                  "operating_cash_flow": r"flux (?:nets? )?de tresorerie (?:d['’]exploitation|lies? aux activites operationnelles)|flux net genere par l['’]activite|flux nets de tresorerie provenant des activites d['’]exploitation \(a\)",
+                  "capex": r"i\s*nv\s*estissements corporels et incorporels|acquisitions? d['’]immobilisations(?: corporelles et incorporelles)?",
               },
           }
 
@@ -1940,7 +2029,9 @@ jobs:
               date_cell = r"(?:(30|31)[ /.-]+)?(juin?|dec(?:embre)?|0?6|12)[ /.-]+(20\d{2}|\d{2})\b"
               for page_no, page in enumerate(document.split("\f"), 1):
                   section, unit, periods = None, None, ()
+                  semester_columns = {}
                   note_column = False
+                  variation_column = False
                   lines = page.splitlines()
                   page_heading = normalized(" ".join(lines[:18]))
                   consolidated = "consolide" in page_heading and not re.search(r"comptes sociaux|etats sociaux", page_heading)
@@ -1950,7 +2041,13 @@ jobs:
                   for line in lines:
                       flat = normalized(line)
                       heading = next((key for key, pattern in issuer_sections.items() if re.search(pattern, flat)), None)
-                      if re.search(r"compte(?:s)? de resultat social|bilan social|comptes sociaux|resultats financiers sociaux|etat du resultat global", flat):
+                      if re.search(r"compte(?:s)? de resultat social|bilan social|comptes sociaux|etats sociaux|resultats financiers sociaux|comptes individuels|etats individuels|comptes separes", flat):
+                          section, unit, periods = None, None, ()
+                          consolidated = False
+                          continue
+                      if re.match(r"^(?:comptes|etats financiers) consolides\b", flat):
+                          consolidated = True
+                      if "etat du resultat global" in flat and not heading:
                           section, unit, periods = None, None, ()
                       if profile is not None and re.match(
                               r"^resultat\s*net\s*et\s*gains\s*et\s*pertes", flat):
@@ -1964,7 +2061,9 @@ jobs:
                           iam_income = filename == "Maroc_Telecom_RFS_S1_26.pdf" and flat.startswith("etat de resultat global des premiers semestres")
                           section = heading if consolidated or "consolide" in flat or iam_income else None
                           unit, periods = None, ()
+                          semester_columns = {}
                           note_column = False
+                          variation_column = False
                           if profile is not None and section is not None:
                               inline = re.search(r"\(en (milliers de |millions de )?(?:dirhams|dh|mad)\)", flat)
                               if inline:
@@ -1973,21 +2072,46 @@ jobs:
                       if section not in issuer_rows:
                           continue
                       # Only explicit unit headers set the scale. Per-share rows do not.
-                      header = re.match(r"^\(?(?:montants |actif |passif )?en (milliers de |millions de )?(?:dirhams|dh|mad)\b", flat)
-                      if not periods and header:
+                      header = re.match(r"^\(?(?:montants |actif \(?|passif \(?)?en (milliers de |millions de )?(?:dirhams|dh|mad)\b", flat)
+                      if header:
                           unit = {None: Decimal("0.000001"), "milliers de ": Decimal("0.001"),
                                   "millions de ": Decimal(1)}[header.group(1)]
+                      # Explicit abbreviated monetary units; never infer a unit from values.
+                      if not periods and re.fullmatch(r"\(?\s*(?:en\s+)?(?:kdh|kmad|k dh|k mad|mdh|mmad|m dh|m mad)\s*\)?", flat):
+                          unit = Decimal("0.001") if "k" in flat else Decimal(1)
+                      # Units printed alongside column dates, e.g. En KDH | 30/06/2026 | 30/06/2025.
+                      unit_header = re.match(r"^\(?\s*(?:en\s+)?(kdh|kmad|k dh|k mad|mdh|mmad|m dh|m mad)\b", flat)
+                      if unit_header and not periods:
+                          unit = Decimal("0.001") if unit_header.group(1).startswith("k") else Decimal(1)
                       dates = tuple(issuer_table_date(*m.groups()) for m in re.finditer(date_cell, flat))
-                      if filename == "Maroc_Telecom_RFS_S1_26.pdf" and section == "income":
+                      if len(re.findall(r"\b20\d{2}-(?:06-30|12-31)\b", flat)) >= 2:
+                          dates = tuple(re.findall(r"\b20\d{2}-(?:06-30|12-31)\b", flat))
+                      if section in ("income", "cash_flow") and consolidated:
                           semester_years = re.findall(r"\bs1[- ](20\d{2})\b", flat)
                           if len(semester_years) == 2:
                               dates = tuple(year + "-06-30" for year in semester_years)
-                      if len(dates) == 2 and len(set(dates)) == 2 and max(dates) <= now[:10] and all(
+                      if 2 <= len(dates) <= 6 and len(set(dates)) == len(dates) and max(dates) <= now[:10] and all(
                               date[5:] in ("06-30", "12-31") for date in dates):
                           periods = dates
+                          semester_columns = {}
+                          # S1 is an explicit first-semester designation, not an inference from a closing date.
+                          # Reject mixed quarter/semester headers and any mismatch with the dated columns.
+                          s1_years = re.findall(r"\bs1[- ](20\d{2})\b", flat)
+                          if (section in ("income", "cash_flow") and len(s1_years) == len(dates)
+                                  and tuple(y + "-06-30" for y in s1_years) == dates
+                                  and not re.search(r"\b(?:t[1-4]|q[1-4]|s2)[- ]?20\d{2}\b", flat)):
+                              semester_columns = {d: flat for d in dates}
+                          if len(dates) > 2 and section != "balance" and len({d[5:] for d in dates}) != 1:
+                              periods = ()
+                              continue
+                          # A half-year flow must not use a full-year comparative as a comparable half-year.
+                          # Retain explicit dates here; downstream growth already requires matching periods.
+                          if any(not ((d.endswith("-06-30")) or (d.endswith("-12-31"))) for d in periods):
+                              periods = ()
                           if auto_s1 and section == "income":
                               periods = tuple(period if period.endswith("-06-30") else None for period in dates)
                           note_column = profile is not None and bool(re.match(r"^notes?\b", flat))
+                          variation_column = bool(re.search(r"\b(?:variation|evolution|var\.)\s*(?:\(%\)|%)?\s*$", flat))
                       if (vicenne_heading and section in issuer_rows and re.search(r"exercice precedent", flat)
                               and re.search(r"exercice\s+exercice precedent", flat)):
                           if unit is None:
@@ -2010,11 +2134,13 @@ jobs:
                           )
                           if values:
                               cells = [label, *(re.sub(r"^([+-])\s+", r"\1", value) for value in values.groups())]
-                      if len(cells) == 4 and filename == "Maroc_Telecom_RFS_S1_26.pdf" and re.fullmatch(r"\d{1,2}", cells[1]):
+                      if len(cells) == len(periods) + 2 and filename == "Maroc_Telecom_RFS_S1_26.pdf" and re.fullmatch(r"\d{1,2}", cells[1]):
                           cells.pop(1)
-                      if len(cells) == 4 and note_column and re.fullmatch(r"\d+(?:\.\d+)*", cells[1]):
+                      if len(cells) == len(periods) + 2 and note_column and re.fullmatch(r"\d+(?:\.\d+)*", cells[1]):
                           cells.pop(1)
-                      if len(cells) != 3:
+                      if len(cells) == len(periods) + 2 and (re.fullmatch(r"[+-]?\d+(?:[,.]\d+)?\s*%", cells[-1]) or (variation_column and re.fullmatch(r"(?:[+-]?\d+(?:[,.]\d+)?|[-–—]|n/?a)", cells[-1], re.I))):
+                          cells.pop()
+                      if len(cells) != len(periods) + 1:
                           continue
                       labels = issuer_rows[section]
                       if section == "income" and profile in sector_rows:
@@ -2048,12 +2174,141 @@ jobs:
                           if field == "capex":
                               value = abs(value)
                           values = observations.setdefault(period, {}).setdefault(field, {})
-                          values.setdefault(value, {"url": pdf, "page": page_no, "section": section, "label": cells[0], "source_unit_mdh": float(unit)})
+                          values.setdefault(value, {"url": pdf, "page": page_no, "section": section, "label": cells[0], "source_unit_mdh": float(unit), "period_end": period, **({"period_start": period[:4]+"-01-01", "period_basis": "explicit_s1_column", "period_header": semester_columns[period]} if section in ("income", "cash_flow") and period in semester_columns else ({"period_start": period[:4]+"-01-01"} if section == "cash_flow" and period.endswith("-06-30") and (re.search(r"premiers semestres", page_heading) or re.search(r"rapport financier semestriel 20\d{2} au 30 juin " + period[:4], page_heading)) else {}))})
               return observations
 
 
 
           # Conservative extraction: only explicitly consolidated, dated, single-value statements.
+          def extract_consolidated_ebitda(document, pdf):
+              # Strictly scoped alternative for activity reports: explicit consolidated
+              # monetary prose or a group table with explicit semester columns.
+              found = {}
+              def add(period, raw, unit, page, label):
+                  if period > now[:10]:
+                      return
+                  value = amount(raw, unit)
+                  if not __import__('math').isfinite(value):
+                      return
+                  found.setdefault(period, {}).setdefault('ebitda', {})[value] = {
+                      'url': pdf, 'page': page, 'section': 'consolidated_activity',
+                      'label': label, 'source_unit_mdh': amount('1', unit)}
+              for page_no, page in enumerate(document.split('\f'), 1):
+                  lines = page.splitlines()
+                  # Only the consolidated group section; reset when a segment begins.
+                  group = False
+                  columns = None
+                  for line in lines:
+                      flat = normalized(line)
+                      if re.fullmatch(r'resultats consolides(?: du groupe)?', flat):
+                          group, columns = True, None
+                          continue
+                      if re.match(r'^(?:resultats|activites) (?:au maroc|a l[’\']international|international|des filiales|par segment)|^comptes sociaux', flat):
+                          group, columns = False, None
+                      if group and re.search(r'\bifrs en millions (?:mad|dh|dirhams)\b', flat):
+                          dates = list(re.finditer(r'\b(s1|t[1-4])\s+(20\d{2})\b', line, re.I))
+                          if len(dates) == 4 and [m[1].lower() for m in dates] == ['t2','t2','s1','s1'] and dates[0][2] == dates[2][2] and dates[1][2] == dates[3][2] and int(dates[3][2])-int(dates[2][2]) == 1:
+                              columns = dates
+                      if group and columns and re.match(r'^ebitda\s{2,}', line.strip(), re.I):
+                          cells = re.split(r'\s{2,}', line.strip())
+                          if len(cells)==9 and all(re.fullmatch(numeric,cells[i]) for i in (1,2,5,6)) and all(re.fullmatch(r'[+-]?\d+(?:[,.]\d+)?\s*%',cells[i]) for i in (3,4,7,8)):
+                              for i, col in ((5,columns[2]),(6,columns[3])):
+                                  add(col[2]+'-06-30',cells[i],'millions de dirhams',page_no,line.strip())
+                          columns=None
+                      # Narrative with explicit consolidation, amount, unit AND period.
+                      # No extrapolation from rounded percentage or chart.
+                      m = re.search(r'\bebitda consolide\s+(?:atteint|ressort a|s[’\']etablit a|s[’\']eleve a)\s+' + money_pattern + r'\s+au premier semestre\s+(20\d{2})\b',flat)
+                      if m:
+                          add(m[3]+'-06-30',m[1],m[2],page_no,line.strip())
+                  # Explicit group EBITDA comparison in prose, with unit on each
+                  # operand and explicit semester/year. Never equate EBE with EBITDA.
+                  flat_page = normalized(page)
+                  comparison_pattern = (r"\bebitda (?:du groupe|consolide)\s+"
+                      r"(?:progresse|augmente|recule|baisse|diminue|evolue)\s+de\s+"
+                      r"[+−-]?\d+(?:[,.]\d+)?\s*%\s*,?\s*passant de\s+"
+                      + money_pattern + r"\s+au s1\s+(20\d{2})\s+a\s+"
+                      + money_pattern + r"\s+au s1\s+(20\d{2})\b")
+                  for m in re.finditer(comparison_pattern, flat_page):
+                      if int(m[6]) - int(m[3]) != 1 or m[6]+'-06-30' > now[:10]:
+                          continue
+                      add(m[3]+'-06-30',m[1],m[2],page_no,m.group())
+                      add(m[6]+'-06-30',m[4],m[5],page_no,m.group())
+                  # Chart recovery: require a monetary EBITDA title, a unique pair of
+                  # semester labels, aligned amounts and independent consolidated prose
+                  # confirming the current bar. Reject ambiguity, never infer from percent.
+                  for h, line in enumerate(lines):
+                      title = re.search(r"\bEBITDA\s*\(M\s*(?:MAD|DH)\)", line, re.I)
+                      if not title:
+                          continue
+                      end = re.search(r"\s{2,}\S", line[title.end():])
+                      right = title.end() + end.end()-1 if end else len(line)+24
+                      left = title.start()-4
+                      candidates = []
+                      for k in range(h+1,min(h+23,len(lines))):
+                          dates = [m for m in re.finditer(r"\bS1\s+(20\d{2})\b",lines[k],re.I) if left <= m.start() and m.end() <= right]
+                          if len(dates)==2 and int(dates[1][1])-int(dates[0][1])==1:
+                              candidates.append((k,dates))
+                      if len(candidates)!=1:
+                          continue
+                      k, dates = candidates[0]
+                      centers = [(m.start()+m.end())/2 for m in dates]
+                      values = [[],[]]
+                      for row in lines[h+1:k]:
+                          for m in re.finditer(r"(?<!\S)\d+(?:[,.]\d+)?(?!\S)",row):
+                              x=(m.start()+m.end())/2
+                              if not left <= m.start() < right:
+                                  continue
+                              distances=[abs(x-c) for c in centers]
+                              j=min(range(2),key=distances.__getitem__)
+                              if distances[j]<=4 and abs(distances[0]-distances[1])>=4:
+                                  values[j].append(m.group())
+                      if any(len(v)!=1 for v in values):
+                          continue
+                      current=dates[1][1]+'-06-30'
+                      prior=dates[0][1]+'-06-30'
+                      observed=found.get(current,{}).get('ebitda',{})
+                      v=amount(values[1][0],'m mad')
+                      if set(observed)!={v} or observed[v]['page']!=page_no:
+                          continue
+                      add(prior,values[0][0],'m mad',page_no, 'Graphique EBITDA (M MAD) | '+dates[0].group()+' : '+values[0][0]+' | '+dates[1].group()+' : '+values[1][0]+' ; barre actuelle corroborée par le texte consolidé')
+              return found
+
+          def extract_debt_evidence(document, pdf):
+              # Explicit group debt prose only; published percentage is not a monetary amount.
+              facts, rates = {}, {}
+              def add(period, raw, unit, page, label):
+                  if period and period <= now[:10]:
+                      facts.setdefault(period, {}).setdefault('net_debt', {})[amount(raw, unit)] = {'url':pdf,'page':page,'section':'consolidated_debt','label':label,'source_unit_mdh':amount('1',unit)}
+              group = r"(?:endettement net consolide|dette nette consolidee|dette nette du groupe(?: [a-z]+){0,4}?)"
+              pair = re.compile(group+r" passe de "+money_pattern+r" (?:a |au |fin )?"+r"(?:(20\d{2})|"+date_pattern+r") a "+money_pattern+r" (?:au |a fin )"+date_pattern)
+              rate = re.compile(group+r" (?:atteint|s['’]eleve a|ressort a) "+money_pattern+r" au "+date_pattern+r",? en (hausse|baisse|progression|recul) de (\d+(?:[,.]\d+)?) % par rapport a (?:fin )"+date_pattern)
+              for page_no,page in enumerate(document.split('\f'),1):
+                  plain=normalized(page)
+                  # A labelled debt figure explicitly excluding leases is a distinct
+                  # accounting measure, never the generic net_debt used in scoring.
+                  heading = re.search(r"rapport d['’]activite au " + date_pattern, plain)
+                  consolidated = re.search(r"consolid[eé]s du groupe|consolide s1", plain)
+                  if heading and consolidated:
+                      period = date_iso(*heading.groups())
+                      for m in re.finditer(r"(?im)^\s*dette nette\s*\n\s*([-−]?\s*\d+(?:[.,]\d+)?)\s*(MDH|M DH)\s*\n\s*\*?\s*hors encours leasing\s*$", page):
+                          if period and period <= now[:10]:
+                              value = amount(m[1].replace('−','-').replace(' ',''), m[2].lower().replace(' ',''))
+                              facts.setdefault(period, {}).setdefault('net_debt_excluding_leases', {})[value] = {'url':pdf,'page':page_no,'section':'consolidated_debt','label':m[0].strip(),'source_unit_mdh':1,'period_end':period,'definition':'hors encours leasing; non interchangeable avec dette nette générale'}
+                  for m in pair.finditer(plain):
+                      raw,u,year,d,month,y,raw2,u2,d2,month2,y2=m.groups()
+                      prior=year+'-12-31' if year else date_iso(d,month,y)
+                      current=date_iso(d2,month2,y2)
+                      if prior and current and prior<current<=now[:10]:
+                          add(prior,raw,u,page_no,m[0]); add(current,raw2,u2,page_no,m[0])
+                  for m in rate.finditer(plain):
+                      raw,u,d,month,y,direction,pct,pd,pm,py=m.groups()
+                      current=date_iso(d,month,y); prior=date_iso(pd,pm,py)
+                      if prior and current and prior<current<=now[:10]:
+                          add(current,raw,u,page_no,m[0])
+                          item={'percent':float(pct.replace(',','.'))*(-1 if direction in ('baisse','recul') else 1),'period_end':current,'prior_period_end':prior,'url':pdf,'page':page_no,'reference':m[0],'status':'extracted_unverified'}
+                          if item not in rates.setdefault(current,[]): rates[current].append(item)
+              return facts,rates
+
           def extract_corporate(document, pdf, profile=None):
               plain = normalized(document)
               labels = {
@@ -2177,6 +2432,27 @@ jobs:
                   for period, fields in table_observations.items():
                       for field, values in fields.items():
                           grouped.setdefault(period, {})[field] = set(values)
+              # Preserve legacy reviewed readings; recover only missing capex from
+              # the explicitly consolidated cash-flow table, never overwrite a conflict.
+              if legacy_tables and pdf.endswith("/Akdital_RFS_S1_26.pdf"):
+                  for period, fields in extract_issuer_tables(document, pdf, profile).items():
+                      for field, values in fields.items():
+                          if field != "capex" or not values:
+                              continue
+                          grouped.setdefault(period, {}).setdefault(field, set()).update(values)
+                          table_observations.setdefault(period, {}).setdefault(field, {}).update(values)
+              if profile not in ("bank", "finance", "insurance"):
+                  for period, fields in extract_consolidated_ebitda(document, pdf).items():
+                      for field, values in fields.items():
+                          grouped.setdefault(period, {}).setdefault(field, set()).update(values)
+                          table_observations.setdefault(period, {}).setdefault(field, {}).update(values)
+              debt_rates = {}
+              if profile not in ('bank','finance','insurance'):
+                  debt_facts, debt_rates = extract_debt_evidence(document,pdf)
+                  for period, fields in debt_facts.items():
+                      for field, values in fields.items():
+                          grouped.setdefault(period, {}).setdefault(field,set()).update(values)
+                          table_observations.setdefault(period, {}).setdefault(field, {}).update(values)
               results = []
               for period, fields in grouped.items():
                   fields = {field: {round(value, 6) for value in values} for field, values in fields.items()}
@@ -2190,6 +2466,8 @@ jobs:
                           field: [{"value": value, **source} for value, source in values.items()]
                           for field, values in table_observations[period].items()
                       }
+                  if period in debt_rates:
+                      report["published_debt_variations"] = debt_rates[period]
                   if conflicts:
                       report["extraction_conflicts"] = conflicts
                       report["warnings"] = ["Valeurs divergentes à vérifier : " + kind for kind in conflicts]
@@ -2208,7 +2486,16 @@ jobs:
               return None
 
           def merge_corporate_report(old, extracted):
+              # Never overwrite an accounting identity with a different one.
+              if old and extracted:
+                  for key in ("period_end", "url", "scope", "unit"):
+                      if not old.get(key) or not extracted.get(key) or old[key] != extracted[key]:
+                          raise ValueError("Identité comptable incompatible : " + key)
               merged = {**old, **extracted}
+              if old.get("published_debt_variations") or extracted.get("published_debt_variations"):
+                  combined = list(old.get("published_debt_variations", []))
+                  combined.extend(x for x in extracted.get("published_debt_variations", []) if x not in combined)
+                  merged["published_debt_variations"] = combined
               verified = set(old.get("verified_fields", []))
               if old.get("verified") is True:
                   verified.update(key for key, value in old.items() if financial_number(value))
@@ -2243,6 +2530,10 @@ jobs:
                       conflicts[field].add(value)
                   if field not in verified:
                       automatic.add(field)
+                      # A changed extraction is evidence of a discrepancy, not a revision approval.
+                      prior_values = value_history.get(field, set())
+                      if len({round(v, 6) for v in prior_values}) > 1:
+                          conflicts.setdefault(field, set()).update(prior_values)
                       continue
                   known_resolution = old.get("resolved_conflicts", {}).get(field, [])
                   if (field not in conflicts and known_resolution and known_resolution[-1].get("value") == old.get(field)
@@ -2385,7 +2676,10 @@ jobs:
                   candidates.setdefault(key, set()).add(row["value"])
               return {key for key, amounts in candidates.items() if len(amounts) > 1}
 
-          corporate_done = set(previous.get("corporate_reports_done", [])) if previous.get("corporate_parser_version") in (16,17,18,19) else set()
+          CORPORATE_READER_REVISION = 24
+          def reader_current(status):
+              return status.get("reader_revision") == CORPORATE_READER_REVISION and status.get("status") in ("extracted", "review_required")
+          corporate_done = {url for url in previous.get("corporate_reports_done", []) if reader_current(previous.get("corporate_import_status", {}).get(url, {}))}
           corporate_attempts = previous.get("corporate_attempts", {})
           corporate_import_status = previous.get("corporate_import_status", {})
           sector_rows = {
@@ -2604,6 +2898,9 @@ jobs:
           from urllib.error import HTTPError
           validators=dict(discovery_state.get("validators_v2",{}))
           completed=dict((resume or {}).get("results",{}))
+          if previous.get("corporate_parser_version") != CORPORATE_READER_REVISION:
+              completed = {}
+              validators = {}
           checkpoint_path=Path("reprise/publications-analyse.audit.aead")
           # Candidats documentaires isolés. Aucun accès depuis les ratios ou les avis.
           def pending_rows(text,issuer,url,digest):
@@ -2644,6 +2941,31 @@ jobs:
                           found.append(dict(issuer=issuer,url=url,sha256=digest,page=n,field=key,raw=raw,value=float(amount),unit='M DH',period_end=date,scope='consolidated',status='unverified'))
                       if len(found)>=200:return found
               return found
+          def extracted_review_candidates(issuer, url, digest, reports, page_count):
+              # Private evidence only. The signed review register is never modified here.
+              from datetime import date
+              if not re.fullmatch(r"[a-f0-9]{64}", digest) or not issuer or not url:
+                  return []
+              result=[]
+              fields={"equity","operating_cash_flow","capex","revenue","operating_income","net_income","net_income_group","ebitda","inventory","receivables","net_debt"}
+              for report in reports:
+                  if report.get("url")!=url or report.get("scope")!="consolidated" or report.get("unit")!="M DH":continue
+                  for field, entries in report.get("extraction_evidence",{}).items():
+                      if field not in fields or field in report.get("extraction_conflicts",{}) or field in report.get("official_documentary_discrepancies",{}) or report.get("field_verification_status",{}).get(field)=="disputed":continue
+                      value=report.get(field)
+                      if not financial_number(value):continue
+                      for evidence in entries:
+                          if evidence.get("value")!=value or evidence.get("url")!=url or evidence.get("period_end")!=report.get("period_end"):continue
+                          page=evidence.get("page"); scale=evidence.get("source_unit_mdh"); end=evidence.get("period_end"); start=evidence.get("period_start")
+                          if type(page)!=int or not 1<=page<=page_count or scale not in (1,0.001,0.000001,1000) or not evidence.get("label"):continue
+                          try:
+                              finish=date.fromisoformat(end)
+                              if field not in ("equity","inventory","receivables","net_debt") and (not start or date.fromisoformat(start)>=finish):continue
+                          except (TypeError,ValueError):continue
+                          row=dict(issuer=issuer,url=url,sha256=digest,page=page,field=field,value=value,unit="M DH",source_unit_mdh=scale,period_end=end,scope="consolidated",label=evidence["label"],status="unverified",origin="extraction_evidence")
+                          if start:row["period_start"]=start
+                          if row not in result:result.append(row)
+              return result
           queue3=dict(discovery_state.get('pending_v3',{}))
           def valid_checkpoint(rec,stamp):
               try:
@@ -2654,7 +2976,7 @@ jobs:
               issuer,url,rows,banking,ok=result
               if ok is False or not os.environ.get("PORTFOLIO_AUDIT_KEY"):return
               if url in completed and checkpoint_path.is_file():return
-              completed[url]=dict(captured=completed.get(url,{}).get("captured",now),pending=queue3.get(url,[]),result=result,digest=observed_hashes.get(url,hashes.get(url)),validator=validators.get(url),profile=listed_by_key[issuer]["metric_profile"])
+              completed[url]=dict(captured=completed.get(url,{}).get("captured",now),pending=queue3.get(url,[]),result=result,digest=observed_hashes.get(url,hashes.get(url)),validator=validators.get(url),profile=listed_by_key[issuer]["metric_profile"],reader_revision=CORPORATE_READER_REVISION)
               body=dict(baseline_state,_rc2_checkpoint=dict(registry=register_hash,results=completed))
               blob=audit_cipher(json.dumps(body,allow_nan=False).encode(),key_text=os.environ["PORTFOLIO_AUDIT_KEY"])
               if checkpoint_path.parent.is_symlink():raise ValueError("Répertoire de reprise interdit")
@@ -2671,7 +2993,7 @@ jobs:
               old=validators.get(url,{})
               headers={"User-Agent":"MonPortfolio/1.0"}
               tag=old.get("etag")
-              if hashes.get(url) and old.get("digest")==hashes[url] and not retries.get(url,{}).get("failures") and isinstance(tag,str) and re.fullmatch(r'"[!-~]{1,180}"',tag):
+              if reader_current(corporate_import_status.get(url,{})) and hashes.get(url) and old.get("digest")==hashes[url] and not retries.get(url,{}).get("failures") and isinstance(tag,str) and re.fullmatch(r'"[!-~]{1,180}"',tag):
                   headers["If-None-Match"]=tag
               try:
                   with ammc_client.open(Request(url,headers=headers),timeout=10) as response:
@@ -2688,12 +3010,66 @@ jobs:
                       exc.close()
                       return None
                   raise
+          def c37_collect_eps_candidates(document, issuer, url, digest):
+              """C28: conservative candidate extractor; never grants verification."""
+              import re
+              from decimal import Decimal
+              from urllib.parse import urlsplit
+              from datetime import date
+
+              NUM = r'[+−-]?\d+(?:[,.]\d+)?'
+
+              def extract_annual_eps(text, *, url, page, period_end, scope):
+                  """One page, explicitly dated annual columns, basic EPS in DH/action.
+                  Caller must establish issuer, consolidated scope and document authenticity.
+                  Unsupported layouts return no candidates.
+                  """
+                  u=urlsplit(url)
+                  if u.scheme!='https' or u.hostname not in {'ammc.ma','www.ammc.ma'} or not u.path.lower().endswith('.pdf') or u.username or u.password: return []
+                  if scope!='consolidated' or type(page) is not int or page<1: return []
+                  try: d=date.fromisoformat(period_end)
+                  except (ValueError,TypeError): return []
+                  if d.month!=12 or d.day!=31: return []
+                  rows=text.splitlines(); candidates=[]
+                  for i,line in enumerate(rows):
+                      cells=re.split(r'\s{2,}',line.strip())
+                      if len(cells)<3 or cells[0].casefold() not in {'exercice','exercices'}: continue
+                      if not all(re.fullmatch(r'20\d{2}',x) for x in cells[1:]): continue
+                      years=list(map(int,cells[1:]));
+                      if len(set(years))!=len(years) or any(abs(a-b)!=1 for a,b in zip(years,years[1:])) or d.year not in years: continue
+                      for row in rows[i+1:i+8]:
+                          c=re.split(r'\s{2,}',row.strip())
+                          if not row.strip() or c[0].casefold() in {'exercice','exercices'}: break
+                          if len(c)!=len(cells): continue
+                          if not re.fullmatch(r'(?:(?:bénéfice|résultat) (?:de base )?par action(?: de base)?|résultat net par action)\s*\((?:DH|MAD)/action\)',c[0],re.I): continue
+                          # Exact net EPS label is a candidate only; documentary confirmation required.
+                          if ('de base' not in c[0].casefold() and not c[0].casefold().startswith('résultat net par action (')) or not all(re.fullmatch(NUM,x) for x in c[1:]): continue
+                          v=Decimal(c[1+years.index(d.year)].replace(',','.').replace('−','-'))
+                          candidates.append(dict(kind='basic_eps',value=float(v),unit='DH/share',scope=scope,period_start=f'{d.year}-01-01',period_end=period_end,url=url,page=page,header=line,row=row,verified=False, requires_basic_eps_confirmation='de base' not in c[0].casefold()))
+                  if len({x['value'] for x in candidates})!=1: return []
+                  return candidates[:1]
+
+
+              def collect_eps_candidates(document, issuer, url, digest):
+                  """Collect only, never approve; explicit consolidated heading on same page."""
+                  if not isinstance(issuer,str) or not issuer or not re.fullmatch(r'[a-f0-9]{64}',digest): return []
+                  out=[]
+                  for page,body in enumerate(document.split('\f'),1):
+                      if not re.search(r'(?im)^\s*(?:comptes|états financiers|résultats) consolidés\s*$',body): continue
+                      if re.search(r'(?im)^\s*(?:comptes|états financiers) (?:sociaux|individuels)\b',body): continue
+                      for year in sorted(set(re.findall(r'(?m)^\s*exercices?\s{2,}((?:20\d{2}\s*){2,})$',body,re.I))):
+                          for y in re.findall(r'20\d{2}',year):
+                              for c in extract_annual_eps(body,url=url,page=page,period_end=y+'-12-31',scope='consolidated'):
+                                  out.append({**c,'issuer':issuer,'pdf_sha256':digest,'status':'review_required'})
+                  return out
+              return collect_eps_candidates(document, issuer, url, digest)
+          valuation_candidates_c37 = {}
           def collect_corporate(task):
               issuer, pdf = task
               profile = listed_by_key[issuer]["metric_profile"]
               try:
                   cached=completed.get(pdf)
-                  if cached and valid_checkpoint(cached,now) and cached["profile"]==profile and list(cached["result"][:2])==[issuer,pdf]:
+                  if cached and cached.get("reader_revision")==CORPORATE_READER_REVISION and valid_checkpoint(cached,now) and cached["profile"]==profile and list(cached["result"][:2])==[issuer,pdf]:
                       if cached["digest"]:observed_hashes[pdf]=cached["digest"]
                       if cached["validator"]:validators[pdf]=cached["validator"]
                       queue3[pdf]=cached.get('pending',[])
@@ -2707,11 +3083,12 @@ jobs:
                       raise ValueError("Devise hors MAD, lecture séparée obligatoire")
                   digest=hashlib.sha256(data).hexdigest()
                   observed_hashes[pdf]=digest
-                  if pdf in queue3 and hashes.get(pdf)==digest and not retries.get(pdf,{}).get("failures") and corporate_import_status.get(pdf,{}).get("status") in ("review_required","extracted"):
+                  if reader_current(corporate_import_status.get(pdf,{})) and pdf in queue3 and hashes.get(pdf)==digest and not retries.get(pdf,{}).get("failures") and corporate_import_status.get(pdf,{}).get("status") in ("review_required","extracted"):
                       return issuer,pdf,[],[],None
                   document = subprocess.check_output(["pdftotext", "-layout", "-", "-"], input=data, env={k:os.environ[k] for k in ("PATH","SYSTEMROOT","LANG","TEMP","TMP") if k in os.environ}, timeout=20).decode("utf-8")
                   if not document.strip():raise ValueError("PDF sans texte exploitable")
                   queue3[pdf]=pending_rows(document,issuer,pdf,digest)
+                  valuation_candidates_c37[pdf]=c37_collect_eps_candidates(document,issuer,pdf,digest)
                   reports = extract_bank_statements(document, pdf) if profile == "bank" else extract_corporate(document, pdf, profile)
                   banking = {}
                   if profile == "bank":
@@ -2725,6 +3102,7 @@ jobs:
                               identity = (row["kind"], row["period_end"], row["unit"], row["value"])
                               item = banking.setdefault(identity, {**row, "documentary_references": []})
                               item["documentary_references"].append({"url": f"{pdf}#page={page}", "page": page})
+                  queue3[pdf].extend(extracted_review_candidates(issuer,pdf,digest,reports,len(document.split("\f"))))
                   return issuer, pdf, reports, list(banking.values()), True
               except (OSError, ValueError, subprocess.SubprocessError) as error:
                   if isinstance(error,(TimeoutError,ConnectionResetError,ConnectionAbortedError)):raise
@@ -2736,11 +3114,23 @@ jobs:
           bank_layout_done = set(discovery_state.get("bank_layout_done", []))
           all_tasks = corporate_candidates(extended_index, set())
           bank_retry = {pdf for issuer, pdf, _ in all_tasks if issuer in bank_issuers and pdf not in bank_layout_done}
+          def reader_due(url, status, retry, stamp):
+              # Bypass a prior successful 30-day cooldown once per new reader revision.
+              # Failed downloads still respect backoff, preventing request storms.
+              if not reader_current(status) and not retry.get("failures"):
+                  return True
+              return ready_for_review(url,{url:retry},stamp)
           corporate_tasks = [job for job in all_tasks if (job[1] not in corporate_done or job[1] in bank_retry or job[1] in retries)
-                             and ready_for_review(job[1],retries,now) and job[0]!=listed.get("NKL",{}).get("issuer_key")]
+                             and reader_due(job[1],corporate_import_status.get(job[1],{}),retries.get(job[1],{}),now) and job[0]!=listed.get("NKL",{}).get("issuer_key")]
           priority={i for i,u,y in corporate_tasks if not any(row.get("period_end")==target_periods[0] for row in corporate_reports.get(i,[])) and u not in corporate_attempts}
           fresh={pdf for x in report_index.values() if x.get('pdf_links_checked_at')==now for pdf in x.get('pdf_urls',[])}
-          recent=report_batch([job for job in corporate_tasks if job[1] in fresh],corporate_attempts,4)
+          history_selection=reserve_history(corporate_tasks,corporate_attempts,extended_index,target_periods[0],12)
+          # Keep only the explicit archive portion, not the regular rotation.
+          history_period_set=set(historical_periods(target_periods[0]))-{target_periods[0]}
+          history_keys={(record.get("issuer") or identify_report(record),url) for notice,record in extended_index.items()
+                        if notice_period(record) in history_period_set for url in [notice,*record.get("pdf_urls",())]}
+          historical=[pair for pair in history_selection if pair in history_keys][:4]
+          recent=historical+report_batch([job for job in corporate_tasks if job[1] in fresh and job[0] not in {i for i,u in historical}],corporate_attempts,min(4,8-len(historical)))
           claimed={i for i,u in recent}
           backlog=[job for job in corporate_tasks if job[0] not in claimed and job[1] in corporate_import_status and (corporate_import_status[job[1]].get("status")=="review_required" or corporate_import_status[job[1]].get("conflicts_pending"))]
           recent+=report_batch(backlog,corporate_attempts,3)
@@ -2751,7 +3141,7 @@ jobs:
           for issuer,url,_ in all_tasks:owners.setdefault(url,set()).add(issuer)
           ambiguous={url for url,v in owners.items() if len(v)>1}
           scheduled=list(dict.fromkeys((i,u) for i,u in scheduled if u not in ambiguous))
-          pending=[(i,u) for i,u,_ in all_tasks if u in completed and u not in ambiguous and completed[u]['result'][0]==i]
+          pending=[(i,u) for i,u,_ in all_tasks if u in completed and u not in ambiguous and completed[u].get("reader_revision")==CORPORATE_READER_REVISION and completed[u]['result'][0]==i]
           # Appliquer les résultats déjà authentifiés sans consommer le quota réseau.
           done_pairs=set(pending)
           scheduled=list(dict.fromkeys(pending))+[z for z in scheduled if z not in done_pairs][:12]
@@ -2763,12 +3153,28 @@ jobs:
                   except (TimeoutError,ConnectionResetError,ConnectionAbortedError):
                       if attempt or monotonic()+12>=collection_deadline:
                           return task[0],task[1],[],[],False
+          def archive_reading(ledger, issuer, url, digest, revision, stamp, reports, banking, pending):
+              # Evidence only: never promote a reading to verified financial data.
+              if not issuer or not url or not isinstance(digest,str) or not re.fullmatch(r'[a-f0-9]{64}',digest):
+                  raise ValueError("Identité documentaire incomplète")
+              payload = {"issuer":issuer,"url":url,"sha256":digest,"reader_revision":revision,
+                         "reports":reports,"banking":banking,"pending":pending}
+              raw=json.dumps(payload,sort_keys=True,ensure_ascii=False,allow_nan=False)
+              key=hashlib.sha256(raw.encode('utf-8')).hexdigest()
+              if key not in ledger:
+                  ledger[key]={**json.loads(raw),"first_observed_at":stamp,"last_observed_at":stamp}
+              else:
+                  ledger[key]["last_observed_at"]=max(stamp,ledger[key]["last_observed_at"])
+              return key
+          reading_ledger=copy.deepcopy(discovery_state.get("reading_ledger_v1",{}))
           with ThreadPoolExecutor(max_workers=4) as executor:
               for issuer, pdf, reports, banking, ok in collect_in_waves(executor,resilient_reader,scheduled,4):
                   checkpoint((issuer,pdf,reports,banking,ok))
                   corporate_attempts[pdf] = now
                   retries[pdf]=next_attempt(retries.get(pdf,{}),ok is not False,now)
                   if ok is None:continue
+                  if ok and pdf in observed_hashes:
+                      archive_reading(reading_ledger,issuer,pdf,observed_hashes[pdf],CORPORATE_READER_REVISION,now,reports,banking,queue3.get(pdf,[]))
                   if pdf in observed_hashes:
                       hashes[pdf]=observed_hashes[pdf]
                   if issuer in bank_issuers and ok and (reports or banking):
@@ -2780,7 +3186,7 @@ jobs:
                   corporate_import_status[pdf] = {
                       "issuer": issuer, "checked_at": now,
                       "status": "extracted" if ok and (reports or banking) and not any(x.get("extraction_conflicts") for x in reports) else "review_required" if ok else "download_or_read_error",
-                      "report_count": len(reports), "fields": sorted(candidate_fields),
+                      "report_count": len(reports), "fields": sorted(candidate_fields), "reader_revision": CORPORATE_READER_REVISION if ok else None,
                   }
                   print("Extraction entreprise :", issuer, pdf, "rapports :", len(reports), "lecture :", ok)
                   for row in banking:
@@ -3049,6 +3455,70 @@ jobs:
 
 
 
+          def extracted_profit_diagnostics(reports):
+              """Audit candidates only; never promotes extracted values to verified values."""
+              from math import isfinite
+              def number(v): return type(v) in (int,float) and isfinite(v)
+              def operand(period, field):
+                  rows=[r for r in reports if r.get('period_end')==period and r.get('scope')=='consolidated' and r.get('unit')=='M DH']
+                  if any(field in r.get('extraction_conflicts',{}) or field in r.get('official_documentary_discrepancies',{}) or r.get('field_verification_status',{}).get(field)=='disputed' for r in rows):
+                      return None,'donnee_litigieuse',[]
+                  matches=[r for r in rows if number(r.get(field))]
+                  values={r[field] for r in matches}
+                  if len(values)>1: return None,'valeurs_divergentes',[]
+                  if not values: return None,'operande_non_extraite',[]
+                  return next(iter(values)),None,sorted({r['url'] for r in matches if r.get('url')})
+              result=[]
+              for period in sorted({r.get('period_end','') for r in reports}):
+                  if not re.fullmatch(r'20\d{2}-(?:06-30|12-31)',period): continue
+                  prior=str(int(period[:4])-1)+period[4:]
+                  specs=[('croissance_ca','revenue',period,'revenue',prior,True),('croissance_rnpg','net_income_group',period,'net_income_group',prior,True),('croissance_resultat_net_consolide','net_income',period,'net_income',prior,True),('marge_nette_consolidee','net_income',period,'revenue',period,False),('marge_operationnelle','operating_income',period,'revenue',period,False),('marge_ebitda','ebitda',period,'revenue',period,False)]
+                  for name,a,ap,b,bp,growth in specs:
+                      av,ae,asrc=operand(ap,a); bv,be,bsrc=operand(bp,b)
+                      row={'indicator':name,'period_end':period,'status':'extracted_unverified','operands':[{'field':a,'period_end':ap,'value':av,'sources':asrc,'cause':ae},{'field':b,'period_end':bp,'value':bv,'sources':bsrc,'cause':be}]}
+                      if ae or be: row.update(status='not_evaluable',cause='; '.join(f'{x["field"]} {x["period_end"]}: {x["cause"]}' for x in row['operands'] if x['cause']))
+                      elif bv<=0: row.update(status='not_evaluable',cause='base_de_calcul_non_positive')
+                      elif growth and av<0: row.update(status='not_evaluable',cause='passage_en_perte: variation absolue seulement',change=round(av-bv,6))
+                      else: row['percent']=round(100*(av-bv)/bv if growth else 100*av/bv,2)
+                      result.append(row)
+              for period in sorted({r.get('period_end','') for r in reports}):
+                  if not re.fullmatch(r'20\d{2}-(?:06-30|12-31)',period): continue
+                  for name, fields, formula in (
+                      ('resultat_operationnel_avant_amortissements', ('operating_income','depreciation_amortization_expense'), lambda a,b:a+abs(b)),
+                      ('dette_financiere_nette_simplifiee', ('financial_debt_current','financial_debt_noncurrent','cash_assets'), lambda a,b,c:a+b-c)):
+                      operands=[]
+                      for field in fields:
+                          v,e,src=operand(period,field)
+                          operands.append({'field':field,'period_end':period,'value':v,'sources':src,'cause':e})
+                      row={'indicator':name,'period_end':period,'status':'extracted_unverified','operands':operands,'definition':'Calcul indicatif distinct de l’indicateur officiel publié'}
+                      if any(o['cause'] for o in operands): row.update(status='not_evaluable',cause='; '.join(o['field']+': '+o['cause'] for o in operands if o['cause']))
+                      else: row['value_mdh']=round(formula(*(o['value'] for o in operands)),6)
+                      result.append(row)
+              return result
+
+          profit_extraction_diagnostics = {issuer: extracted_profit_diagnostics(reports) for issuer, reports in corporate_reports.items() if listed_by_key.get(issuer, {}).get("metric_profile") not in ("bank", "finance", "insurance")}
+          def comparable_period_start(report, field, value):
+              # Point-in-time balances do not require a duration.
+              from datetime import date
+              if field in ("equity", "net_debt"):
+                  return "instant"
+              end = report.get("period_end")
+              starts = set()
+              evidence = report.get("extraction_evidence", {}).get(field, [])
+              proof = report.get("verification", {}).get(field, {})
+              for row in [proof, *evidence]:
+                  if not isinstance(row, dict) or row.get("value") != value or row.get("period_end") != end:
+                      continue
+                  start = row.get("period_start")
+                  if not isinstance(start, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", start):
+                      continue
+                  try:
+                      if date.fromisoformat(start) < date.fromisoformat(end):
+                          starts.add(start)
+                  except (ValueError, TypeError):
+                      continue
+              return next(iter(starts)) if len(starts) == 1 else None
+
           corporate_comparisons = {}
           for issuer, reports in corporate_reports.items():
               by_period = {}
@@ -3072,9 +3542,21 @@ jobs:
                       if len(cv) != 1 or len(pv) != 1:
                           continue
                       c, p = next(iter(cv)), next(iter(pv))
+                      current_starts = {comparable_period_start(x, field, c) for x in current if usable_metric(x, field) == c}
+                      prior_starts = {comparable_period_start(x, field, p) for x in prior if usable_metric(x, field) == p}
+                      if (len(current_starts) != 1 or len(prior_starts) != 1 or None in current_starts or None in prior_starts
+                              or (field not in ("equity", "net_debt") and
+                                  (next(iter(current_starts)) != period[:4] + "-01-01" or
+                                   next(iter(prior_starts)) != prior_period[:4] + "-01-01"))):
+                          financial_audit.append({"issuer": issuer, "field": field, "period_end": period,
+                                                  "prior_period_end": prior_period, "category": "comparison_period_unproven_or_incompatible",
+                                                  "status": "not_evaluable"})
+                          continue
                       if profile in ("bank","finance") and (bank_disagreement(issuer,period,field,c) or bank_disagreement(issuer,prior_period,field,p)):
                           continue
                       comparisons.append({"metric": field, "period_end": period, "prior_period_end": prior_period,
+                                          "period_start": None if field in ("equity", "net_debt") else next(iter(current_starts)),
+                                          "prior_period_start": None if field in ("equity", "net_debt") else next(iter(prior_starts)),
                                           "current": c, "prior": p, "change": round(c-p, 6),
                                           "percent": round((c-p)/p*100, 2) if p > 0 and c >= 0 else None,
                                           "current_sources": sorted({x["url"] for x in current if usable_metric(x, field) == c and x.get("url")}),
@@ -3655,6 +4137,212 @@ jobs:
                       if accepted: feed[category][issuer]=accepted[0] if single else accepted
               return feed
 
+          def enrich_verified_reports(feed, public, archive, book, seen):
+              # La grille de couverture est un minimum sectoriel, pas une liste blanche d'export.
+              # Ne transporter que des faits individuellement justifiés, jamais les candidats bruts.
+              fields = set().union(*map(set, sector_metrics.values())) | {
+                  'revenue','ebitda','gross_profit','operating_income','net_income','net_income_group',
+                  'operating_cash_flow','capex','net_debt','equity','inventory','receivables','cash',
+                  'banking_income','cost_of_risk','insurance_technical_income','earned_premiums',
+                  'rental_income','funds_from_operations'}
+              fields.discard('solvency') # pourcentage, pas M DH
+              for ticker, row in public['listed_coverage']['issuers'].items():
+                  issuer=public['listed_issuer_registry']['issuers'][ticker]['issuer_key']
+                  current=row['period_end']; root=feed['analysis_restrictions'][issuer]
+                  records=archive.get(issuer,[])
+                  existing=feed['corporate_reports'].get(issuer,[])
+                  facts={}; baseline={}
+                  def allowed(field, period, url, value):
+                      if field not in fields or not isinstance(period,str) or not re.fullmatch(r'20\d{2}-(?:06-30|12-31)',period) or period>current: return False
+                      if not financial_number(value) or not safe_link(url): return False
+                      if (issuer,period,field) in d9_holds or (issuer,period,field) in prior_locks: return False
+                      if any(field in r.get('blocked_indicators',[]) for r in [root,*root.get('other_periods',[])] if r['period_end']==period): return False
+                      if disputed_in_period(records,period,field): return False
+                      if period==current and field in row.get('verified',{}) and row['verified'][field]['value']!=value: return False
+                      if period==current and field in set(row.get('missing',[])+row.get('unverified',[])+row.get('disputed',[])): return False
+                      base=url.split('#')[0]
+                      digest=book.get('legacy_hashes',{}).get(base)
+                      if digest and seen.get(base,digest)!=digest: return False
+                      if any(r.get('period_end')==period and r.get('scope')=='consolidated' and r.get('unit')=='M DH' and financial_number(r.get(field)) and r[field]!=value for r in records): return False
+                      if bank_disagreement(issuer,period,field,value): return False
+                      return True
+                  def add(field,period,url,value):
+                      if allowed(field,period,url,value): facts.setdefault((period,field),[]).append((url.split('#')[0],value))
+                  for record in existing:
+                      for field in fields & record.keys(): baseline[(record['period_end'],field)]=record[field]
+                  for record in records:
+                      if record.get('scope')!='consolidated' or record.get('unit')!='M DH': continue
+                      for field in fields & record.keys():
+                          value=usable_metric(record,field)
+                          proof=record.get('verification',{}).get(field,{})
+                          url=proof.get('url') if isinstance(proof,dict) else None
+                          if value is not None and safe_link(record.get('url')) and isinstance(url,str) and record['url'].split('#')[0]==url.split('#')[0]:
+                              add(field,record.get('period_end'),url,value)
+                  def registered(field, fact):
+                      if not isinstance(fact,dict) or fact.get('issuer')!=issuer or fact.get('scope')!='consolidated': return
+                      url=fact.get('url'); digest=fact.get('sha256'); value=fact.get('value')
+                      if not safe_link(url) or url not in row['document_urls'] or not isinstance(digest,str) or not re.fullmatch('[a-f0-9]{64}',digest): return
+                      if seen.get(url,digest)!=digest or type(fact.get('page')) is not int or fact['page']<1: return
+                      try:
+                          converted=float(Decimal(fact['raw'])/{'M':1,'K':1000,'D':1000000,'B':Decimal('0.001')}[fact['scale']])
+                      except (KeyError,ValueError,ArithmeticError,TypeError): return
+                      if not financial_number(value) or converted!=value: return
+                      add(field,fact.get('period_end'),url,value)
+                  for category in ('supplemental','previous'):
+                      for field,fact in book.get(category,{}).get(ticker,{}).items(): registered(field,fact)
+                  for fact in book.get('debt',{}).get(ticker,{}).values(): registered('net_debt',fact)
+                  groups={(r['period_end'],r['url']):dict(r) for r in existing}
+                  for (period,field), candidates in sorted(facts.items()):
+                      values={v for _,v in candidates}
+                      if len(values)!=1 or ((period,field) in baseline and baseline[period,field] not in values): continue
+                      for url,value in candidates:
+                          groups.setdefault((period,url),{'period_end':period,'url':url,'scope':'consolidated','unit':'M DH'})[field]=value
+                  if groups: feed['corporate_reports'][issuer]=sorted(groups.values(),key=lambda x:(x['period_end'],-len(x),x['url']))
+              return feed
+
+
+          def certify_semester_revenue(item, reports):
+              # Derived verification, not approval of raw accounting facts.
+              from decimal import Decimal, ROUND_HALF_UP
+              if item.get('verified') is True or item.get('divergent_percentages') or item.get('resolved_conflict') or item.get('kind') != 'revenue':
+                  return None
+              m = re.fullmatch(r'S1 (20\d{2})', str(item.get('period', '')))
+              url = item.get('url')
+              if not m or not safe_link(url): return None
+              year = int(m[1]); end = f'{year}-06-30'; prior = f'{year-1}-06-30'
+              if item.get('period_end') != end or not isinstance(item.get('published_on'), str) or not end <= item['published_on'] <= now[:10]: return None
+              amounts = []
+              for d in (prior, end):
+                  if disputed_in_period(reports,d,'revenue'): return None
+                  rows = [r for r in reports if r.get('period_end') == d and r.get('scope') == 'consolidated' and r.get('unit') == 'M DH']
+                  values = {r['revenue'] for r in rows if financial_number(r.get('revenue'))}
+                  if len(values) != 1: return None
+                  value = next(iter(values))
+                  proven = False
+                  for r in rows:
+                      if r.get('url') != url or usable_metric(r,'revenue') != value: continue
+                      v = r.get('verification',{}).get('revenue',{})
+                      if v.get('url') != url: continue
+                      if comparable_period_start(r,'revenue',value) != d[:4]+'-01-01': continue
+                      for e in r.get('extraction_evidence',{}).get('revenue',[]):
+                          if (e.get('value') == value and e.get('url') == url and e.get('period_end') == d
+                              and e.get('period_start') == d[:4]+'-01-01' and e.get('period_basis') == 'explicit_s1_column'
+                              and e.get('section') == 'income' and type(e.get('page')) is int and e['page'] > 0):
+                              proven = True
+                  if not proven: return None
+                  amounts.append(Decimal(str(value)))
+              a,b = amounts
+              if a <= 0 or b < 0: return None
+              calculated = float(((b-a)*100/a).quantize(Decimal('.01'),rounding=ROUND_HALF_UP))
+              if item.get('percent') != calculated: return None
+              return {**item,'verified':True,'verification':{'url':url,'reference':'Croissance recalculée : deux CA consolidés vérifiés, colonnes S1 explicites','value':calculated}}
+
+          def certify_semester_earnings(item, reports):
+              # Derived verification, not approval of raw accounting facts.
+              from decimal import Decimal, ROUND_HALF_UP
+              if item.get('verified') is True or item.get('divergent_percentages') or item.get('resolved_conflict') or item.get('kind') != 'earnings':
+                  return None
+              m = re.fullmatch(r'S1 (20\d{2})', str(item.get('period', '')))
+              url = item.get('url')
+              if not m or not safe_link(url): return None
+              year = int(m[1]); end = f'{year}-06-30'; prior = f'{year-1}-06-30'
+              if item.get('period_end') != end or not isinstance(item.get('published_on'), str) or not end <= item['published_on'] <= now[:10]: return None
+              amounts = []
+              for d in (prior, end):
+                  if disputed_in_period(reports,d,'net_income_group'): return None
+                  rows = [r for r in reports if r.get('period_end') == d and r.get('scope') == 'consolidated' and r.get('unit') == 'M DH']
+                  values = {r['net_income_group'] for r in rows if financial_number(r.get('net_income_group'))}
+                  if len(values) != 1: return None
+                  value = next(iter(values))
+                  proven = False
+                  for r in rows:
+                      if r.get('url') != url or usable_metric(r,'net_income_group') != value: continue
+                      v = r.get('verification',{}).get('net_income_group',{})
+                      if v.get('url') != url: continue
+                      if comparable_period_start(r,'net_income_group',value) != d[:4]+'-01-01': continue
+                      for e in r.get('extraction_evidence',{}).get('net_income_group',[]):
+                          if (e.get('value') == value and e.get('url') == url and e.get('period_end') == d
+                              and e.get('period_start') == d[:4]+'-01-01' and e.get('period_basis') == 'explicit_s1_column'
+                              and e.get('section') == 'income' and type(e.get('page')) is int and e['page'] > 0):
+                              proven = True
+                  if not proven: return None
+                  amounts.append(Decimal(str(value)))
+              a,b = amounts
+              if a <= 0: return None
+              calculated = float(((b-a)*100/a).quantize(Decimal('.01'),rounding=ROUND_HALF_UP))
+              if item.get('percent') != calculated: return None
+              return {**item,'verified':True,'verification':{'url':url,'reference':'Croissance recalculée : deux RNPG consolidés vérifiés, colonnes S1 explicites','value':calculated}}
+
+          """Transport only: input must originate from a separately reviewed proof registry."""
+          import json
+          from pathlib import Path
+          
+          def load_valuation_registry(path):
+              """Read reviewed input only; missing registry cannot masquerade as populated."""
+              path=Path(path)
+              if not path.exists():
+                  return {}, 'missing'
+              if path.is_symlink() or not path.is_file():
+                  raise ValueError('Registre de valorisation non régulier')
+              def unique(pairs):
+                  result={}
+                  for k,v in pairs:
+                      if k in result: raise ValueError('Clé dupliquée: '+k)
+                      result[k]=v
+                  return result
+              def invalid(x): raise ValueError('Nombre non fini: '+x)
+              data=json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=unique,parse_constant=invalid)
+              if not isinstance(data,dict) or any(not isinstance(v,dict) for v in data.values()):
+                  raise ValueError('Structure du registre invalide')
+              return data, 'available' if data else 'empty'
+
+          def c38_match_reviewed_eps(approved, candidates):
+              """Require exact evidence correspondence; never promote extracted candidates."""
+              import re, math
+              out={}
+              for issuer, record in approved.items():
+                  if not isinstance(record,dict): continue
+                  clean=dict(record)
+                  e=record.get('eps_verification')
+                  if e is not None:
+                      matches=[]
+                      if isinstance(e,dict) and e.get('verified') is True and e.get('status')=='verified' and isinstance(e.get('pdf_sha256'),str) and re.fullmatch(r'[a-f0-9]{64}',e['pdf_sha256']):
+                          rows=[c for group in candidates.values() for c in group if c.get('issuer')==issuer and c.get('period_end')==e.get('period_end')]
+                          keys=('issuer','url','page','pdf_sha256','period_start','period_end','scope','kind','unit','value')
+                          matches=[c for c in rows if all(k in c and k in e and c[k]==e[k] for k in keys)]
+                          if any(c.get('value')!=e.get('value') for c in rows): matches=[]
+                          if any(c.get('requires_basic_eps_confirmation') for c in matches) and e.get('basic_eps_confirmed') is not True: matches=[]
+                      if not matches: clean.pop('eps_verification',None)
+                  if clean: out[issuer]=clean
+              return out
+          def valuation_bridge(restrictions, approved):
+              import math,datetime
+              from urllib.parse import urlsplit
+              def day(s):
+                  try: return isinstance(s,str) and datetime.date.fromisoformat(s).isoformat()==s
+                  except (ValueError,TypeError): return False
+              def url(s,hosts):
+                  try:
+                      u=urlsplit(s); return u.scheme=='https' and u.netloc in hosts and bool(u.path) and not u.query and not u.fragment
+                  except (ValueError,TypeError,AttributeError): return False
+              def number(x): return type(x) in (int,float) and math.isfinite(x)
+              out={}
+              if not isinstance(approved,dict): return out
+              for issuer, root in restrictions.items():
+                  entry=approved.get(issuer,{})
+                  if not isinstance(entry,dict): continue
+                  periods={r['period_end']:r for r in [root,*root['other_periods']]}
+                  e=entry.get('eps_verification'); q=entry.get('price_verification'); record={}
+                  def common(p): return isinstance(p,dict) and p.get('issuer')==issuer and p.get('verified') is True and p.get('status')=='verified' and p.get('unit')=='DH/share' and number(p.get('value'))
+                  if common(e):
+                      d=e.get('period_end'); r=periods.get(d) if isinstance(d,str) else None
+                      if r and day(d) and d.endswith('-12-31') and d<=root['period_end'] and e.get('period_start')==d[:4]+'-01-01' and not {'eps','net_income_group','net_income'} & set(r['blocked_indicators']) and e.get('scope')=='consolidated' and e.get('kind')=='basic_eps' and type(e.get('page')) is int and e['page']>0 and url(e.get('url'),{'www.ammc.ma','ammc.ma'}):
+                          record['eps_verification']={k:e[k] for k in ('issuer','verified','status','unit','value','period_end','period_start','scope','kind','page','url')}
+                  if common(q) and day(q.get('date')) and q['date']<=datetime.datetime.now(datetime.timezone.utc).date().isoformat() and q['value']>0 and url(q.get('url'),{'www.casablanca-bourse.com','casablanca-bourse.com'}):
+                      record['price_verification']={k:q[k] for k in ('issuer','verified','status','unit','value','date','url')}
+                  if record: out[issuer]=record
+              return out
+
           def bridge(public, records, archive=None):
               feed={'export_schema':'portfolio-preview-1','restrictions_version':2,'analysis_restrictions':{},'checked_at':now,'sources':public['sources'],'publications':[],'corporate_reports':{},
                     'net_debt':{},'positive_signals':{},'bank_metrics':{},'fundamental_signals':{}}
@@ -3677,9 +4365,34 @@ jobs:
                           if not safe_link(url):continue
                           groups.setdefault(url,{'url':url,'scope':'consolidated','period_end':row['period_end'],'unit':'M DH'})[field]=fact['value']
                   if groups:feed['corporate_reports'][key]=sorted(groups.values(),key=lambda x:(-len(x),x['url']))
+              enrich_verified_reports(feed, public, archive or {}, registry3, hashes)
+              # C23: certify a derived rate only from already verified accounting operands.
+              certified = {issuer:list(rows) for issuer,rows in decidable_fundamental.items()}
+              for issuer,rows in fundamental.items():
+                  if issuer not in feed['analysis_restrictions']: continue
+                  for item in rows:
+                      if any(other.get('kind')==item.get('kind') and other.get('period')==item.get('period') and (other.get('divergent_percentages') or other.get('percent')!=item.get('percent')) for other in rows): continue
+                      d=item.get('period_end'); u=item.get('url')
+                      if not isinstance(d,str) or not re.fullmatch(r'20\d{2}-06-30',d): continue
+                      prior=str(int(d[:4])-1)+d[4:]
+                      fields = ('revenue', 'banking_income') if item.get('kind') == 'revenue' else ('net_income', 'net_income_group')
+                      if any((issuer,t,field) in d9_holds or (issuer,t,field) in prior_locks for t in (d,prior) for field in fields): continue
+                      # Require a pinned documentary digest, not the mutable download cache.
+                      if not isinstance(u,str): continue
+                      pinned=registry3.get('legacy_hashes',{}).get(u)
+                      if not isinstance(pinned,str) or not re.fullmatch(r'[a-f0-9]{64}',pinned) or observed_hashes.get(u)!=pinned: continue
+                      approved=(certify_semester_revenue if item.get('kind')=='revenue' else certify_semester_earnings)(item,(archive or {}).get(issuer,[]))
+                      if approved: certified.setdefault(issuer,[]).append(approved)
+              approved_path = Path('preuves-valorisation-verifiees.json')
+              approved, registry_status = load_valuation_registry(approved_path)
+              matched_approved = c38_match_reviewed_eps(approved, valuation_candidates_c37)
+              if matched_approved != approved: print('::warning::BPA non rapproché de la preuve extraite ; export bloqué')
+              feed['valuation_proofs'] = valuation_bridge(feed['analysis_restrictions'], matched_approved)
+              print('Valorisation : registre', registry_status, '| émetteurs reçus', len(approved), '| émetteurs exportés', len(feed['valuation_proofs']))
+              if registry_status != 'available': print('::warning::Registre de valorisation absent ou vide ; BPA/PER non alimentés')
               return project_verified_observations(feed, {
                   'net_debt':decidable_debts, 'positive_signals':decidable_signals,
-                  'bank_metrics':decidable_banking, 'fundamental_signals':decidable_fundamental})
+                  'bank_metrics':decidable_banking, 'fundamental_signals':certified})
 
           ammc_discovery["additional_holds"]=[{"issuer":"AUTO HALL","period_end":"2025-12-31","scope":"consolidated","unit":"M DH","field":"operating_cash_flow","status":"disputed","evidence":[{"value":442.585,"page":59,"url":"https://www.ammc.ma/sites/default/files/Auto_Hall_RFA_2025_1.pdf"},{"value":431.248,"page":14,"url":"https://www.ammc.ma/sites/default/files/Auto_Hall_RFS_S1_26.pdf"}]}]
           candidate=candidate_view(coverage,listed,reviewed,additional,corporate_reports,observations.get('bank_metrics',{}),hashes)
@@ -3689,6 +4402,8 @@ jobs:
                       prior_locks.add((listed[symbol]["issuer_key"],coverage_period,field))
           ammc_discovery["candidate_locks"]=[list(x) for x in sorted(prior_locks)]
           candidate_gaps=report_gaps(target_periods,listed,extended_index,corporate_reports,observations.get('bank_metrics',{}),corporate_import_status,index_outcomes)
+          history_gaps=report_gaps(historical_periods(target_periods[0]),listed,extended_index,corporate_reports,observations.get('bank_metrics',{}),corporate_import_status,index_outcomes)
+          ammc_discovery['historical_coverage']={"target_periods":list(historical_periods(target_periods[0])),"by_issuer":history_gaps,"scheduled_documents":[list(pair) for pair in historical],"scope":"document discovery/extraction only; not financial verification"}
           for ticker,row in candidate['issuers'].items():
               if row['verified']:
                   check=candidate_gaps[ticker][coverage_period]
@@ -3707,7 +4422,67 @@ jobs:
               if old and old!=queue3.get(url):
                   versions3[hashlib.sha256(json.dumps(old,sort_keys=True).encode()).hexdigest()]=old
           ammc_discovery["prior_readings"]=versions3
+          def cross_document_audit(ledger):
+              # Private evidence only. No automatic financial approval or overwrite.
+              from datetime import date
+              groups={}
+              fields=("revenue","operating_income","net_income","net_income_group","ebitda","equity","net_debt","cash_flow_operating","capex")
+              for key,doc in ledger.items():
+                  if not all(doc.get(k) for k in ("issuer","url","sha256")):
+                      continue
+                  for report in doc.get("reports",[]):
+                      period=report.get("period_end")
+                      if not isinstance(period,str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}",period) or report.get("scope")!="consolidated" or report.get("unit")!="M DH":
+                          continue
+                      for field in fields:
+                          value=report.get(field)
+                          if not financial_number(value) or field in report.get("extraction_conflicts",{}):
+                              continue
+                          # Balance-sheet stocks are dated at closing; flows require explicit duration.
+                          start=report.get("period_start")
+                          try:
+                              end_date=date.fromisoformat(period)
+                          except ValueError:
+                              continue
+                          if field in ("equity","net_debt"):
+                              start=None
+                              basis="instant"
+                          else:
+                              if not isinstance(start,str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}",start):
+                                  continue
+                              try:
+                                  start_date=date.fromisoformat(start)
+                              except ValueError:
+                                  continue
+                              if start_date>=end_date:
+                                  continue
+                              basis="duration"
+                          identity=(doc["issuer"],period,report["scope"],report["unit"],field,start or "",basis)
+                          groups.setdefault(identity,[]).append(dict(value=value,url=doc["url"],sha256=doc["sha256"],reading=key,reader_revision=doc.get("reader_revision"),first_observed_at=doc.get("first_observed_at"),last_observed_at=doc.get("last_observed_at")))
+              output=[]
+              for identity,rows in sorted(groups.items()):
+                  urls={r["url"] for r in rows}
+                  hashes={r["sha256"] for r in rows}
+                  values={round(r["value"],6) for r in rows}
+                  if len(rows)<2 or (len(urls)==1 and len(hashes)==1 and len(values)==1):
+                      continue
+                  by_hash={h:{round(r["value"],6) for r in rows if r["sha256"]==h} for h in hashes}
+                  by_url={u:{r["sha256"] for r in rows if r["url"]==u} for u in urls}
+                  if any(len(v)>1 for v in by_hash.values()):
+                      status="same_document_extraction_conflict"
+                  elif any(len(v)>1 for v in by_url.values()):
+                      status="document_revision_difference" if len(values)>1 else "document_revision_matching"
+                  elif len(values)>1:
+                      status="difference_to_review"
+                  else:
+                      status="same_document_mirrors" if len(hashes)==1 else "matching_candidates"
+                  output.append(dict(zip(("issuer","period_end","scope","unit","indicator","period_start","period_basis"),identity),status=status,evidence=rows,verified=False))
+              return output
+          ammc_discovery["reading_ledger_v1"]=reading_ledger
+          ammc_discovery["cross_document_audit_v1"]=cross_document_audit(reading_ledger)
           ammc_discovery["pending_v3"]=queue3
+          ammc_discovery["valuation_candidates_c37"] = valuation_candidates_c37
+          print("C37 : candidats BPA non vérifiés", sum(map(len, valuation_candidates_c37.values())))
           ammc_discovery["validators_v2"]=validators
           ammc_discovery["register_sha256"]=register_hash if register_file else None
           ammc_discovery.update(candidate_v12=candidate,document_hashes=hashes,retry_state=retries,proof_register=reviewed,additional_documents=additional)
@@ -3890,7 +4665,7 @@ jobs:
               extensions={}
           tmp=path.with_suffix(".json.tmp")
           tmp.write_text(json.dumps(
-              {**previous, "checked_at": now, "last_success_at": now if any(item["ok"] for source, item in availability.items() if source != "Bourse - Référentiel actions") else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": decidable_debts, "positive_signals": decidable_signals, "fundamental_signals": decidable_fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": archive_index, "bank_metrics": decidable_banking, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": decidable_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": previous.get("corporate_parser_version",19) if not any(s["ok"] for s in availability.values()) else 19, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "unverified_observations": observations,
+              {**previous, "checked_at": now, "last_success_at": now if any(item["ok"] for source, item in availability.items() if source != "Bourse - Référentiel actions") else previous.get("last_success_at"), "sources": availability, "publications": list(articles.values()), "net_debt": decidable_debts, "positive_signals": decidable_signals, "fundamental_signals": decidable_fundamental, "fundamental_processed": sorted(processed), "fundamental_parser_version": 3, "financial_reports": archive_index, "bank_metrics": decidable_banking, "bank_reports_done": sorted(bank_reports_done), "bank_parser_version": 2, "verified_report_metrics": decidable_report_metrics, "corporate_reports": corporate_reports, "corporate_reports_done": sorted(corporate_done), "corporate_parser_version": previous.get("corporate_parser_version",19) if not any(s["ok"] for s in availability.values()) else CORPORATE_READER_REVISION, "corporate_attempts": corporate_attempts, "corporate_import_status": corporate_import_status, "profit_extraction_diagnostics": profit_extraction_diagnostics, "corporate_comparisons": corporate_comparisons, "corporate_ratios": corporate_ratios, "corporate_alerts": corporate_alerts, "corporate_quality": corporate_quality, "unverified_observations": observations,
                "listed_issuer_registry": listing, "ammc_discovery": ammc_discovery, "listed_coverage": coverage, "report_gaps": gaps, **extensions},
               ensure_ascii=False, allow_nan=False, indent=2
           ) + "\n")
@@ -3930,8 +4705,37 @@ jobs:
           def date(value):
               return isinstance(value, str) and datetime.date.fromisoformat(value).isoformat() == value
 
+          """Transport only: input must originate from a separately reviewed proof registry."""
+          def valuation_bridge(restrictions, approved):
+              import math,datetime
+              from urllib.parse import urlsplit
+              def day(s):
+                  try: return isinstance(s,str) and datetime.date.fromisoformat(s).isoformat()==s
+                  except (ValueError,TypeError): return False
+              def url(s,hosts):
+                  try:
+                      u=urlsplit(s); return u.scheme=='https' and u.netloc in hosts and bool(u.path) and not u.query and not u.fragment
+                  except (ValueError,TypeError,AttributeError): return False
+              def number(x): return type(x) in (int,float) and math.isfinite(x)
+              out={}
+              if not isinstance(approved,dict): return out
+              for issuer, root in restrictions.items():
+                  entry=approved.get(issuer,{})
+                  if not isinstance(entry,dict): continue
+                  periods={r['period_end']:r for r in [root,*root['other_periods']]}
+                  e=entry.get('eps_verification'); q=entry.get('price_verification'); record={}
+                  def common(p): return isinstance(p,dict) and p.get('issuer')==issuer and p.get('verified') is True and p.get('status')=='verified' and p.get('unit')=='DH/share' and number(p.get('value'))
+                  if common(e):
+                      d=e.get('period_end'); r=periods.get(d) if isinstance(d,str) else None
+                      if r and day(d) and d.endswith('-12-31') and d<=root['period_end'] and e.get('period_start')==d[:4]+'-01-01' and not {'eps','net_income_group','net_income'} & set(r['blocked_indicators']) and e.get('scope')=='consolidated' and e.get('kind')=='basic_eps' and type(e.get('page')) is int and e['page']>0 and url(e.get('url'),{'www.ammc.ma','ammc.ma'}):
+                          record['eps_verification']={k:e[k] for k in ('issuer','verified','status','unit','value','period_end','period_start','scope','kind','page','url')}
+                  if common(q) and day(q.get('date')) and q['date']<=datetime.datetime.now(datetime.timezone.utc).date().isoformat() and q['value']>0 and url(q.get('url'),{'www.casablanca-bourse.com','casablanca-bourse.com'}):
+                      record['price_verification']={k:q[k] for k in ('issuer','verified','status','unit','value','date','url')}
+                  if record: out[issuer]=record
+              return out
+
           def validate(data):
-              allowed_keys = {'export_schema','restrictions_version','analysis_restrictions','checked_at','sources','publications','corporate_reports','net_debt','positive_signals','bank_metrics','fundamental_signals'}
+              allowed_keys = {'export_schema','restrictions_version','analysis_restrictions','checked_at','sources','publications','corporate_reports','net_debt','positive_signals','bank_metrics','fundamental_signals','valuation_proofs'}
               require(set(data) == allowed_keys, 'Schéma public inattendu')
               require(data['export_schema']=='portfolio-preview-1' and type(data['restrictions_version']) is int and data['restrictions_version']==2, 'Version incompatible')
               timestamp = datetime.datetime.fromisoformat(data['checked_at'].replace('Z','+00:00'))
@@ -3956,6 +4760,7 @@ jobs:
                       require(not (complete and blocked) and not (favorable and not complete), 'Autorisation incohérente')
               require(isinstance(data['corporate_reports'],dict) and set(data['corporate_reports'])<=set(rows), 'Rapports hors périmètre')
               require(isinstance(data['sources'],dict) and isinstance(data['publications'],list), 'Sources invalides')
+              require(isinstance(data['valuation_proofs'],dict) and valuation_bridge(rows,data['valuation_proofs'])==data['valuation_proofs'], 'Justificatifs de valorisation invalides')
               return timestamp
 
           if __name__ == '__main__':
