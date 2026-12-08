@@ -558,7 +558,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <tbody id="peaStockQuoteRows"></tbody></table>
 </div></div>
 </details>
-<details class="card"><summary class="btn">VL OPCVM</summary><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundDisclosure" hidden><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div></div>
+<details class="card"><summary class="btn">VL OPCVM</summary><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><details><summary class="btn">Importer les VL Wafabourse</summary><p class="small">Coller la capture JSON du lecteur Wafabourse OPCVM (4 fonds). Aucune opération de trading.</p><textarea id="wafaOpcvmJson" rows="3" style="width:100%" placeholder="Capture JSON"></textarea><button type="button" class="btn" id="wafaOpcvmImport">Synchroniser les VL Wafa</button><p class="small" id="wafaOpcvmStatus" role="status"></p></details><div id="peaFundDisclosure" hidden><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div></div>
 </details>
 <details class="card" id="outsidePeaQuotes">
 <summary class="btn" id="outsidePeaTitle">Cours hors PEA</summary>
@@ -2228,9 +2228,7 @@ function dailyHeatmapResults(){
 }
 let publishedFundValues={};
 function publishedFundFor(name,archive=publishedFundValues){
- const key=quoteKey(name).replace(/^FCP /,'');
- const aliases={'ATTIJARI AL MO':'ATTIJARI AL MOUCHARAKA','ATTIJARI DIVID':'ATTIJARI DIVIDEND FUND'};
- return archive[aliases[key]||key];
+ return archive[wafaFundPurchaseKey(name)];
 }
 function latestPublishedFundValue(fund,today){
  return Object.entries(fund?.values||{}).filter(([date,value])=>
@@ -2251,14 +2249,14 @@ function renderFundQuoteDetails(){
  document.getElementById('peaFundDisclosure').hidden=!funds.length;
  host.innerHTML=funds.length?'<div class="tablewrap" tabindex="0" role="region" aria-label="Valeurs liquidatives des OPCVM"><table aria-label="Comparaison des VL"><thead><tr><th scope="col">OPCVM</th><th scope="col">VL en portefeuille</th><th scope="col">Dernière VL publiée</th><th scope="col">Statut</th></tr></thead><tbody>'+funds.map(position=>{
   const published=latestPublishedFundValue(publishedFundFor(position.name),today);
-  const isPublished=position.marketQuoteSource==='VL publiée · OPCVM.ma';
+  const isPublished=['VL publiée · OPCVM.ma','VL observée · Wafabourse'].includes(position.marketQuoteSource);
   const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
   const value=parseWafaNumber(position.price);
   const current=value>0?fmt(value)+' DH':'—';
   const currentDate=date?(isPublished?'VL du ':'Relevé du ')+formatPositionDate(date):'';
   const latest=published?fmt(published[1])+' DH':'—';
-  const latestDate=published?'VL du '+formatPositionDate(published[0]):'';
-  const status=fundQuoteStatus(published,date,value);
+  const latestDate=published?'VL du '+formatPositionDate(published[0])+(publishedFundFor(position.name)?.wafaDates?.includes(published[0])?' · Wafabourse':' · OPCVM.ma'):'';
+  const status=published&&publishedFundFor(position.name)?.conflicts?.includes(published[0])?'Divergence à vérifier':fundQuoteStatus(published,date,value);
   const stamp=Date.parse(position.marketUpdatedAt);
   const update=isPublished&&Number.isFinite(stamp)?'<br>Appliquée le '+esc(clock.format(new Date(stamp)))+' (heure du Maroc)':'';
   return '<tr><th scope="row">'+esc(position.name)+'</th><td>'+esc(current)+'<small>'+esc(currentDate)+'</small></td>'+
@@ -2270,15 +2268,19 @@ function planPublishedFundValues(positions,archive,today,automatic=true){
  const next=positions.map(position=>{
   if(position.type!=='OPCVM'||!(Number(position.qty)>0))return position;
   const fund=publishedFundFor(position.name,archive);
-  if(!fund||!/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(fund.source))return position;
+  if(!fund)return position;
   const latest=latestPublishedFundValue(fund,today);
   if(!latest)return position;
   const [date,value]=latest;
+  if(fund.conflicts?.includes(date))return position;
+  const wafa=fund.wafaDates?.includes(date);
+  if(!wafa&&!/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(fund.source))return position;
+  const source=wafa?'VL observée · Wafabourse':'VL publiée · OPCVM.ma';
   const storedDate=[position.marketQuoteDate,position.sourceDate].map(positionDateIso).filter(Boolean).sort().at(-1);
   if(storedDate&&date<storedDate)return position;
-  if(date===positionDateIso(position.marketQuoteDate)&&position.marketQuoteSource==='VL publiée · OPCVM.ma'&&
+  if(date===positionDateIso(position.marketQuoteDate)&&position.marketQuoteSource===source&&
    Math.abs(parseWafaNumber(position.price)-value)<0.005)return position;
-  const quote={price_mad:value,quote_date:date,source:'VL publiée · OPCVM.ma',source_url:fund.source,update_mode:automatic?'automatic':'manual'};
+  const quote={price_mad:value,quote_date:date,source,source_url:wafa?'https://clients.wafabourse.com/ordres/opcvm/':fund.source,update_mode:automatic?'automatic':'manual'};
   changes.push({id:position.id,name:position.name,before:position,quote});
   return positionWithQuote(position,quote);
  });
@@ -2289,7 +2291,18 @@ async function loadPublishedFundValues(automatic=true){
  status.textContent='Lecture des VL publiées…';
  try{
   const before=localStorage.getItem(KEY);
-  publishedFundValues=await readPublishedMarketFile('vl-opcvm.json')||{};
+  const [publicResult,wafaResult]=await Promise.allSettled([readPublishedMarketFile('vl-opcvm.json'),typeof window.readWafaOpcvmArchive==='function'?window.readWafaOpcvmArchive():Promise.resolve([])]);
+  const archive=publicResult.status==='fulfilled'?publicResult.value||{}:{};
+  const wafaRows=wafaResult.status==='fulfilled'?wafaResult.value:[];
+  if(publicResult.status==='rejected'&&!wafaRows.length)throw Error('Aucune source disponible');
+  for(const row of wafaRows){
+   const f=archive[row.fund_name]??={source:'',values:{}};
+   f.wafaDates??=[];f.conflicts??=[];
+   const old=f.values[row.vl_date];
+   if(Number.isFinite(old)&&Math.abs(old-row.vl)>=0.005){f.conflicts.push(row.vl_date);continue;}
+   f.values[row.vl_date]=row.vl;f.wafaDates.push(row.vl_date);
+  }
+  publishedFundValues=archive;
   if(before!==localStorage.getItem(KEY)){
    status.textContent='VL non appliquées : les positions ont changé pendant le chargement.';
   }else{
@@ -2300,7 +2313,7 @@ async function loadPublishedFundValues(automatic=true){
    const current=funds.filter(position=>{
     const published=latestPublishedFundValue(publishedFundFor(position.name),today);
     const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
-    return fundQuoteStatus(published,date,parseWafaNumber(position.price))==='À jour';
+    return published&&!publishedFundFor(position.name)?.conflicts?.includes(published[0])&&fundQuoteStatus(published,date,parseWafaNumber(position.price))==='À jour';
    }).length;
    if(!funds.length)status.textContent='Aucun OPCVM détenu dans le PEA.';
    else if(current===funds.length){
@@ -6008,6 +6021,33 @@ function marketReadA6(){
  marketReadPromiseA12=marketReadInternalA12().finally(()=>{marketReadPromiseA12=null;});
  return marketReadPromiseA12;
 }
+const wafaOpcvmNames=new Set(['ATTIJARI ACTIONS','ATTIJARI AL MOUCHARAKA','ATTIJARI DIVIDEND FUND','WG LOW VOLATILITY FACTOR FUND']);
+window.readWafaOpcvmArchive=async()=>{
+ const {data:{session}}=await client.auth.getSession();if(!session)return [];
+ const {data,error}=await client.from('wafa_opcvm_quotes_v1').select('fund_name,vl_date,vl').order('vl_date',{ascending:false}).limit(400);
+ if(error)throw Error('Lecture VL Wafa indisponible');
+ return (data||[]).map(r=>({...r,vl:Number(r.vl)})).filter(r=>wafaOpcvmNames.has(r.fund_name)&&validMasiDate(r.vl_date)&&Number.isFinite(r.vl)&&r.vl>0);
+};
+el('wafaOpcvmImport').onclick=async()=>{
+ const b=el('wafaOpcvmImport'),status=el('wafaOpcvmStatus');b.disabled=true;
+ try{
+  const d=JSON.parse(el('wafaOpcvmJson').value),t=Date.parse(d.captured_at),today=tradeEntryToday();
+  if(d.schema!=='wafa-opcvm-v1'||d.source!=='Wafabourse OPCVM'||d.currency!=='MAD'||!Number.isFinite(t)||Math.abs(Date.now()-t)>1800000||!Array.isArray(d.funds)||d.funds.length!==4)throw Error('Capture invalide ou expirée (30 min).');
+  const seen=new Set(),rows=d.funds.map(x=>{
+   if(!wafaOpcvmNames.has(x.name)||seen.has(x.name)||!validMasiDate(x.vl_date)||x.vl_date>today||typeof x.vl!=='number'||!Number.isFinite(x.vl)||x.vl<=0)throw Error('VL invalide ou doublon.');
+   seen.add(x.name);return {fund_name:x.name,vl_date:x.vl_date,vl:x.vl,captured_at:d.captured_at};
+  });
+  const {data:{session}}=await client.auth.getSession();if(!session)throw Error('Connexion Supabase requise.');
+  const previous=await window.readWafaOpcvmArchive();
+  for(const x of rows){const old=previous.find(r=>r.fund_name===x.fund_name&&r.vl_date===x.vl_date);if(old&&Math.abs(old.vl-x.vl)>=0.005)throw Error('Divergence pour '+x.fund_name);}
+  const {error}=await client.from('wafa_opcvm_quotes_v1').upsert(rows.map(x=>({...x,user_id:session.user.id})),{onConflict:'user_id,fund_name,vl_date',ignoreDuplicates:true});
+  if(error)throw Error('Enregistrement Supabase refusé.');
+  const check=await window.readWafaOpcvmArchive();
+  if(!rows.every(x=>check.some(y=>y.fund_name===x.fund_name&&y.vl_date===x.vl_date&&Math.abs(y.vl-x.vl)<0.005)))throw Error('Confirmation incomplète ou divergence.');
+  el('wafaOpcvmJson').value='';status.textContent='4 VL Wafabourse enregistrées et relues.';
+  await loadPublishedFundValues(false);
+ }catch(e){status.textContent='Import suspendu : '+e.message;}finally{b.disabled=false;}
+};
 window.refreshCloudMarketA12=marketReadA6;
 window.planCloudReportA13=()=>planCloudValuationA13(cloudMarketA6.quotes,cloudMarketA6.sessionDate);
 function planCloudValuationA13(quotes,day){
