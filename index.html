@@ -2458,8 +2458,9 @@ function renderHoldingsTicker(){
  const market=marketTickerQuotes(marketScan,publishedStockCloses);
  const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
  const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session);
+ const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
  const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
- const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>quoteKey(c.name)===quoteKey(q.name))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
+ const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
  const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
  const session=useCloud?cloudMarketA6.sessionDate:market.session;
  host.hidden=quotes.length===0;
@@ -5858,13 +5859,16 @@ async function sbAutoTick(){
 auto.onchange=()=>{localStorage.setItem(autoKey,auto.checked?'1':'0');if(auto.checked){localStorage.removeItem(baseKey);sbAutoTick();}else note('Synchronisation automatique désactivée.');};
 // MARKET_SYNC_A6: authenticated market read, independent of account backup.
 let marketReadBusyA6=false;
+let marketAuthEpochA6=0;
 async function marketReadA6(){
  if(document.hidden||marketReadBusyA6)return;
  marketReadBusyA6=true;
+ const epoch=marketAuthEpochA6;
  try{
   const {data:{session}}=await client.auth.getSession();
   if(!session?.access_token){cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';return;}
   const {data,error}=await client.functions.invoke('market-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});
+  if(epoch!==marketAuthEpochA6)return;
   if(error||data?.success!==true||!Array.isArray(data.quotes))throw Error('Lecture indisponible');
   if(!data.quotes.length){cloudMarketStatusA6='Aucun cours disponible.';cloudMarketReadAtA6=Date.now();return;}
   const day=data.sessionDate;
@@ -5881,10 +5885,10 @@ async function marketReadA6(){
   if(cloudMarketA6&&day<cloudMarketA6.sessionDate)throw Error('Séance antérieure');
   cloudMarketA6={sessionDate:day,quotes};cloudMarketReadAtA6=Date.now();
   cloudMarketStatusA6=quotes.length+' cours Wafa lus, non certifiés · '+formatPositionDate(day);
- }catch(e){cloudMarketStatusA6='Lecture indisponible · derniers cours conservés si présents.';}
+ }catch(e){if(epoch===marketAuthEpochA6)cloudMarketStatusA6='Lecture indisponible · derniers cours conservés si présents.';}
  finally{marketReadBusyA6=false;renderHoldingsTicker();}
 }
-client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();}else setTimeout(marketReadA6,0);});
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpochA6++;cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();}else setTimeout(marketReadA6,0);});
 setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
 setTimeout(marketReadA6,0);
