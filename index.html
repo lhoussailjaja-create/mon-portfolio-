@@ -2456,11 +2456,10 @@ function renderHoldingsTicker(){
  const host=document.getElementById('holdingsTicker');
  const track=document.getElementById('holdingsTickerTrack');
  const market=marketTickerQuotes(marketScan,publishedStockCloses);
- const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
  const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session);
  const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
  const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
- const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
+ const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:market.quotes;
  const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
  const session=useCloud?cloudMarketA6.sessionDate:market.session;
  host.hidden=quotes.length===0;
