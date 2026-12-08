@@ -365,6 +365,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
   <ul class="holdings-ticker-list"></ul><ul class="holdings-ticker-list" aria-hidden="true"></ul>
  </div></div>
+ <div id="marketA11Status" class="holdings-ticker-date" style="margin-top:8px" role="status">A11 · Lecture marché en attente.</div>
 </section>
 <div class="layout"><aside class="sidebar"><button class="nav active" data-page="accueil" aria-current="page"><span class="ico">▥</span>Portefeuille</button><button class="nav" data-page="positions"><span class="ico">▣</span>Positions</button><button class="nav" data-page="analyse"><span class="ico">▤</span>Analyse</button><button class="nav" data-page="dividendes"><span class="ico">◉</span>Dividendes</button><button class="nav" data-page="notifications"><span class="ico">♧</span>Notifications</button></aside>
 <main class="content">
@@ -2456,7 +2457,8 @@ function renderHoldingsTicker(){
  const host=document.getElementById('holdingsTicker');
  const track=document.getElementById('holdingsTickerTrack');
  const market=marketTickerQuotes(marketScan,publishedStockCloses);
- const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session);
+ const officialLatest=Object.keys(publishedStockCloses).sort().at(-1);
+ const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session||(cloudMarketA6.sessionDate===market.session&&(!officialLatest||officialLatest<market.session)));
  const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
  const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
  const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
@@ -2495,9 +2497,11 @@ function renderHoldingsTicker(){
   .map(position=>positionDateIso(position.sourceDate)).filter(Boolean).sort().at(-1);
  const peaText=Number.isFinite(peaCapture)?'PEA : synchronisé avec Wafa Bourse le '+formatSync(peaCapture)+'.':
   peaDate?'PEA : relevé Wafa Bourse du '+formatPositionDate(peaDate)+'.':'';
- if(useCloud)marketText=cloudMarketA6.quotes.length+' cours observés · Wafabourse · Séance affichée du '+formatPositionDate(session)+' · Non certifiés officiellement. '+(quotes.length-cloudMarketA6.quotes.length)+' autres valeurs conservées à leur date antérieure.';
+ if(useCloud)marketText=cloudMarketA6.quotes.length+' cours observés · Wafabourse · Séance affichée du '+formatPositionDate(session)+' · Non certifiés officiellement. '+(quotes.length-cloudMarketA6.quotes.length)+' autres valeurs conservées à leur date source.';
  marketText+='\nSupabase marché : '+cloudMarketStatusA6+(cloudMarketReadAtA6?' · Dernière lecture réussie le '+formatSync(cloudMarketReadAtA6):'');
  document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
+ const visibleStatus=document.getElementById('marketA11Status');
+ visibleStatus.textContent='A11 · '+marketText+(cloudMarketA6&&!useCloud?' · Cours Supabase non prioritaires : source existante de date égale ou plus récente.':'');
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
