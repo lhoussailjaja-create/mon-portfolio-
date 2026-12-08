@@ -815,7 +815,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 'use strict';
 const KEY='monPortfolioV2PEA';
 const state=loadState();
-function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY))||{};const all=Array.isArray(x.positions)?x.positions:[];const archived=Array.isArray(x.importIssues)?x.importIssues:[];const bad=all.filter(p=>/^\d+(?:[.,]\d+)?$/.test(String(p.name||'').trim()));const good=all.filter(p=>!bad.includes(p));const issues=[...archived,...bad.map(p=>({...p,issue:'Ligne numérique sans nom de valeur, issue d’un ancien import PDF incorrect; archivée sans suppression.'}))];const result={positions:good,dividends:Array.isArray(x.dividends)?x.dividends:[],operations:Array.isArray(x.operations)?x.operations:[],snapshots:Array.isArray(x.snapshots)?x.snapshots:[],masiCloses:validateMasiCloses(x.masiCloses),marketDividends:Array.isArray(x.marketDividends)?x.marketDividends:[],marketNotifications:Array.isArray(x.marketNotifications)?x.marketNotifications:[],officialDividendHistory:Array.isArray(x.officialDividendHistory)?x.officialDividendHistory:[],marketSeenKeys:Array.isArray(x.marketSeenKeys)?x.marketSeenKeys:null,marketInitializedSources:Array.isArray(x.marketInitializedSources)?x.marketInitializedSources:[],importIssues:issues,portfolioUpdatedAt:x.portfolioUpdatedAt||null,wafaAccountSummary:x.wafaAccountSummary||null,wafaAccountingSummary:x.wafaAccountingSummary||null,wafaJournalSyncDate:validMasiDate(x.wafaJournalSyncDate)?x.wafaJournalSyncDate:null,wafaSyncHistory:Array.isArray(x.wafaSyncHistory)?x.wafaSyncHistory:null};if(bad.length){try{localStorage.setItem(KEY,JSON.stringify(result));}catch(e){}}return result}catch(e){return{positions:[],dividends:[],operations:[],snapshots:[],marketDividends:[],marketNotifications:[],officialDividendHistory:[],marketSeenKeys:null,importIssues:[]}}}
+function loadState(rawOverride){try{const x=JSON.parse(rawOverride===undefined?localStorage.getItem(KEY):rawOverride)||{};const all=Array.isArray(x.positions)?x.positions:[];const archived=Array.isArray(x.importIssues)?x.importIssues:[];const bad=all.filter(p=>/^\d+(?:[.,]\d+)?$/.test(String(p.name||'').trim()));const good=all.filter(p=>!bad.includes(p));const issues=[...archived,...bad.map(p=>({...p,issue:'Ligne numérique sans nom de valeur, issue d’un ancien import PDF incorrect; archivée sans suppression.'}))];const result={positions:good,dividends:Array.isArray(x.dividends)?x.dividends:[],operations:Array.isArray(x.operations)?x.operations:[],snapshots:Array.isArray(x.snapshots)?x.snapshots:[],masiCloses:validateMasiCloses(x.masiCloses),marketDividends:Array.isArray(x.marketDividends)?x.marketDividends:[],marketNotifications:Array.isArray(x.marketNotifications)?x.marketNotifications:[],officialDividendHistory:Array.isArray(x.officialDividendHistory)?x.officialDividendHistory:[],marketSeenKeys:Array.isArray(x.marketSeenKeys)?x.marketSeenKeys:null,marketInitializedSources:Array.isArray(x.marketInitializedSources)?x.marketInitializedSources:[],importIssues:issues,portfolioUpdatedAt:x.portfolioUpdatedAt||null,wafaAccountSummary:x.wafaAccountSummary||null,wafaAccountingSummary:x.wafaAccountingSummary||null,wafaJournalSyncDate:validMasiDate(x.wafaJournalSyncDate)?x.wafaJournalSyncDate:null,wafaSyncHistory:Array.isArray(x.wafaSyncHistory)?x.wafaSyncHistory:null};if(bad.length&&rawOverride===undefined){try{localStorage.setItem(KEY,JSON.stringify(result));}catch(e){}}return result}catch(e){return{positions:[],dividends:[],operations:[],snapshots:[],marketDividends:[],marketNotifications:[],officialDividendHistory:[],marketSeenKeys:null,importIssues:[]}}}
 const PEA_BASELINE_DATE='2026-11-15';
 const PEA_BASELINE=[
  {id:'pea_20261115_attijari_al_moucharaka',name:'ATTIJARI AL MOUCHARAKA',type:'OPCVM',qty:0.565,price:1291.84,importedValue:729.89,cmp:1415.73,sourcePerf:-8.75,sourcePl:-70.00,sourceWeight:5.61,buyFees:null,source:'Wafa Bourse PDF',sourceDate:PEA_BASELINE_DATE},
@@ -5908,7 +5908,7 @@ el('sbDriveTest').onclick=async()=>{const btn=el('sbDriveTest'),status=el('sbDri
 el('sbSaveAt').textContent=localStorage.getItem(KEY+'_sbSaveAt')||'';
 el('sbDriveSave').onclick=async()=>{const btn=el('sbDriveSave'),status=el('sbDriveTestStatus');btn.disabled=true;try{const before=JSON.stringify(state),raw=localStorage.getItem(KEY);const snapshot=JSON.parse(before);if(!['positions','operations','dividends','snapshots'].every(k=>Array.isArray(snapshot[k])))throw Error('Données locales invalides.');status.textContent='Vérification Supabase…';const {data:refreshed,error:refreshError}=await client.auth.refreshSession();const session=refreshed?.session;if(refreshError||!session?.access_token)throw Error('Session expirée. Reconnectez-vous.');const headers={Authorization:'Bearer '+session.access_token};const invoke=async(body)=>{const {data,error}=await client.functions.invoke('portfolio-sync',{body,headers});if(error){let detail='';try{detail=(await error.context.json()).error||'';}catch{}throw Error(detail||error.message);}if(data?.success!==true)throw Error('Réponse inattendue.');return data;};const latest=await invoke({action:'latest'});if(latest.file&&!latest.file.id)throw Error('Identifiant Drive absent.');if(!confirm('Créer une nouvelle sauvegarde de '+snapshot.positions.length+' positions ? Dernière version Supabase : '+(latest.file?new Date(latest.file.createdTime).toLocaleString('fr-FR'):'aucune')+'. Les anciennes versions seront conservées.')){status.textContent='Sauvegarde annulée.';return;}if(JSON.stringify(state)!==before||localStorage.getItem(KEY)!==raw)throw Error('Données locales modifiées. Réessayez.');status.textContent='Sauvegarde en cours…';const saved=await invoke({action:'save',expectedId:latest.file?.id||null,data:snapshot});if(!saved.file?.id)throw Error('Confirmation Supabase absente.');const label='Dernière sauvegarde via Supabase : '+new Date(saved.file.createdTime||saved.date).toLocaleString('fr-FR');el('sbSaveAt').textContent=label;try{localStorage.setItem(KEY+'_sbSaveAt',label);}catch{}status.textContent='Sauvegarde créée · '+snapshot.positions.length+' positions · Anciennes versions conservées.';}catch(e){status.textContent='Échec de sauvegarde : '+e.message;}finally{btn.disabled=false;}};
 el('sbRestoreAt').textContent=localStorage.getItem(KEY+'_sbRestoreAt')||'';
-el('sbDriveRestore').onclick=async()=>{const btn=el('sbDriveRestore'),status=el('sbDriveTestStatus');btn.disabled=true;status.textContent='Lecture sécurisée…';try{const before=JSON.stringify(state),raw=localStorage.getItem(KEY);const {data:refreshed,error:refreshError}=await client.auth.refreshSession();const session=refreshed?.session;if(refreshError||!session?.access_token)throw Error('Session expirée. Reconnectez-vous.');const {data,error}=await client.functions.invoke('portfolio-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});if(error)throw Error('Lecture Supabase impossible.');if(data?.success!==true||!data.file?.id||!Number.isFinite(Date.parse(data.file.createdTime))||!data.data||!['positions','operations','dividends','snapshots'].every(k=>Array.isArray(data.data[k])))throw Error('Sauvegarde incompatible ou absente.');const next=JSON.stringify(data.data);if(JSON.stringify(state)!==before||localStorage.getItem(KEY)!==raw)throw Error('Données locales modifiées. Réessayez.');if(!confirm('Restaurer la sauvegarde du '+new Date(data.file.createdTime).toLocaleString('fr-FR')+' ('+data.data.positions.length+' positions) ? Les données locales seront remplacées, avec une copie locale préalable.')){status.textContent='Restauration annulée.';return;}if(JSON.stringify(state)!==before||localStorage.getItem(KEY)!==raw)throw Error('Données locales modifiées. Réessayez.');localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),before);localStorage.setItem(KEY+'_sbRestoreAt','Dernière restauration via Supabase : '+new Date().toLocaleString('fr-FR'));localStorage.setItem(KEY,next);location.reload();}catch(e){status.textContent='Échec de restauration : '+e.message;}finally{btn.disabled=false;}};
+el('sbDriveRestore').onclick=async()=>{const btn=el('sbDriveRestore'),status=el('sbDriveTestStatus');btn.disabled=true;status.textContent='Lecture sécurisée…';try{const before=JSON.stringify(state),raw=localStorage.getItem(KEY);const {data:refreshed,error:refreshError}=await client.auth.refreshSession();const session=refreshed?.session;if(refreshError||!session?.access_token)throw Error('Session expirée. Reconnectez-vous.');const {data,error}=await client.functions.invoke('portfolio-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});if(error)throw Error('Lecture Supabase impossible.');if(data?.success!==true||!data.file?.id||!Number.isFinite(Date.parse(data.file.createdTime))||!data.data||!['positions','operations','dividends','snapshots'].every(k=>Array.isArray(data.data[k])))throw Error('Sauvegarde incompatible ou absente.');const next=JSON.stringify(loadState(JSON.stringify(data.data)));if(JSON.stringify(state)!==before||localStorage.getItem(KEY)!==raw)throw Error('Données locales modifiées. Réessayez.');if(!confirm('Restaurer la sauvegarde du '+new Date(data.file.createdTime).toLocaleString('fr-FR')+' ('+data.data.positions.length+' positions) ? Les données locales seront remplacées, avec une copie locale préalable.')){status.textContent='Restauration annulée.';return;}if(JSON.stringify(state)!==before||localStorage.getItem(KEY)!==raw)throw Error('Données locales modifiées. Réessayez.');localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),before);localStorage.setItem(KEY+'_sbRestoreAt','Dernière restauration via Supabase : '+new Date().toLocaleString('fr-FR'));localStorage.setItem(KEY,next);localStorage.setItem(baseKey,JSON.stringify({id:data.file.id,hash:await gdHash(JSON.parse(next))}));localStorage.setItem(autoKey,'1');location.reload();}catch(e){status.textContent='Échec de restauration : '+e.message;}finally{btn.disabled=false;}};
 el('sbDriveLatest').onclick=async()=>{const btn=el('sbDriveLatest'),status=el('sbDriveTestStatus');btn.disabled=true;status.textContent='Lecture en cours…';try{const {data:refreshed,error:refreshError}=await client.auth.refreshSession();const session=refreshed?.session;if(refreshError||!session?.access_token)throw Error('Session expirée. Reconnectez-vous.');const {data,error}=await client.functions.invoke('portfolio-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});if(error){let detail='';try{detail=(await error.context.json()).error||'';}catch{}throw Error(detail||error.message);}if(data?.success!==true)throw Error('Réponse inattendue.');if(!data.file){status.textContent='Aucune sauvegarde accessible via Supabase.';return;}if(!data.data||!['positions','operations','dividends','snapshots'].every(k=>Array.isArray(data.data[k])))throw Error('Sauvegarde incompatible.');status.textContent='Sauvegarde accessible : '+new Date(data.file.createdTime).toLocaleString('fr-FR')+' · '+data.data.positions.length+' positions · Aucune donnée locale modifiée.';}catch(e){status.textContent='Échec de lecture : '+e.message;}finally{btn.disabled=false;}};
 
 // Synchronisation Supabase : aucune écriture sans base commune.
@@ -5916,6 +5916,9 @@ const autoKey=KEY+'_sbAuto', baseKey=KEY+'_sbAutoBaseDirectV1';
 const auto=document.createElement('input');auto.type='checkbox';auto.checked=localStorage.getItem(autoKey)==='1';
 const autoLabel=document.createElement('label');autoLabel.className='small';autoLabel.append(auto,document.createTextNode(' Synchronisation automatique via Supabase'));
 const autoStatus=document.createElement('p');autoStatus.className='small';autoStatus.setAttribute('role','status');
+const pullButton=document.createElement('button');pullButton.type='button';pullButton.className='btn primary';pullButton.textContent='Récupérer le portefeuille Supabase';pullButton.onclick=()=>el('sbDriveRestore').onclick();
+el('sbAuthPanel').insertBefore(pullButton,el('sbAdvanced'));
+const compareStatus=document.createElement('p');compareStatus.className='small';el('sbAuthPanel').insertBefore(compareStatus,el('sbAdvanced'));
 el('sbAuthPanel').insertBefore(autoLabel,el('sbAdvanced'));el('sbAuthPanel').insertBefore(autoStatus,el('sbAdvanced'));
 let autoBusy=false;
 const valid=x=>x&&['positions','operations','dividends','snapshots'].every(k=>Array.isArray(x[k]));
@@ -5923,7 +5926,7 @@ const mark=(id,hash)=>localStorage.setItem(baseKey,JSON.stringify({id,hash}));
 const note=t=>{autoStatus.textContent=t;};
 const stamp=()=>new Date().toLocaleString('fr-FR');
 async function sbAutoTick(){
- if(!auto.checked||autoBusy||document.hidden)return;
+ if(autoBusy||document.hidden)return;
  if(['sbDriveSave','sbDriveRestore','sbDriveLatest','sbDriveTest'].some(k=>el(k).disabled))return;
  if(document.getElementById('gdAuto')?.checked){note('Désactivez la synchronisation Google Drive directe.');return;}
  autoBusy=true;
@@ -5931,22 +5934,25 @@ async function sbAutoTick(){
  const {data:{session}}=await client.auth.getSession();
  if(!session?.access_token){note('Connexion Supabase requise.');return;}
  const raw=localStorage.getItem(KEY),before=JSON.stringify(state),snapshot=JSON.parse(before);
- if(!valid(snapshot)||!raw||await gdHash(JSON.parse(raw))!==await gdHash(snapshot)){note('Données locales en cours de modification.');return;}
+ if(!valid(snapshot)||!raw||await gdHash(loadState(raw))!==await gdHash(snapshot)){note('Données locales en cours de modification.');return;}
  const hash=await gdHash(snapshot);
- const unchanged=()=>auto.checked&&!document.hidden&&raw===localStorage.getItem(KEY)&&before===JSON.stringify(state)&&!['sbDriveSave','sbDriveRestore'].some(k=>el(k).disabled);
+ const unchanged=()=>!document.hidden&&raw===localStorage.getItem(KEY)&&before===JSON.stringify(state)&&!['sbDriveSave','sbDriveRestore'].some(k=>el(k).disabled);
  const invoke=async body=>{const {data,error}=await client.functions.invoke('portfolio-sync',{body,headers:{Authorization:'Bearer '+session.access_token}});if(error||data?.success!==true)throw Error('Requête refusée ou indisponible.');return data;};
  const remote=await invoke({action:'latest'});
  if(!remote.file?.id||!valid(remote.data)){note('Sauvegarde commune requise.');return;}
- const rh=await gdHash(remote.data);
+ const normalizedRemote=loadState(JSON.stringify(remote.data));
+ const rh=await gdHash(normalizedRemote);
  if(!unchanged())return;
+ compareStatus.textContent='Supabase : '+remote.data.positions.length+' positions · '+remote.data.operations.length+' opérations · '+remote.data.snapshots.length+' snapshots. Appareil : '+snapshot.positions.length+' positions · '+snapshot.operations.length+' opérations · '+snapshot.snapshots.length+' snapshots.';
+ if(!auto.checked){note(hash===rh?'Données identiques · synchronisation automatique désactivée.':'Versions différentes · utilisez Récupérer le portefeuille Supabase après vérification.');return;}
  let base;try{base=JSON.parse(localStorage.getItem(baseKey));}catch{}
  if(hash===rh){mark(remote.file.id,hash);note('Synchronisé · '+stamp());return;}
- if(!base){note('Versions différentes : sauvegardez ou restaurez manuellement avant activation.');return;}
+ if(!base){note('Versions différentes : utilisez Récupérer le portefeuille Supabase. Aucune donnée écrasée.');return;}
  if(hash===base.hash&&rh!==base.hash){
  const check=await invoke({action:'latest'});
- if(check.file?.id!==remote.file.id||!valid(check.data)||await gdHash(check.data)!==rh||!unchanged())return;
+ if(check.file?.id!==remote.file.id||!valid(check.data)||await gdHash(loadState(JSON.stringify(check.data)))!==rh||!unchanged())return;
  localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),raw);
- localStorage.setItem(KEY,JSON.stringify(check.data));
+ localStorage.setItem(KEY,JSON.stringify(normalizedRemote));
  mark(check.file.id,rh);
  localStorage.setItem(KEY+'_sbRestoreAt','Dernière restauration automatique : '+stamp());
  location.reload();return;
@@ -5962,7 +5968,7 @@ async function sbAutoTick(){
  note('Conflit : synchronisation suspendue. Aucune donnée écrasée.');
  }catch(e){note('Synchronisation en attente : '+e.message);}finally{autoBusy=false;}
 }
-auto.onchange=()=>{localStorage.setItem(autoKey,auto.checked?'1':'0');if(auto.checked){localStorage.removeItem(baseKey);sbAutoTick();}else note('Synchronisation automatique désactivée.');};
+auto.onchange=()=>{localStorage.setItem(autoKey,auto.checked?'1':'0');if(auto.checked){sbAutoTick();}else note('Synchronisation automatique désactivée.');};
 // MARKET_SYNC_A6: authenticated market read, independent of account backup.
 let marketReadBusyA6=false;
 let marketReadPromiseA12=null;
@@ -6035,6 +6041,7 @@ setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
 setTimeout(marketReadA6,0);
 
+setTimeout(sbAutoTick,1000);
 setInterval(sbAutoTick,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAutoTick();});
 el('sbLogout').onclick=async()=>{const {error}=await client.auth.signOut();if(error)msg(error.message);};
