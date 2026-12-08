@@ -2448,14 +2448,21 @@ async function refreshHoldingsTicker(button){
   button.disabled=false;
  }
 }
+// MARKET_SYNC_A6: display-only, never feeds portfolio valuation or financial analysis.
+let cloudMarketA6=null;
+let cloudMarketStatusA6='Connexion Supabase requise.';
+let cloudMarketReadAtA6=null;
 function renderHoldingsTicker(){
  const host=document.getElementById('holdingsTicker');
  const track=document.getElementById('holdingsTickerTrack');
  const market=marketTickerQuotes(marketScan,publishedStockCloses);
+ const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session);
+ const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
+ const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
  const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
- const quotes=freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes;
- const updated=quotes.filter(quote=>quote.wafa).length;
- const session=market.session;
+ const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
+ const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
+ const session=useCloud?cloudMarketA6.sessionDate:market.session;
  host.hidden=quotes.length===0;
  if(host.hidden)return;
 
@@ -2463,7 +2470,7 @@ function renderHoldingsTicker(){
   const {name,price,change}=quote;
   const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
   const tone=change>0?'positive':change<0?'negative':'neutral';
-  const label=quote.symbol?quote.symbol+' · '+name:name;
+  const label=(quote.symbol&&quoteKey(quote.symbol)!==quoteKey(name)?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
   return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
@@ -2488,6 +2495,8 @@ function renderHoldingsTicker(){
   .map(position=>positionDateIso(position.sourceDate)).filter(Boolean).sort().at(-1);
  const peaText=Number.isFinite(peaCapture)?'PEA : synchronisé avec Wafa Bourse le '+formatSync(peaCapture)+'.':
   peaDate?'PEA : relevé Wafa Bourse du '+formatPositionDate(peaDate)+'.':'';
+ if(useCloud)marketText=cloudMarketA6.quotes.length+' cours observés · Wafabourse · Séance affichée du '+formatPositionDate(session)+' · Non certifiés officiellement. '+(quotes.length-cloudMarketA6.quotes.length)+' autres valeurs conservées à leur date antérieure.';
+ marketText+='\nSupabase marché : '+cloudMarketStatusA6+(cloudMarketReadAtA6?' · Dernière lecture réussie le '+formatSync(cloudMarketReadAtA6):'');
  document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
 }
 function renderHeatmap(results){
@@ -5848,6 +5857,43 @@ async function sbAutoTick(){
  }catch(e){note('Synchronisation en attente : '+e.message);}finally{autoBusy=false;}
 }
 auto.onchange=()=>{localStorage.setItem(autoKey,auto.checked?'1':'0');if(auto.checked){localStorage.removeItem(baseKey);sbAutoTick();}else note('Synchronisation automatique désactivée.');};
+// MARKET_SYNC_A6: authenticated market read, independent of account backup.
+let marketReadBusyA6=false;
+let marketAuthEpochA6=0;
+async function marketReadA6(){
+ if(document.hidden||marketReadBusyA6)return;
+ marketReadBusyA6=true;
+ const epoch=marketAuthEpochA6;
+ try{
+  const {data:{session}}=await client.auth.getSession();
+  if(epoch!==marketAuthEpochA6)return;
+  if(!session?.access_token){cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';return;}
+  const {data,error}=await client.functions.invoke('market-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});
+  if(epoch!==marketAuthEpochA6)return;
+  if(error||data?.success!==true||!Array.isArray(data.quotes))throw Error('Lecture indisponible');
+  if(!data.quotes.length){cloudMarketStatusA6='Aucun nouveau cours disponible · derniers cours conservés si présents.';return;}
+  const day=data.sessionDate;
+  if(!validMasiDate(day)||new Date(day+'T00:00:00Z').toISOString().slice(0,10)!==day||day>new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'}))throw Error('Date invalide');
+  const seen=new Set(),quotes=[];
+  for(const row of data.quotes){
+   if(row.source!=='Wafabourse marché'||row.verified!==false)continue;
+   if(row.session_date!==day||typeof row.symbol!=='string'||!/^[A-Z0-9]{1,12}$/.test(row.symbol)||seen.has(row.symbol)||!Number.isFinite(row.price)||row.price<=0)throw Error('Cours invalide');
+   seen.add(row.symbol);
+   const name=marketScan?.rows?.find(x=>x.symbol===row.symbol)?.name||row.symbol;
+   quotes.push({symbol:row.symbol,name,price:row.price,change:Number.isFinite(row.variation)?row.variation:null});
+  }
+  if(!quotes.length)throw Error('Aucun cours Wafa admissible');
+  if(cloudMarketA6&&day<cloudMarketA6.sessionDate)throw Error('Séance antérieure');
+  cloudMarketA6={sessionDate:day,quotes};cloudMarketReadAtA6=Date.now();
+  cloudMarketStatusA6=quotes.length+' cours Wafa lus, non certifiés · '+formatPositionDate(day);
+ }catch(e){if(epoch===marketAuthEpochA6)cloudMarketStatusA6='Lecture indisponible · derniers cours conservés si présents.';}
+ finally{marketReadBusyA6=false;renderHoldingsTicker();}
+}
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpochA6++;cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();}else setTimeout(marketReadA6,0);});
+setInterval(marketReadA6,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
+setTimeout(marketReadA6,0);
+
 setInterval(sbAutoTick,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAutoTick();});
 el('sbLogout').onclick=async()=>{const {error}=await client.auth.signOut();if(error)msg(error.message);};
