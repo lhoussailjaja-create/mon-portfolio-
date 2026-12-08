@@ -2238,8 +2238,9 @@ function latestPublishedFundValue(fund,today){
 function fundQuoteStatus(published,date,value){
  if(!published)return 'Publication non disponible';
  if(!date||!(value>0)||published[0]>date)return 'VL plus récente disponible';
- if(date===published[0]&&Math.abs(value-published[1])>=0.005)return 'Écart à vérifier';
- return 'À jour';
+ if(date>published[0])return 'VL du portefeuille plus récente · à confirmer';
+ if(Math.abs(value-published[1])>=0.005)return 'Écart à vérifier';
+ return 'Conforme à la dernière VL disponible';
 }
 function renderFundQuoteDetails(){
  const host=document.getElementById('peaFundQuoteDetails');
@@ -2260,7 +2261,7 @@ function renderFundQuoteDetails(){
   const stamp=Date.parse(position.marketUpdatedAt);
   const update=isPublished&&Number.isFinite(stamp)?'<br>Appliquée le '+esc(clock.format(new Date(stamp)))+' (heure du Maroc)':'';
   return '<tr><th scope="row">'+esc(position.name)+'</th><td>'+esc(current)+'<small>'+esc(currentDate)+'</small></td>'+
-   '<td>'+esc(latest)+'<small>'+esc(latestDate)+'</small></td><td class="'+(status==='À jour'?'positive':'neutral')+'">'+esc(status)+update+'</td></tr>';
+   '<td>'+esc(latest)+'<small>'+esc(latestDate)+'</small></td><td class="'+(status==='Conforme à la dernière VL disponible'?'positive':'neutral')+'">'+esc(status)+update+'</td></tr>';
  }).join('')+'</tbody></table></div>':'';
 }
 function planPublishedFundValues(positions,archive,today,automatic=true){
@@ -2276,8 +2277,8 @@ function planPublishedFundValues(positions,archive,today,automatic=true){
   const wafa=fund.wafaDates?.includes(date);
   if(!wafa&&!/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(fund.source))return position;
   const source=wafa?'VL observée · Wafabourse':'VL publiée · OPCVM.ma';
-  const storedDate=[position.marketQuoteDate,position.sourceDate].map(positionDateIso).filter(Boolean).sort().at(-1);
-  if(storedDate&&date<storedDate)return position;
+  const storedDate=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
+  if(storedDate&&date<storedDate&&!(wafa&&!positionDateIso(position.marketQuoteDate)&&Math.abs(parseWafaNumber(position.price)-value)<0.005))return position;
   if(date===positionDateIso(position.marketQuoteDate)&&position.marketQuoteSource===source&&
    Math.abs(parseWafaNumber(position.price)-value)<0.005)return position;
   const quote={price_mad:value,quote_date:date,source,source_url:wafa?'https://clients.wafabourse.com/ordres/opcvm/':fund.source,update_mode:automatic?'automatic':'manual'};
@@ -2313,14 +2314,13 @@ async function loadPublishedFundValues(automatic=true){
    const current=funds.filter(position=>{
     const published=latestPublishedFundValue(publishedFundFor(position.name),today);
     const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
-    return published&&!publishedFundFor(position.name)?.conflicts?.includes(published[0])&&fundQuoteStatus(published,date,parseWafaNumber(position.price))==='À jour';
+    return published&&!publishedFundFor(position.name)?.conflicts?.includes(published[0])&&fundQuoteStatus(published,date,parseWafaNumber(position.price))==='Conforme à la dernière VL disponible';
    }).length;
    if(!funds.length)status.textContent='Aucun OPCVM détenu dans le PEA.';
    else if(current===funds.length){
-    status.textContent=current+' OPCVM à jour · '+(current===1?'Synchronisé':'Synchronisés')+
-     ' le '+peaQuoteActionTime()+' (heure du Maroc).';
+    status.textContent=current+' OPCVM conformes aux dernières VL disponibles · Vérification le '+peaQuoteActionTime()+' (heure du Maroc).';
    }else{
-    status.textContent=current+' OPCVM à jour sur '+funds.length+
+    status.textContent=current+' OPCVM conformes sur '+funds.length+
      ' · Vérification le '+peaQuoteActionTime()+' (heure du Maroc).';
    }
   }
