@@ -2466,7 +2466,16 @@ function renderHoldingsTicker(){
  const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
  const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
  const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
- const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
+ const combinedQuotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
+ // Official listed instruments absent from the published market scan; display only.
+ const officialMissing=[{symbol:'DLM',name:'Delattre Levivier Maroc'},{symbol:'SAM',name:'Samir'}];
+ const bySymbol=new Map(), quotes=[];
+ for(const q of [...combinedQuotes,...officialMissing.map(q=>({...q,price:null,change:null,registryOnly:true}))]){
+  const key=q.symbol?String(q.symbol).toUpperCase():closingStockKey(q.name);
+  if(bySymbol.has(key))continue;
+  if(q.registryOnly&&combinedQuotes.some(c=>closingStockKey(c.name)===closingStockKey(q.name)))continue;
+  bySymbol.set(key,q);quotes.push(q);
+ }
  const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
  const session=useCloud?cloudMarketA6.sessionDate:market.session;
  host.hidden=quotes.length===0;
@@ -2476,8 +2485,8 @@ function renderHoldingsTicker(){
   const {name,price,change}=quote;
   const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
   const tone=change>0?'positive':change<0?'negative':'neutral';
-  const label=(quote.symbol&&quoteKey(quote.symbol)!==quoteKey(name)?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
-  return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
+  const label=quote.registryOnly?quote.symbol+' · '+quote.name:(quote.symbol&&quoteKey(quote.symbol)!==quoteKey(name)?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
+  return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'Cours indisponible'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
  if(track.dataset.renderedQuotes!==chips){
@@ -2515,6 +2524,7 @@ function renderHoldingsTicker(){
  const peaText=Number.isFinite(peaCapture)?'PEA : synchronisé avec Wafa Bourse le '+formatSync(peaCapture)+'.':
   peaDate?'PEA : relevé Wafa Bourse du '+formatPositionDate(peaDate)+'.':'';
  if(useCloud)marketText=cloudMarketA6.quotes.length+' cours observés · Wafabourse · Séance affichée du '+formatPositionDate(session)+' · Non certifiés officiellement. '+(quotes.length-cloudMarketA6.quotes.length)+' autres valeurs conservées à leur date source.';
+ marketText+='\n'+quotes.length+' valeurs affichées · '+quotes.filter(q=>!(Number(q.price)>0)).length+' sans cours disponible.';
  marketText+='\nSupabase marché : '+cloudMarketStatusA6+(cloudMarketReadAtA6?' · Dernière lecture réussie le '+formatSync(cloudMarketReadAtA6):'');
  document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
  const visibleStatus=document.getElementById('marketA11Status');
