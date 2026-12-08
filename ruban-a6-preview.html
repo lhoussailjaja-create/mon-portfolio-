@@ -78,7 +78,7 @@ function renderHoldingsTicker(){
   const {name,price,change}=quote;
   const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
   const tone=change>0?'positive':change<0?'negative':'neutral';
-  const label=(quote.symbol?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
+  const label=(quote.symbol&&quoteKey(quote.symbol)!==quoteKey(name)?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
   return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
