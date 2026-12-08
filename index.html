@@ -365,7 +365,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
   <ul class="holdings-ticker-list"></ul><ul class="holdings-ticker-list" aria-hidden="true"></ul>
  </div></div>
- <div id="marketA11Status" class="holdings-ticker-date" style="margin-top:8px" role="status">A11 · Lecture marché en attente.</div>
+ <div id="marketA11Status" class="holdings-ticker-date" style="margin-top:8px" role="status">A13 · Lecture marché en attente.</div>
 </section>
 <div class="layout"><aside class="sidebar"><button class="nav active" data-page="accueil" aria-current="page"><span class="ico">▥</span>Portefeuille</button><button class="nav" data-page="positions"><span class="ico">▣</span>Positions</button><button class="nav" data-page="analyse"><span class="ico">▤</span>Analyse</button><button class="nav" data-page="dividendes"><span class="ico">◉</span>Dividendes</button><button class="nav" data-page="notifications"><span class="ico">♧</span>Notifications</button></aside>
 <main class="content">
@@ -2440,16 +2440,19 @@ async function refreshHoldingsTicker(button){
  status.hidden=false;
  status.textContent='Chargement des cours publiés…';
  try{
-  const updated=await refreshMarketOpportunities(true);
+  const tasks=[refreshMarketOpportunities(true)];
+  if(typeof window.refreshCloudMarketA12==='function')tasks.push(window.refreshCloudMarketA12());
+  const results=await Promise.allSettled(tasks);
   const market=marketTickerQuotes(marketScan,publishedStockCloses);
-  status.textContent=updated
-   ? 'Dernière séance disponible : '+formatPositionDate(market.session)+' · Flux marché de Mon Portfolio.'
-   : 'Actualisation indisponible. Les derniers cours chargés restent affichés.';
+  status.textContent=(results[0].status==='fulfilled'&&results[0].value
+   ? 'Flux publié : '+formatPositionDate(market.session)+'.'
+   : 'Flux publié indisponible.')+' Supabase : '+cloudMarketStatusA6;
+  renderHoldingsTicker();
  }finally{
   button.disabled=false;
  }
 }
-// MARKET_SYNC_A6: display-only, never feeds portfolio valuation or financial analysis.
+// MARKET_SYNC_A13: observed market prices feed indicative portfolio valuation, not certified financial ratios.
 let cloudMarketA6=null;
 let cloudMarketStatusA6='Connexion Supabase requise.';
 let cloudMarketReadAtA6=null;
@@ -2458,7 +2461,7 @@ function renderHoldingsTicker(){
  const track=document.getElementById('holdingsTickerTrack');
  const market=marketTickerQuotes(marketScan,publishedStockCloses);
  const officialLatest=Object.keys(publishedStockCloses).sort().at(-1);
- const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session||(cloudMarketA6.sessionDate===market.session&&(!officialLatest||officialLatest<market.session)));
+ const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>=market.session);
  const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
  const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
  const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
@@ -2501,7 +2504,7 @@ function renderHoldingsTicker(){
  marketText+='\nSupabase marché : '+cloudMarketStatusA6+(cloudMarketReadAtA6?' · Dernière lecture réussie le '+formatSync(cloudMarketReadAtA6):'');
  document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
  const visibleStatus=document.getElementById('marketA11Status');
- visibleStatus.textContent='A11 · '+marketText+(cloudMarketA6&&!useCloud?' · Cours Supabase non prioritaires : source existante de date égale ou plus récente.':'');
+ visibleStatus.textContent='A13 · '+marketText+(cloudMarketA6&&!useCloud?' · Cours Supabase non prioritaires : source existante de date égale ou plus récente.':'');
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
@@ -2787,7 +2790,8 @@ function renderDashboardMetrics(received){
  renderPortfolioAllocation(m);
  const accounting=state.wafaAccountingSummary;
  const newerSource=positionDateIso(m.titlesSource.match(/\d{2}\/\d{2}\/\d{4}/g)?.at(-1));
- const useAccounting=accounting&&(!newerSource||accounting.sourceDate>=newerSource);
+ const observed=state.positions.some(p=>p.marketUpdateMode==='supabase_observed'&&Number(p.qty)>0);
+ const useAccounting=accounting&&!observed&&(!newerSource||accounting.sourceDate>=newerSource);
  const display=useAccounting?accounting:m;
  const displayDate=useAccounting?'Synthèse comptable Wafa Bourse · '+formatPositionDate(accounting.sourceDate):m.titlesSource;
  const holdings=document.getElementById('dashHoldings');
@@ -2796,7 +2800,7 @@ function renderDashboardMetrics(received){
  const holdingsTitles=document.getElementById('dashHoldingsTitles');
  if(holdingsTitles)holdingsTitles.textContent='Valeur des titres : '+fmt(display.titles)+' DH';
  const updated=document.getElementById('dashPortfolioUpdatedAt');
- if(updated)updated.textContent=portfolioUpdateLabel(displayDate);
+ if(updated)updated.textContent=portfolioUpdateLabel(displayDate)+(observed?' · Valorisation indicative Supabase/Wafabourse (cours non certifiés).':'');
  const invested=document.getElementById('dashHoldingsInvested');
  if(invested)invested.textContent='Montant investi : '+(useAccounting?'—':m.invested===null?'— (quantité ou PRMP manquant) ':fmt(m.invested)+' DH');
  if(holdingsMeta)holdingsMeta.textContent=`Espèces : ${fmt(display.cash)} DH`;
@@ -5374,6 +5378,7 @@ function planPeaQuotes(data,strict=false,keyFor=quoteKey){
    if(strict)throw Error('Cours antérieur au cours enregistré : '+p.name);
    return p;
   }
+  if(!strict&&p.marketUpdateMode==='supabase_observed'&&p.marketQuoteDate===q.quote_date)return p;
   if(p.marketQuoteDate===q.quote_date&&p.price===q.price_mad)return p;
   changes.push({id:p.id,name:p.name,before:p,quote:q});
   return positionWithQuote(p,q);
@@ -5560,6 +5565,7 @@ async function refreshPeaQuotes(file,automatic=false){
    await readPublishedMarketFile('clotures-actions.json').then(rememberPublishedStockCloses).catch(()=>{});
   }else{
    status.textContent=await loadPublishedCloses(automatic,report);
+   if(window.refreshCloudMarketA12){await window.refreshCloudMarketA12();if(cloudMarketA6){reportPlan=planCloudReportA13();status.textContent+=' Supabase : '+cloudMarketStatusA6;}}
   }
  }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
@@ -5863,8 +5869,38 @@ async function sbAutoTick(){
 auto.onchange=()=>{localStorage.setItem(autoKey,auto.checked?'1':'0');if(auto.checked){localStorage.removeItem(baseKey);sbAutoTick();}else note('Synchronisation automatique désactivée.');};
 // MARKET_SYNC_A6: authenticated market read, independent of account backup.
 let marketReadBusyA6=false;
+let marketReadPromiseA12=null;
 let marketAuthEpochA6=0;
-async function marketReadA6(){
+function marketReadA6(){
+ if(marketReadPromiseA12)return marketReadPromiseA12;
+ if(document.hidden)return Promise.resolve();
+ marketReadPromiseA12=marketReadInternalA12().finally(()=>{marketReadPromiseA12=null;});
+ return marketReadPromiseA12;
+}
+window.refreshCloudMarketA12=marketReadA6;
+window.planCloudReportA13=()=>planCloudValuationA13(cloudMarketA6.quotes,cloudMarketA6.sessionDate);
+function planCloudValuationA13(quotes,day){
+ const keyFor=closingStockKey, candidates=new Map(), ambiguous=new Set();
+ for(const q of quotes){
+  const item={price_mad:q.price,quote_date:day,source:'Supabase / Wafabourse marché (indicatif)',update_mode:'supabase_observed'};
+  const keys=new Set([q.symbol,q.name,...(marketTickerAliases[q.symbol]||[]),...(marketPositionNames[q.symbol]||[])].filter(Boolean).map(keyFor));
+  for(const k of keys){if(candidates.has(k)&&candidates.get(k).symbol!==q.symbol)ambiguous.add(k);else candidates.set(k,{...item,symbol:q.symbol});}
+ }
+ for(const k of ambiguous)candidates.delete(k);
+ const changes=[],next=state.positions.map(p=>{
+  const q=candidates.get(keyFor(p.name));
+  if(p.type!=='Action'||!(Number(p.qty)>0)||!q)return p;
+  const old=[p.marketQuoteDate,p.sourceDate].map(positionDateIso).filter(Boolean).sort().at(-1);
+  if(old&&day<old)return p;
+  if(p.marketQuoteDate===day&&p.price===q.price_mad&&p.marketUpdateMode==='supabase_observed')return p;
+  changes.push({id:p.id,name:p.name,before:p,quote:q});return positionWithQuote(p,q);
+ });
+ const reportQuotes=new Map();
+ for(const q of quotes){const k=keyFor(q.name);if(candidates.has(k))reportQuotes.set(k,candidates.get(k));}
+ for(const p of state.positions){const k=keyFor(p.name);if(candidates.has(k))reportQuotes.set(k,candidates.get(k));}
+ return {changes,next,quotes:reportQuotes,keyFor};
+}
+async function marketReadInternalA12(){
  if(document.hidden||marketReadBusyA6)return;
  marketReadBusyA6=true;
  const epoch=marketAuthEpochA6;
@@ -5878,9 +5914,11 @@ async function marketReadA6(){
   if(!data.quotes.length){cloudMarketStatusA6='Aucun nouveau cours disponible · derniers cours conservés si présents.';return;}
   const day=data.sessionDate;
   if(!validMasiDate(day)||new Date(day+'T00:00:00Z').toISOString().slice(0,10)!==day||day>new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'}))throw Error('Date invalide');
+  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'});
+  if((Date.parse(today)-Date.parse(day))/86400000>10)throw Error('Séance périmée');
   const seen=new Set(),quotes=[];
   for(const row of data.quotes){
-   if(row.source!=='Wafabourse marché'||row.verified!==false)continue;
+   if(row.source!=='Wafabourse marché'||typeof row.verified!=='boolean')continue;
    if(row.session_date!==day||typeof row.symbol!=='string'||!/^[A-Z0-9]{1,12}$/.test(row.symbol)||seen.has(row.symbol)||!Number.isFinite(row.price)||row.price<=0)throw Error('Cours invalide');
    seen.add(row.symbol);
    const name=marketScan?.rows?.find(x=>x.symbol===row.symbol)?.name||row.symbol;
@@ -5889,7 +5927,10 @@ async function marketReadA6(){
   if(!quotes.length)throw Error('Aucun cours Wafa admissible');
   if(cloudMarketA6&&day<cloudMarketA6.sessionDate)throw Error('Séance antérieure');
   cloudMarketA6={sessionDate:day,quotes};cloudMarketReadAtA6=Date.now();
-  cloudMarketStatusA6=quotes.length+' cours Wafa lus, non certifiés · '+formatPositionDate(day);
+  const plan=planCloudValuationA13(quotes,day);
+  const result=savePeaQuotes(plan);
+  renderPeaStockQuoteDetails(plan);renderOutsidePeaQuotes(plan);
+  cloudMarketStatusA6=quotes.length+' cours Supabase/Wafa · '+formatPositionDate(day)+' · '+result+' Valorisation indicative, non certifiée.';
  }catch(e){if(epoch===marketAuthEpochA6)cloudMarketStatusA6='Lecture indisponible · derniers cours conservés si présents.';}
  finally{marketReadBusyA6=false;renderHoldingsTicker();}
 }
