@@ -4684,7 +4684,7 @@ function renderPositionResults(results=positionResults()){
   }).join(''):'';
   const status=includeSold&&row.qty>0&&row.sale?' <small class="tag">Vente au journal</small>':!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
   const realized=row.sale?row.realized:null;
-  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)"><span class="position-chart-pair">${row.type==="Action"?positionCompanyLogo(row.name):""}${positionSparkline(row,first)}</span>${esc(row.name)}</button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
+  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)">${row.type==="Action"?positionCompanyLogo(row.name):""}<span class="position-company-name">${esc(row.name)}</span>${positionSparkline(row,first)}</button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
    <td>${formatPurchaseValue(held.length?row.quote:first?.price)}</td><td>${formatPurchaseValue(row.value)}</td><td>${formatPurchaseValue(prmp)}</td>
    <td>${formatPurchaseValue(row.qty?row.purchaseValue:null)}</td><td>${formatPurchaseValue(row.qty?row.cost:null)}</td>
    <td class="${tone(row.latent)}">${signed(row.qty?row.latent:null)}${Number.isFinite(perf)?'<br><small>'+fmt(perf)+' %</small>':''}</td>
