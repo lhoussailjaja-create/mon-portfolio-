@@ -264,10 +264,10 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .holdings-ticker[hidden],.holdings-ticker button[hidden]{display:none}
 .holdings-ticker-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 
-.holdings-ticker-viewport{overflow:hidden;container-type:inline-size}
-.holdings-ticker-track{display:flex;width:max-content;animation:holdings-scroll var(--ticker-duration,25s) linear infinite}
+.holdings-ticker-viewport{overflow:hidden;width:100%;min-width:0}
+.holdings-ticker-track{display:flex;width:max-content;min-width:100%;transform:translateX(0);animation:holdings-scroll var(--ticker-duration,25s) linear infinite;will-change:transform}
 .holdings-ticker-viewport:hover .holdings-ticker-track,.holdings-ticker-track[data-paused="true"]{animation-play-state:paused}
-.holdings-ticker-list{display:flex;align-items:center;gap:8px;padding:0 8px 0 0;margin:0;list-style:none;min-width:100cqw}
+.holdings-ticker-list{display:flex;align-items:center;gap:8px;padding:0 8px 0 0;margin:0;list-style:none;flex:0 0 auto;width:max-content;min-width:0}
 .holdings-ticker-chip{flex:none;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:12px;white-space:nowrap}
 .holdings-ticker-chip strong{margin-right:7px}
 .holdings-ticker-chip span{margin-right:6px}
@@ -2479,9 +2479,13 @@ function renderHoldingsTicker(){
   return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
- if(list.innerHTML!==chips){
+ if(track.dataset.renderedQuotes!==chips){
   list.innerHTML=chips;
   copy.innerHTML=chips;
+  track.dataset.renderedQuotes=chips;
+  track.style.animation='none';
+  void track.offsetWidth;
+  track.style.animation='';
  }
  track.style.setProperty('--ticker-duration',Math.max(20,quotes.length*3)+'s');
  const clockOptions={timeZone:'Africa/Casablanca'};
