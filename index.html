@@ -363,7 +363,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .position-detail-link{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font:inherit;font-weight:750;border:0;background:none;padding:5px 0;text-align:left;cursor:pointer}
 .position-detail-link .div-calendar-company-logo,#positionDetailTitle .div-calendar-company-logo{width:30px;height:30px;border-radius:7px;vertical-align:middle;margin-right:5px}
 .holdings-ticker-chip .div-calendar-company-logo{vertical-align:middle;width:22px;height:22px}
-.pd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.position-sparkline{width:64px;height:24px;flex:0 0 64px;margin-left:6px;vertical-align:middle}.position-spark-empty{min-width:64px;text-align:center;color:#8295a2;font-size:12px}.position-detail-link{white-space:nowrap}.pd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .pd-metric{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow-wrap:anywhere}
 .pd-metric small,.pd-metric strong{display:block}.pd-metric strong{margin-top:5px;font-size:16px}
 .pd-section{margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
@@ -4683,7 +4683,7 @@ function renderPositionResults(results=positionResults()){
   }).join(''):'';
   const status=includeSold&&row.qty>0&&row.sale?' <small class="tag">Vente au journal</small>':!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
   const realized=row.sale?row.realized:null;
-  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)">${row.type==="Action"?positionCompanyLogo(row.name):""}${esc(row.name)}</button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
+  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)">${row.type==="Action"?positionCompanyLogo(row.name):""}${esc(row.name)}${positionSparkline(row,first)}</button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
    <td>${formatPurchaseValue(held.length?row.quote:first?.price)}</td><td>${formatPurchaseValue(row.value)}</td><td>${formatPurchaseValue(prmp)}</td>
    <td>${formatPurchaseValue(row.qty?row.purchaseValue:null)}</td><td>${formatPurchaseValue(row.qty?row.cost:null)}</td>
    <td class="${tone(row.latent)}">${signed(row.qty?row.latent:null)}${Number.isFinite(perf)?'<br><small>'+fmt(perf)+' %</small>':''}</td>
@@ -4710,17 +4710,7 @@ function positionDetailAddDividend(){
  const d=document.getElementById('positionDetailDialog'),p=dividendEligiblePositions().find(x=>positionResultKey(x.name)===d.dataset.key);
  if(!p)return;d.close();go('dividendes');populateDividendPositions();document.getElementById('divForm').classList.remove('hidden');document.getElementById('dPosition').value=String(p.id);selectDividendPosition();document.getElementById('divForm').scrollIntoView({block:'start'});
 }
-function renderPositionDetail(){
- const d=document.getElementById('positionDetailDialog'),host=document.getElementById('positionDetailContent'),key=d.dataset.key;
- const r=positionResults().find(x=>positionResultKey(x.name)===key);
- if(!r){host.textContent='Position indisponible.';return;}
- const held=state.positions.filter(p=>positionResultKey(p.name)===key&&Number(p.qty)>0),p=held[0];
- const n=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null;
- const money=v=>Number.isFinite(v)?fmt(v)+' DH':'Non disponible',pct=v=>Number.isFinite(v)?fmt(v)+' %':'Non disponible';
- const tone=v=>v>0?'positive':v<0?'negative':'';
- const prmp=held.length&&held.every(x=>n(x.cmp)!==null)?held.reduce((a,x)=>a+Number(x.qty)*Number(x.cmp),0)/r.qty:null;
- const total=state.positions.reduce((a,x)=>a+portfolioPositionValue(x),0);
- const date=p?positionDateIso(p.marketQuoteDate||p.sourceDate):null;
+function positionChartPoints(r,p,date,key){
  const market=(marketScan?.rows||[]).find(x=>[x.name,x.symbol,...(marketTickerAliases[x.symbol]||[]),...(marketPositionNames[x.symbol]||[])].some(z=>positionResultKey(z)===key));
  const keys=new Set([r.name,p?.name,market?.name,market?.symbol,...(marketTickerAliases[market?.symbol]||[])].filter(Boolean).map(closingStockKey));
  const observations=new Map();
@@ -4734,6 +4724,31 @@ function renderPositionDetail(){
  }
  if(date&&r.quote>0)observations.set(date,r.quote);
  const points=[...observations].sort((a,b)=>a[0].localeCompare(b[0])).slice(-30);
+
+ return {market,keys,points};
+}
+function positionSparkline(r,p){
+ if(r.type!=='Action'||!(r.qty>0)||!p)return '';
+ const date=positionDateIso(p.marketQuoteDate||p.sourceDate),{points}=positionChartPoints(r,p,date,positionResultKey(r.name));
+ if(points.length<2)return '<span class="position-spark-empty" title="Historique insuffisant">—</span>';
+ const v=points.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),range=hi-lo;
+ const xy=v.map((price,i)=>(3+i*74/(v.length-1)).toFixed(2)+','+(range?24-(price-lo)*20/range:14).toFixed(2)).join(' ');
+ const color=v.at(-1)>v[0]?'#80d94f':v.at(-1)<v[0]?'#ef6268':'#9daeb8';
+ const label=formatPositionDate(points[0][0])+' → '+formatPositionDate(points.at(-1)[0])+' · '+points.length+' observations';
+ return '<svg class="position-sparkline" viewBox="0 0 80 28" role="img" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title><polyline points="'+xy+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function renderPositionDetail(){
+ const d=document.getElementById('positionDetailDialog'),host=document.getElementById('positionDetailContent'),key=d.dataset.key;
+ const r=positionResults().find(x=>positionResultKey(x.name)===key);
+ if(!r){host.textContent='Position indisponible.';return;}
+ const held=state.positions.filter(p=>positionResultKey(p.name)===key&&Number(p.qty)>0),p=held[0];
+ const n=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null;
+ const money=v=>Number.isFinite(v)?fmt(v)+' DH':'Non disponible',pct=v=>Number.isFinite(v)?fmt(v)+' %':'Non disponible';
+ const tone=v=>v>0?'positive':v<0?'negative':'';
+ const prmp=held.length&&held.every(x=>n(x.cmp)!==null)?held.reduce((a,x)=>a+Number(x.qty)*Number(x.cmp),0)/r.qty:null;
+ const total=state.positions.reduce((a,x)=>a+portfolioPositionValue(x),0);
+ const date=p?positionDateIso(p.marketQuoteDate||p.sourceDate):null;
+ const {market,keys,points}=positionChartPoints(r,p,date,key);
  const cloud=cloudMarketA6?.sessionDate===date?cloudMarketA6.quotes.find(x=>x.symbol===market?.symbol||keys.has(closingStockKey(x.name))):null;
  const daily=cloud&&cloud.price===r.quote&&Number.isFinite(cloud.change)?cloud.change:null;
  let chart='<p class="small">Historique insuffisant.</p>';
