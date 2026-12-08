@@ -2512,23 +2512,17 @@ function renderHoldingsTicker(){
  const timeFormat=new Intl.DateTimeFormat('fr-MA',{...clockOptions,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const formatSync=timestamp=>dateFormat.format(timestamp)+' à '+timeFormat.format(timestamp).replace(':',' h ');
  const remaining=quotes.length-updated;
- let marketText=quotes.length+' valeurs';
- if(updated)marketText+=', dont '+updated+' synchronisées le '+formatSync(Date.parse(wafaMarket.capturedAt));
- if(session&&remaining){
-  marketText+=updated?(remaining===1?'. L’autre affiche le cours':'. Les '+remaining+' autres affichent les cours'):' · Cours';
-  marketText+=' de la séance du '+formatPositionDate(session);
- }
- const peaCapture=Date.parse(state.wafaAccountSummary?.capturedAt);
- const peaDate=state.positions.filter(position=>position.type==='Action'&&/wafa/i.test(position.source||''))
-  .map(position=>positionDateIso(position.sourceDate)).filter(Boolean).sort().at(-1);
- const peaText=Number.isFinite(peaCapture)?'PEA : synchronisé avec Wafa Bourse le '+formatSync(peaCapture)+'.':
-  peaDate?'PEA : relevé Wafa Bourse du '+formatPositionDate(peaDate)+'.':'';
- if(useCloud)marketText=cloudMarketA6.quotes.length+' cours observés · Wafabourse · Séance affichée du '+formatPositionDate(session)+' · Non certifiés officiellement. '+(quotes.length-cloudMarketA6.quotes.length)+' autres valeurs conservées à leur date source.';
- marketText+='\n'+quotes.length+' valeurs affichées · '+quotes.filter(q=>!(Number(q.price)>0)).length+' sans cours disponible.';
- marketText+='\nSupabase marché : '+cloudMarketStatusA6+(cloudMarketReadAtA6?' · Dernière lecture réussie le '+formatSync(cloudMarketReadAtA6):'');
- document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
+ const missing=quotes.filter(q=>!(Number(q.price)>0)).length;
+ const cloudCount=useCloud?quotes.filter(q=>q.cloudObserved).length:0;
+ const lines=[quotes.length+' valeurs affichées · '+cloudCount+' cours Supabase · '+missing+' sans cours',
+  'Séance : '+(session?formatPositionDate(session):'indisponible')];
+ if(useCloud)lines.push('Valorisation indicative, non certifiée.');
+ else if(!cloudMarketA6)lines.push('Supabase : '+cloudMarketStatusA6);
+ else lines.push('Cours Supabase non prioritaires.');
+ const marketText=lines.join('\n');
+ document.getElementById('holdingsTickerDate').textContent=marketText;
  const visibleStatus=document.getElementById('marketA11Status');
- visibleStatus.textContent='A13 · '+marketText+(cloudMarketA6&&!useCloud?' · Cours Supabase non prioritaires : source existante de date égale ou plus récente.':'');
+ visibleStatus.textContent=marketText;
  const summary=document.getElementById('marketA13Summary');
  summary.textContent=cloudMarketReadAtA6?formatSync(cloudMarketReadAtA6):'—';
  summary.title='Dernière lecture réussie · cliquer pour les détails';
