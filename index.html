@@ -363,7 +363,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .position-detail-link{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font:inherit;font-weight:750;border:0;background:none;padding:5px 0;text-align:left;cursor:pointer}
 .position-detail-link .div-calendar-company-logo,#positionDetailTitle .div-calendar-company-logo{width:30px;height:30px;border-radius:7px;vertical-align:middle;margin-right:5px}
 .holdings-ticker-chip .div-calendar-company-logo{vertical-align:middle;width:22px;height:22px}
-.position-chart-pair{display:inline-flex;align-items:center;gap:4px;margin-left:6px;flex-shrink:0}.position-chart-pair .position-sparkline{margin-left:0}.position-sparkline{width:64px;height:24px;flex:0 0 64px;margin-left:6px;vertical-align:middle}.position-spark-empty{min-width:64px;text-align:center;color:#8295a2;font-size:12px}.position-detail-link{white-space:nowrap}.pd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.position-chart-pair{display:inline-flex;align-items:center;gap:4px;margin-left:0;flex-shrink:0}.position-chart-pair .position-sparkline{margin-left:0}.position-sparkline{width:64px;height:24px;flex:0 0 64px;margin-left:6px;vertical-align:middle}.position-spark-empty{min-width:64px;text-align:center;color:#8295a2;font-size:12px}.position-detail-link{white-space:nowrap}.pd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .pd-metric{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow-wrap:anywhere}
 .pd-metric small,.pd-metric strong{display:block}.pd-metric strong{margin-top:5px;font-size:16px}
 .pd-section{margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
@@ -4683,7 +4683,7 @@ function renderPositionResults(results=positionResults()){
   }).join(''):'';
   const status=includeSold&&row.qty>0&&row.sale?' <small class="tag">Vente au journal</small>':!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
   const realized=row.sale?row.realized:null;
-  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)">${esc(row.name)}<span class="position-chart-pair">${row.type==="Action"?positionCompanyLogo(row.name):""}${positionSparkline(row,first)}</span></button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
+  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)"><span class="position-chart-pair">${row.type==="Action"?positionCompanyLogo(row.name):""}${positionSparkline(row,first)}</span>${esc(row.name)}</button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
    <td>${formatPurchaseValue(held.length?row.quote:first?.price)}</td><td>${formatPurchaseValue(row.value)}</td><td>${formatPurchaseValue(prmp)}</td>
    <td>${formatPurchaseValue(row.qty?row.purchaseValue:null)}</td><td>${formatPurchaseValue(row.qty?row.cost:null)}</td>
    <td class="${tone(row.latent)}">${signed(row.qty?row.latent:null)}${Number.isFinite(perf)?'<br><small>'+fmt(perf)+' %</small>':''}</td>
