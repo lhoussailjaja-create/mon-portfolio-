@@ -365,7 +365,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <div class="holdings-ticker-viewport"><div class="holdings-ticker-track" id="holdingsTickerTrack">
   <ul class="holdings-ticker-list"></ul><ul class="holdings-ticker-list" aria-hidden="true"></ul>
  </div></div>
- <div id="marketA11Status" class="holdings-ticker-date" style="margin-top:8px" role="status">A13 · Lecture marché en attente.</div>
+ <details style="margin-top:8px"><summary id="marketA13Summary" class="holdings-ticker-date" style="cursor:pointer">—</summary><div id="marketA11Status" class="holdings-ticker-date" role="status" style="margin-top:8px">A13 · Lecture marché en attente.</div></details>
 </section>
 <div class="layout"><aside class="sidebar"><button class="nav active" data-page="accueil" aria-current="page"><span class="ico">▥</span>Portefeuille</button><button class="nav" data-page="positions"><span class="ico">▣</span>Positions</button><button class="nav" data-page="analyse"><span class="ico">▤</span>Analyse</button><button class="nav" data-page="dividendes"><span class="ico">◉</span>Dividendes</button><button class="nav" data-page="notifications"><span class="ico">♧</span>Notifications</button></aside>
 <main class="content">
@@ -2505,6 +2505,10 @@ function renderHoldingsTicker(){
  document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
  const visibleStatus=document.getElementById('marketA11Status');
  visibleStatus.textContent='A13 · '+marketText+(cloudMarketA6&&!useCloud?' · Cours Supabase non prioritaires : source existante de date égale ou plus récente.':'');
+ const summary=document.getElementById('marketA13Summary');
+ summary.textContent=cloudMarketReadAtA6?formatSync(cloudMarketReadAtA6):'—';
+ summary.title='Dernière lecture réussie · cliquer pour les détails';
+ summary.setAttribute('aria-label','Dernière lecture réussie : '+summary.textContent+'. Afficher les détails du marché.');
 }
 function renderHeatmap(results){
  const host=document.getElementById('portfolioHeatmap');
