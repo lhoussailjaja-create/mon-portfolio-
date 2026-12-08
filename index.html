@@ -358,7 +358,17 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #analyse #diagFundamentalTable td:last-child:has(.a5-watch[open]){min-width:270px;max-width:340px;text-align:left}
 #analyse .a5-watch-body{white-space:normal;overflow-wrap:anywhere;text-align:left;margin-top:8px;line-height:1.45}
 </style>
-</head>
+<style>
+#positionDetailDialog::backdrop{background:#000b}
+.position-detail-link{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font:inherit;font-weight:750;border:0;background:none;padding:5px 0;text-align:left;cursor:pointer}
+.position-detail-link .div-calendar-company-logo,#positionDetailTitle .div-calendar-company-logo{width:30px;height:30px;border-radius:7px;vertical-align:middle;margin-right:5px}
+.holdings-ticker-chip .div-calendar-company-logo{vertical-align:middle;width:22px;height:22px}
+.pd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.pd-metric{padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow-wrap:anywhere}
+.pd-metric small,.pd-metric strong{display:block}.pd-metric strong{margin-top:5px;font-size:16px}
+.pd-section{margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
+#positionDetailContent svg{display:block;width:100%;height:auto;max-height:145px}
+</style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="pill">PEA</span></div></header>
 <h2 class="dashboard-title">TABLEAU DE BORD</h2>
@@ -561,7 +571,11 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <label class="small"><input type="checkbox" id="showSoldPositions" onchange="renderPositionResults()"> Afficher les titres vendus</label>
  <p class="small" id="soldPositionCount" hidden></p><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité restante</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Valeur d’achat</th><th>Coût d’acquisition restant</th><th>Gain / perte latente</th><th>Poids</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionRows"></tbody></table></div>
  <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés. « Partiel » indique un calcul sur les montants connus. Un tiret signale une donnée indisponible ou sans objet.</p>
-</details></section>
+</details>
+<dialog id="positionDetailDialog" aria-labelledby="positionDetailTitle" style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(560px,94vw);max-height:85vh;overflow:auto;padding:16px">
+<div class="card-title-row"><h3 id="positionDetailTitle">Fiche individuelle</h3><button type="button" class="btn" onclick="this.closest('dialog').close()" aria-label="Fermer">✕</button></div><div id="positionDetailContent"></div>
+<div class="actions"><button type="button" class="btn primary" onclick="positionDetailTrade()">Acheter / Vendre</button><button type="button" class="btn" id="positionDetailDividend" onclick="positionDetailAddDividend()">Ajouter un dividende</button></div>
+</dialog></section>
 <section class="page" id="analyse">
  <div class="pagehead"><div><h2>Analyse</h2><p id="analysisDate"></p></div><button class="btn" type="button" onclick="document.querySelectorAll('#analyse details[open]').forEach(d=>d.open=false);go('accueil')">Fermer l'analyse</button></div>
  <details class="card div-disclosure analysis-disclosure" id="analysisDiagnostic">
@@ -2486,7 +2500,7 @@ function renderHoldingsTicker(){
   const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
   const tone=change>0?'positive':change<0?'negative':'neutral';
   const label=quote.registryOnly?quote.symbol+' · '+quote.name:(quote.symbol&&quoteKey(quote.symbol)!==quoteKey(name)?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
-  return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'Cours indisponible'}</span><b class="${tone}">${variation}</b></li>`;
+  return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${positionCompanyLogo(name,quote.symbol)}${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'Cours indisponible'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
  if(track.dataset.renderedQuotes!==chips){
@@ -4669,13 +4683,75 @@ function renderPositionResults(results=positionResults()){
   }).join(''):'';
   const status=includeSold&&row.qty>0&&row.sale?' <small class="tag">Vente au journal</small>':!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
   const realized=row.sale?row.realized:null;
-  return `<tr><td><b>${esc(row.name)}</b>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
+  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)">${row.type==="Action"?positionCompanyLogo(row.name):""}${esc(row.name)}</button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
    <td>${formatPurchaseValue(held.length?row.quote:first?.price)}</td><td>${formatPurchaseValue(row.value)}</td><td>${formatPurchaseValue(prmp)}</td>
    <td>${formatPurchaseValue(row.qty?row.purchaseValue:null)}</td><td>${formatPurchaseValue(row.qty?row.cost:null)}</td>
    <td class="${tone(row.latent)}">${signed(row.qty?row.latent:null)}${Number.isFinite(perf)?'<br><small>'+fmt(perf)+' %</small>':''}</td>
    <td>${Number.isFinite(weight)?fmt(weight)+' %':'—'}</td><td class="${tone(realized)}">${signed(realized)}</td>
    <td>${formatPurchaseValue(row.dividends)}</td>${positionTotalResultCell(row)}</tr>`;
  }).join('')||'<tr><td colspan="13" class="empty">Aucun titre à afficher.</td></tr>';
+}
+
+function positionCompanyLogo(name,symbol){
+ const key=quoteKey(name||'');
+ const m=(marketScan?.rows||[]).find(q=>q.symbol===symbol||[q.name,q.symbol,...(marketTickerAliases[q.symbol]||[])].some(n=>positionResultKey(n)===positionResultKey(name)));
+ const candidates=[key,quoteKey(m?.name||''),...(marketTickerAliases[m?.symbol||symbol]||[]).map(quoteKey),positionResultKey(name)];
+ const match=candidates.find(k=>Object.hasOwn(DIVIDEND_LOGO_ASSETS,k));
+ return dividendCalendarCompanyLogo(match||name||symbol||'');
+}
+function openPositionDetail(key){
+ const d=document.getElementById('positionDetailDialog');d.dataset.key=key;renderPositionDetail();if(!d.open)d.showModal();
+}
+function positionDetailTrade(){
+ const d=document.getElementById('positionDetailDialog'),r=positionResults().find(x=>positionResultKey(x.name)===d.dataset.key);
+ if(!r)return;d.close();openTradeEntry();document.getElementById('tradeName').value=r.name;updateTradeForm();
+}
+function positionDetailAddDividend(){
+ const d=document.getElementById('positionDetailDialog'),p=dividendEligiblePositions().find(x=>positionResultKey(x.name)===d.dataset.key);
+ if(!p)return;d.close();go('dividendes');populateDividendPositions();document.getElementById('divForm').classList.remove('hidden');document.getElementById('dPosition').value=String(p.id);selectDividendPosition();document.getElementById('divForm').scrollIntoView({block:'start'});
+}
+function renderPositionDetail(){
+ const d=document.getElementById('positionDetailDialog'),host=document.getElementById('positionDetailContent'),key=d.dataset.key;
+ const r=positionResults().find(x=>positionResultKey(x.name)===key);
+ if(!r){host.textContent='Position indisponible.';return;}
+ const held=state.positions.filter(p=>positionResultKey(p.name)===key&&Number(p.qty)>0),p=held[0];
+ const n=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v):null;
+ const money=v=>Number.isFinite(v)?fmt(v)+' DH':'Non disponible',pct=v=>Number.isFinite(v)?fmt(v)+' %':'Non disponible';
+ const tone=v=>v>0?'positive':v<0?'negative':'';
+ const prmp=held.length&&held.every(x=>n(x.cmp)!==null)?held.reduce((a,x)=>a+Number(x.qty)*Number(x.cmp),0)/r.qty:null;
+ const total=state.positions.reduce((a,x)=>a+portfolioPositionValue(x),0);
+ const date=p?positionDateIso(p.marketQuoteDate||p.sourceDate):null;
+ const market=(marketScan?.rows||[]).find(x=>[x.name,x.symbol,...(marketTickerAliases[x.symbol]||[]),...(marketPositionNames[x.symbol]||[])].some(z=>positionResultKey(z)===key));
+ const keys=new Set([r.name,p?.name,market?.name,market?.symbol,...(marketTickerAliases[market?.symbol]||[])].filter(Boolean).map(closingStockKey));
+ const observations=new Map();
+ if(r.type==='Action')for(const day of Object.keys(publishedStockCloses).sort()){
+  if(date&&day>date)continue;
+  const v=[...new Set([...keys].map(k=>publishedStockCloses[day]?.[k]).filter(x=>Number.isFinite(x)&&x>0))];if(v.length===1)observations.set(day,v[0]);
+ }
+ for(const x of analysisPriceHistory()){
+  if(positionResultKey(x.name)!==key)continue;
+  const day=x.quote?.quote_date,v=x.quote?.price_mad;if(validMasiDate(day)&&(!date||day<=date)&&Number.isFinite(v)&&v>0&&!observations.has(day))observations.set(day,v);
+ }
+ if(date&&r.quote>0)observations.set(date,r.quote);
+ const points=[...observations].sort((a,b)=>a[0].localeCompare(b[0])).slice(-30);
+ const cloud=cloudMarketA6?.sessionDate===date?cloudMarketA6.quotes.find(x=>x.symbol===market?.symbol||keys.has(closingStockKey(x.name))):null;
+ const daily=cloud&&cloud.price===r.quote&&Number.isFinite(cloud.change)?cloud.change:null;
+ let chart='<p class="small">Historique insuffisant.</p>';
+ if(points.length>=2){const vs=points.map(x=>x[1]),lo=Math.min(...vs),hi=Math.max(...vs),range=hi-lo||1;
+ const xy=vs.map((v,i)=>(8+i*304/(vs.length-1)).toFixed(2)+','+(95-(v-lo)*75/range).toFixed(2)).join(' ');
+ chart='<svg viewBox="0 0 320 110" role="img" aria-label="Historique des cours disponibles"><polyline points="'+xy+'" fill="none" stroke="'+(vs.at(-1)>=vs[0]?'var(--mint)':'var(--red)')+'" stroke-width="2.5"/></svg><p class="small">'+esc(formatPositionDate(points[0][0]))+' → '+esc(formatPositionDate(points.at(-1)[0]))+' · '+points.length+' observations</p>';}
+ const today=tradeEntryToday(),end=new Date(today+'T00:00:00Z');end.setUTCFullYear(end.getUTCFullYear()+1);
+ const divs=state.dividends.filter(x=>dividendIsConfirmed(x)&&positionResultKey(state.positions.find(y=>String(y.id)===String(x.positionId))?.name||x.name)===key);
+ const future=divs.filter(x=>x.status==='Prévisionnel'&&x.date>=today&&x.date<end.toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date));
+ const forecast=future.length?future.reduce((a,x)=>a+Number(x.amount),0):null;
+ const cells=[['Quantité',fmt(r.qty,3)],['PRMP',money(prmp)],['Valeur de marché',money(r.qty?r.value:null)],['Poids dans les titres',pct(total>0&&r.qty>0&&Number.isFinite(r.value)?100*r.value/total:null)],['Gain / perte latente',money(r.qty?r.latent:null),tone(r.latent)],['Performance latente',pct(r.cost>0&&Number.isFinite(r.latent)?100*r.latent/r.cost:null),tone(r.latent)],['Gain / perte réalisée',money(r.sale?r.realized:0),tone(r.realized)],['Dividendes encaissés',money(r.dividends)],['Résultat total'+(r.total===null?' (partiel)':''),money(r.total??r.partialTotal),tone(r.total??r.partialTotal)],['Dividendes prévus 12 mois',money(forecast)],['Rendement prévu sur coût',pct(forecast!==null&&r.cost>0?100*forecast/r.cost:null)],['Rendement prévu sur valeur',pct(forecast!==null&&r.value>0?100*forecast/r.value:null)]];
+ const metric=c=>'<div class="pd-metric"><small class="small">'+esc(c[0])+'</small><strong class="'+(c[2]||'')+'">'+esc(c[1])+'</strong></div>';
+ let diagnostic='Non évaluable : données financières indisponibles.';
+ if(r.type==='Action'&&p){try{const scope=diagnosticScopeD114(p,market),f=d119Financial(scope,diagnosticFeedsD114.get(financialRestrictionsD11));diagnostic=(scope.allowed===true?'Autorisation financière établie (pas une recommandation).':'Avis suspendu — analyse incomplète ou autorisation non établie.')+'<br>'+[...f.risks,...f.audit].join('');}catch{}}
+ else if(r.type!=='Action')diagnostic='Consulter le diagnostic OPCVM.';
+ document.getElementById('positionDetailTitle').innerHTML=(r.type==='Action'?positionCompanyLogo(r.name,market?.symbol):'')+esc(r.name);
+ document.getElementById('positionDetailDividend').hidden=!dividendEligiblePositions().some(x=>positionResultKey(x.name)===key);
+ host.innerHTML='<div class="metric-value">'+esc(money(r.quote))+' <small class="'+tone(daily)+'" style="font-size:12px">'+esc(pct(daily))+'</small></div><p class="small">'+esc(date?formatPositionDate(date):'Date indisponible')+(held.some(x=>x.marketUpdateMode==='supabase_observed')?' · Cours indicatif non certifié':'')+'</p>'+chart+'<div class="pd-grid">'+cells.map(metric).join('')+'</div><div class="pd-section"><b>Cours face au PRMP</b><p>'+esc(money(r.quote))+' / '+esc(money(prmp))+'</p></div><div class="pd-section"><b>Dividendes confirmés / prévisionnels enregistrés</b>'+ (divs.length?divs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<p class="small">'+esc(formatPositionDate(x.date))+' · '+esc(x.status)+' · '+esc(money(Number(x.amount)))+'</p>').join(''):'<p class="small">Aucun dividende enregistré.</p>')+'</div><div class="pd-section"><b>Diagnostic financier</b><p class="small">'+diagnostic+'</p><button type="button" class="btn" onclick="document.getElementById(\'positionDetailDialog\').close();go(\'analyse\');document.getElementById(\'analysisDiagnostic\').open=true">Voir Diagnostic</button></div>';
 }
 
 function render(){
@@ -4698,6 +4774,7 @@ function render(){
  document.getElementById('dReceived').textContent=fmt(received)+' DH';document.getElementById('dForecast').textContent=fmt(forecast)+' DH';document.getElementById('dCount').textContent=confirmedDividends.length;
  const dr=document.getElementById('divRows');dr.innerHTML=confirmedDividends.length?confirmedDividends.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.date||'—')}</td><td>${fmt(Number(d.amount)||0)} DH</td><td><span class="tag">${esc(d.status)}</span></td><td>${esc(d.confirmationSource||'—')}</td><td><button class="btn danger" onclick="deleteDividend('${d.id}')">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucun dividende confirmé enregistré.</td></tr>';
  const dashReceived=document.getElementById('dashDividends');if(dashReceived)dashReceived.textContent=fmt(received)+' DH';const passive=document.getElementById('dashPassive');if(passive)passive.textContent=fmt(received)+' DH';const dashForecast=document.getElementById('dashForecast');if(dashForecast)dashForecast.textContent=fmt(forecast)+' DH';const pc=document.getElementById('dashPositionCount');if(pc)pc.textContent=state.positions.length;const ls=document.getElementById('lastSnapshot');if(ls)ls.textContent=state.snapshots.length?state.snapshots[state.snapshots.length-1].date:'Non disponible';renderChart();renderHeatmap(results);renderDividendAnalytics();
+ if(document.getElementById('positionDetailDialog').open)renderPositionDetail();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function backup(){const blob=new Blob([JSON.stringify({app:'Mon Portfolio V2',account:'PEA',exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'});downloadBlob(blob,'Mon_Portfolio_V2_PEA_backup.json')}
