@@ -2458,7 +2458,8 @@ function renderHoldingsTicker(){
  const market=marketTickerQuotes(marketScan,publishedStockCloses);
  const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
  const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session);
- const quotes=useCloud?cloudMarketA6.quotes:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
+ const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
+ const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>quoteKey(c.name)===quoteKey(q.name))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
  const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
  const session=useCloud?cloudMarketA6.sessionDate:market.session;
  host.hidden=quotes.length===0;
@@ -2468,7 +2469,7 @@ function renderHoldingsTicker(){
   const {name,price,change}=quote;
   const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
   const tone=change>0?'positive':change<0?'negative':'neutral';
-  const label=quote.symbol?quote.symbol+' · '+name:name;
+  const label=(quote.symbol?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
   return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
@@ -2493,7 +2494,7 @@ function renderHoldingsTicker(){
   .map(position=>positionDateIso(position.sourceDate)).filter(Boolean).sort().at(-1);
  const peaText=Number.isFinite(peaCapture)?'PEA : synchronisé avec Wafa Bourse le '+formatSync(peaCapture)+'.':
   peaDate?'PEA : relevé Wafa Bourse du '+formatPositionDate(peaDate)+'.':'';
- if(useCloud)marketText=quotes.length+' cours observés · Wafabourse · Séance du '+formatPositionDate(session)+' · Non certifiés officiellement. Les autres titres ne sont pas couverts par cette lecture.';
+ if(useCloud)marketText=cloudMarketA6.quotes.length+' cours observés · Wafabourse · Séance affichée du '+formatPositionDate(session)+' · Non certifiés officiellement. '+(quotes.length-cloudMarketA6.quotes.length)+' autres valeurs conservées à leur date antérieure.';
  marketText+='\nSupabase marché : '+cloudMarketStatusA6+(cloudMarketReadAtA6?' · Dernière lecture réussie le '+formatSync(cloudMarketReadAtA6):'');
  document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
 }
