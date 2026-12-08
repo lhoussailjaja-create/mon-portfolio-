@@ -2459,7 +2459,8 @@ function renderHoldingsTicker(){
  const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session);
  const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
  const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
- const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:market.quotes;
+ const freshWafa=wafaMarket&&Date.now()-Date.parse(wafaMarket.capturedAt)<5*60*1000;
+ const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
  const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
  const session=useCloud?cloudMarketA6.sessionDate:market.session;
  host.hidden=quotes.length===0;
@@ -5865,11 +5866,12 @@ async function marketReadA6(){
  const epoch=marketAuthEpochA6;
  try{
   const {data:{session}}=await client.auth.getSession();
+  if(epoch!==marketAuthEpochA6)return;
   if(!session?.access_token){cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';return;}
   const {data,error}=await client.functions.invoke('market-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});
   if(epoch!==marketAuthEpochA6)return;
   if(error||data?.success!==true||!Array.isArray(data.quotes))throw Error('Lecture indisponible');
-  if(!data.quotes.length){cloudMarketStatusA6='Aucun cours disponible.';cloudMarketReadAtA6=Date.now();return;}
+  if(!data.quotes.length){cloudMarketStatusA6='Aucun nouveau cours disponible · derniers cours conservés si présents.';return;}
   const day=data.sessionDate;
   if(!validMasiDate(day)||new Date(day+'T00:00:00Z').toISOString().slice(0,10)!==day||day>new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'}))throw Error('Date invalide');
   const seen=new Set(),quotes=[];
