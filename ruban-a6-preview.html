@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A6 — Test marché en lecture seule</title>
+<style>body{font:16px system-ui;background:#10212c;color:#e8f5f4;margin:20px}main{max-width:720px;margin:auto}button{padding:12px;background:#83e1d3;border:0;border-radius:8px;color:#10212c}table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #41545d}p{line-height:1.5}#holdingsTicker{overflow:hidden;border:1px solid #41545d;border-radius:10px;padding:12px;margin:12px 0}#holdingsTickerTrack{display:flex;width:max-content;animation:slide var(--ticker-duration,60s) linear infinite}#holdingsTickerTrack ul{display:flex;gap:12px;padding:0;margin:0;list-style:none}#holdingsTickerTrack li{display:grid;gap:4px;padding:10px;background:#193844;border-radius:8px;min-width:120px}.positive{color:#83e1d3}.negative{color:#ff9999}@keyframes slide{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){#holdingsTickerTrack{animation:none}#holdingsTicker{overflow:auto}}</style><main><h1>Test Ruban Bourse A6</h1><p>Lecture seule · Wafabourse non certifiée · Aucun changement du PEA.</p><button id="read">Tester la lecture</button><p id="status" role="status">Prêt.</p><section id="holdingsTicker"><p id="holdingsTickerDate" style="white-space:pre-line"></p><div id="holdingsTickerTrack"><ul></ul><ul aria-hidden="true"></ul></div></section><table><thead><tr><th>Symbole</th><th>Cours (DH)</th><th>Variation (%)</th></tr></thead><tbody id="rows"></tbody></table></main>
+<script>
+const statusEl=document.getElementById('status'),button=document.getElementById('read'),rows=document.getElementById('rows');
+let cloudMarketA6=null,cloudMarketStatusA6='Prêt',cloudMarketReadAtA6=null,marketScan=null,publishedStockCloses={};const state={positions:[]};const fmt=n=>Number(n).toLocaleString('fr-MA');const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const formatPositionDate=s=>s;const positionDateIso=s=>s;const isBcpName=s=>s==='BCP'||s==='BANQUE CENTRALE POPULAIRE';
+function quoteKey(name){
+ const n=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ return ({'TOTALENERGIES':'TOTALENERGIES MAROC','SODEP MARSA MAROC':'MARSA MAROC','MAROC TELECOM':'ITISSALAT AL MAGHRIB'})[n]||n;
+}
+function closingStockKey(name){
+ const key=quoteKey(name);
+ const aliases={
+  'MSA':'MARSA MAROC','LAPROPHAN S A':'LAPROPHAN','CIH BANK':'CIH','SODEP MARSA':'MARSA MAROC',
+  'TOTALENERGIES MARKETING MAROC':'TOTALENERGIES MAROC','TOTAL ENERGIES MAROC':'TOTALENERGIES MAROC',
+  'ITTISSALAT AL MAGH':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB':'ITISSALAT AL MAGHRIB','ITTISSALAT AL MAGHRIB NL 6DH':'ITISSALAT AL MAGHRIB',
+  'SODEP MARSA MAROC':'MARSA MAROC','SOCIETE D EXPLOITATION DES PORTS MARSA MAROC':'MARSA MAROC'
+ };
+ return isBcpName(key)?'BCP':aliases[key]||key;
+}
+function marketTickerQuotes(scan,closes){
+ const [latest,previous]=Object.keys(closes).sort().slice(-2).reverse();
+ if(scan?.rows.length&&(!latest||scan.date>=latest))return {session:scan.date,quotes:scan.rows};
+ const prior=closes[previous];
+ const quotes=Object.entries(closes[latest]||{}).map(([name,price])=>{
+  const priorPrice=prior?.[name];
+  return {name,price,change:priorPrice>0?(price-priorPrice)/priorPrice*100:null};
+ });
+ return {session:latest,quotes};
+}
+const marketTickerAliases={
+ ADH:["DOUJA PROM ADDOHA"],
+ AFI:["AFRIC IND","AFRIC IND."],
+ ARD:["ARADEI CAPITAL"],
+ BCP:["BCP","BANQUE CENTRALE POPULAIRE"],
+ CDM:["CDM"],
+ CIH:["CIH"],
+ CMG:["CMGP GROUP"],
+ CMT:["MINIERE TOUISSIT","CIE MINIERE DE TOUISSIT"],
+ DRI:["DARI COUSPATE"],
+ DYT:["DISTY TECHNOLOGIES"],
+ GTM:["SGTM"],
+ IAM:["ITISSALAT AL MAGHRIB","ITISSALAT AL-MAGHRIB"],
+ IBC:["IB MAROC.COM"],
+ IMO:["IMMORENTE INVEST"],
+ LES:["LESIEUR CRISTAL"],
+ LPH:["LAPROPHAN S A"],
+ M2M:["M2M GROUP"],
+ MNG:["MANAGEM VN10"],
+ MSA:["SODEP MARSA MAROC","SODEP MARSA"],
+ MUT:["MUTANDIS SCA"],
+ RDS:["RESIDENCES DAR SAADA"],
+ REB:["REBAB COMPANY"],
+ S2M:["S.M MONETIQUE","S M MONETIQUE"],
+ SBM:["SOCIETE DES BOISSONS DU MAROC"],
+ SMI:["SMI"],
+ SNA:["STOKVIS NORD AFRIQUE"],
+ SRM:["REALISATIONS MECANIQUES"],
+ STR:["STROC INDUSTRIE"],
+ T2S:["T2S GROUP HOLDING"],
+ TMA:["TOTALENERGIES MARKETING MAROC"]
+};
+
+function renderHoldingsTicker(){
+ const host=document.getElementById('holdingsTicker');
+ const track=document.getElementById('holdingsTickerTrack');
+ const market=marketTickerQuotes(marketScan,publishedStockCloses);
+ const useCloud=cloudMarketA6&&(!market.session||cloudMarketA6.sessionDate>market.session);
+ const cloudIdentityA6=q=>[q.symbol,q.name,...(marketTickerAliases[q.symbol]||[])].filter(Boolean).map(closingStockKey);
+ const cloudSymbols=new Set(useCloud?cloudMarketA6.quotes.map(q=>q.symbol):[]);
+ const quotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:market.quotes;
+ const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
+ const session=useCloud?cloudMarketA6.sessionDate:market.session;
+ host.hidden=quotes.length===0;
+ if(host.hidden)return;
+
+ const chips=[...quotes].sort((a,b)=>(a.symbol||a.name).localeCompare(b.symbol||b.name,'fr')).map(quote=>{
+  const {name,price,change}=quote;
+  const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
+  const tone=change>0?'positive':change<0?'negative':'neutral';
+  const label=(quote.symbol?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
+  return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'—'}</span><b class="${tone}">${variation}</b></li>`;
+ }).join('');
+ const [list,copy]=track.children;
+ if(list.innerHTML!==chips){
+  list.innerHTML=chips;
+  copy.innerHTML=chips;
+ }
+ track.style.setProperty('--ticker-duration',Math.max(20,quotes.length*3)+'s');
+ const clockOptions={timeZone:'Africa/Casablanca'};
+ const dateFormat=new Intl.DateTimeFormat('fr-MA',{...clockOptions,day:'2-digit',month:'2-digit',year:'numeric'});
+ const timeFormat=new Intl.DateTimeFormat('fr-MA',{...clockOptions,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const formatSync=timestamp=>dateFormat.format(timestamp)+' à '+timeFormat.format(timestamp).replace(':',' h ');
+ const remaining=quotes.length-updated;
+ let marketText=quotes.length+' valeurs';
+ if(updated)marketText+=', dont '+updated+' synchronisées le '+formatSync(Date.parse(wafaMarket.capturedAt));
+ if(session&&remaining){
+  marketText+=updated?(remaining===1?'. L’autre affiche le cours':'. Les '+remaining+' autres affichent les cours'):' · Cours';
+  marketText+=' de la séance du '+formatPositionDate(session);
+ }
+ const peaCapture=Date.parse(state.wafaAccountSummary?.capturedAt);
+ const peaDate=state.positions.filter(position=>position.type==='Action'&&/wafa/i.test(position.source||''))
+  .map(position=>positionDateIso(position.sourceDate)).filter(Boolean).sort().at(-1);
+ const peaText=Number.isFinite(peaCapture)?'PEA : synchronisé avec Wafa Bourse le '+formatSync(peaCapture)+'.':
+  peaDate?'PEA : relevé Wafa Bourse du '+formatPositionDate(peaDate)+'.':'';
+ if(useCloud)marketText=cloudMarketA6.quotes.length+' cours observés · Wafabourse · Séance affichée du '+formatPositionDate(session)+' · Non certifiés officiellement. '+(quotes.length-cloudMarketA6.quotes.length)+' autres valeurs conservées à leur date antérieure.';
+ marketText+='\nSupabase marché : '+cloudMarketStatusA6+(cloudMarketReadAtA6?' · Dernière lecture réussie le '+formatSync(cloudMarketReadAtA6):'');
+ document.getElementById('holdingsTickerDate').textContent=marketText+(peaText?'\n'+peaText:'');
+}
+async function read(){
+ if(document.hidden||button.disabled)return;
+ button.disabled=true;
+ try{
+ if(location.origin!=='https://lhoussailjaja-create.github.io')throw Error('Ouvrir sur le domaine officiel de Portfolio.');
+ const session=JSON.parse(localStorage.getItem('sb-hjjigjujfaqjhqwmiqxl-auth-token')||'null');
+ if(!session?.access_token)throw Error('Connectez-vous d’abord dans Portfolio sur ce navigateur.');
+ const response=await fetch('https://hjjigjujfaqjhqwmiqxl.supabase.co/functions/v1/market-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'latest'}),cache:'no-store'});
+ const data=await response.json();
+ if(!response.ok||data.success!==true||!Array.isArray(data.quotes))throw Error('HTTP '+response.status);
+ const seen=new Set(),out=document.createDocumentFragment();
+ let count=0;
+ for(const q of data.quotes){
+ if(q.source!=='Wafabourse marché'||q.verified!==false)continue;
+ if(q.session_date!==data.sessionDate||!(/^[A-Z0-9]{1,12}$/).test(q.symbol)||seen.has(q.symbol)||!Number.isFinite(q.price)||q.price<=0)throw Error('Cours invalide');
+ seen.add(q.symbol);const tr=document.createElement('tr');
+ for(const v of [q.symbol,q.price.toLocaleString('fr-MA'),Number.isFinite(q.variation)?q.variation.toLocaleString('fr-MA'):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td);}
+ out.append(tr);count++;
+ }
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(data.sessionDate)||!count)throw Error('Séance absente ou invalide');if(cloudMarketA6&&data.sessionDate<cloudMarketA6.sessionDate)throw Error('Séance antérieure');cloudMarketA6={sessionDate:data.sessionDate,quotes:data.quotes.filter(q=>q.source==='Wafabourse marché'&&q.verified===false).map(q=>({symbol:q.symbol,name:q.symbol,price:q.price,change:q.variation}))};cloudMarketStatusA6='Lecture réussie';cloudMarketReadAtA6=Date.now();renderHoldingsTicker();rows.replaceChildren(out);
+ statusEl.textContent='HTTP 200 · '+count+' cours Wafa non certifiés · Séance affichée : '+(data.sessionDate||'—')+' · Lecture : '+new Date().toLocaleString('fr-MA',{timeZone:'Africa/Casablanca'});
+ }catch(e){statusEl.textContent='Lecture non confirmée : '+e.message+' · Dernier affichage conservé.';}
+ finally{button.disabled=false;}
+}
+button.onclick=read;setInterval(read,30000);document.addEventListener('visibilitychange',read);read();
+</script></html>
