@@ -1753,7 +1753,7 @@ function rememberPublishedStockCloses(data){
 async function loadPublishedCloses(automatic,report){
  const savedBeforeFetch=localStorage.getItem(KEY);
  const [,stocks]=await Promise.allSettled([refreshPublishedMasi(),readPublishedMarketFile('clotures-actions.json')]);
- if(stocks.status==='fulfilled')rememberPublishedStockCloses(stocks.value);
+ if(stocks.status==='fulfilled'){rememberPublishedStockCloses(stocks.value);renderPositionResults();}
  const session=Object.keys(publishedStockCloses).sort().at(-1);
  let message='Clôtures officielles indisponibles.';
  if(stocks.status==='fulfilled'&&session){
@@ -3558,6 +3558,7 @@ async function refreshMarketOpportunities(preferLatest=false){
  renderAnalysis();
  renderDividendCalendar();
  renderHoldingsTicker();
+ refreshPositionChartHistory();
  return updated;
 }
 function marketPercentile(value,values){
@@ -4710,9 +4711,21 @@ function positionDetailAddDividend(){
  const d=document.getElementById('positionDetailDialog'),p=dividendEligiblePositions().find(x=>positionResultKey(x.name)===d.dataset.key);
  if(!p)return;d.close();go('dividendes');populateDividendPositions();document.getElementById('divForm').classList.remove('hidden');document.getElementById('dPosition').value=String(p.id);selectDividendPosition();document.getElementById('divForm').scrollIntoView({block:'start'});
 }
+let positionHistoryRequest=null,positionHistoryLoadedAt=0;
+function refreshPositionChartHistory(){
+ if(positionHistoryRequest)return positionHistoryRequest;
+ if(Date.now()-positionHistoryLoadedAt<60000)return Promise.resolve();
+ positionHistoryRequest=readPublishedMarketFile('clotures-actions.json').then(data=>{
+  rememberPublishedStockCloses(data);
+  positionHistoryLoadedAt=Date.now();
+  renderPositionResults();
+  if(document.getElementById('positionDetailDialog')?.open)renderPositionDetail();
+ }).catch(error=>console.warn('Historique des positions indisponible',error)).finally(()=>{positionHistoryRequest=null;});
+ return positionHistoryRequest;
+}
 function positionChartPoints(r,p,date,key){
  const market=(marketScan?.rows||[]).find(x=>[x.name,x.symbol,...(marketTickerAliases[x.symbol]||[]),...(marketPositionNames[x.symbol]||[])].some(z=>positionResultKey(z)===key));
- const keys=new Set([r.name,p?.name,market?.name,market?.symbol,...(marketTickerAliases[market?.symbol]||[])].filter(Boolean).map(closingStockKey));
+ const keys=new Set([r.name,p?.name,market?.name,market?.symbol,...(marketTickerAliases[market?.symbol]||[]),...(marketPositionNames[market?.symbol]||[])].filter(Boolean).map(closingStockKey));
  const observations=new Map();
  if(r.type==='Action')for(const day of Object.keys(publishedStockCloses).sort()){
   if(date&&day>date)continue;
@@ -4730,11 +4743,12 @@ function positionChartPoints(r,p,date,key){
 function positionSparkline(r,p){
  if(r.type!=='Action'||!(r.qty>0)||!p)return '';
  const date=positionDateIso(p.marketQuoteDate||p.sourceDate),{points}=positionChartPoints(r,p,date,positionResultKey(r.name));
- if(points.length<2)return '<span class="position-spark-empty" title="Historique insuffisant">—</span>';
+ if(points.length<3)return '<span class="position-spark-empty" title="Historique insuffisant : au moins 3 séances nécessaires">—</span>';
  const v=points.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),range=hi-lo;
  const xy=v.map((price,i)=>(3+i*74/(v.length-1)).toFixed(2)+','+(range?24-(price-lo)*20/range:14).toFixed(2)).join(' ');
  const color=v.at(-1)>v[0]?'#80d94f':v.at(-1)<v[0]?'#ef6268':'#9daeb8';
- const label=formatPositionDate(points[0][0])+' → '+formatPositionDate(points.at(-1)[0])+' · '+points.length+' observations';
+ const change=(v.at(-1)/v[0]-1)*100;
+ const label=formatPositionDate(points[0][0])+' → '+formatPositionDate(points.at(-1)[0])+' · '+points.length+' observations · '+(change>0?'+':'')+fmt(change)+' %';
  return '<svg class="position-sparkline" viewBox="0 0 80 28" role="img" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title><polyline points="'+xy+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 function renderPositionDetail(){
