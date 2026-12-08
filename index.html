@@ -266,13 +266,14 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 
 .holdings-ticker-viewport{overflow:hidden;width:100%;min-width:0}
 .holdings-ticker-track{display:flex;width:max-content;min-width:100%;transform:translateX(0);animation:holdings-scroll var(--ticker-duration,25s) linear infinite;will-change:transform}
-.holdings-ticker-viewport:hover .holdings-ticker-track,.holdings-ticker-track[data-paused="true"]{animation-play-state:paused}
+.holdings-ticker-track[data-paused="true"]{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine){.holdings-ticker-viewport:hover .holdings-ticker-track{animation-play-state:paused}}
 .holdings-ticker-list{display:flex;align-items:center;gap:8px;padding:0 8px 0 0;margin:0;list-style:none;flex:0 0 auto;width:max-content;min-width:0}
 .holdings-ticker-chip{flex:none;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:12px;white-space:nowrap}
 .holdings-ticker-chip strong{margin-right:7px}
 .holdings-ticker-chip span{margin-right:6px}
 .holdings-ticker-date{color:var(--muted);font-size:12px;white-space:pre-line}
-@keyframes holdings-scroll{to{transform:translateX(-50%)}}
+@keyframes holdings-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--ticker-distance,-50%),0,0)}}
 @media(prefers-reduced-motion:reduce){
  .holdings-ticker-viewport{overflow-x:auto}
  .holdings-ticker-track{animation:none}
@@ -2481,13 +2482,22 @@ function renderHoldingsTicker(){
  const [list,copy]=track.children;
  if(track.dataset.renderedQuotes!==chips){
   list.innerHTML=chips;
-  copy.innerHTML=chips;
+  const viewport=track.parentElement;
+  // Repeat a short list until each half covers the viewport.
+  const singleWidth=list.getBoundingClientRect().width;
+  if(singleWidth>0&&singleWidth<viewport.clientWidth){
+   const repeats=Math.ceil(viewport.clientWidth/singleWidth)+1;
+   list.innerHTML=chips.repeat(repeats);
+  }
+  copy.innerHTML=list.innerHTML;
   track.dataset.renderedQuotes=chips;
-  track.style.animation='none';
-  void track.offsetWidth;
-  track.style.animation='';
  }
- track.style.setProperty('--ticker-duration',Math.max(20,quotes.length*3)+'s');
+ const distance=list.getBoundingClientRect().width;
+ if(distance>0&&track.dataset.loopWidth!==String(distance)){
+  track.dataset.loopWidth=String(distance);
+  track.style.setProperty('--ticker-distance',(-distance)+'px');
+  track.style.setProperty('--ticker-duration',Math.max(10,distance/60)+'s');
+ }
  const clockOptions={timeZone:'Africa/Casablanca'};
  const dateFormat=new Intl.DateTimeFormat('fr-MA',{...clockOptions,day:'2-digit',month:'2-digit',year:'numeric'});
  const timeFormat=new Intl.DateTimeFormat('fr-MA',{...clockOptions,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
