@@ -6059,6 +6059,26 @@ function portfolioSyncComparableV31(snapshot){
   return financial;
  })};
 }
+// V3.2 — diagnostic local, sans transmission des valeurs.
+function portfolioDiffPathsV32(local,remote){
+ const paths=new Map();
+ function walk(a,b,path){
+  if(Object.is(a,b))return;
+  if(a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)){
+   if(Array.isArray(a)){
+    if(a.length!==b.length){add(path+' (nombre)');return;}
+    for(let i=0;i<a.length;i++)walk(a[i],b[i],path+'[]');
+   }else{
+    for(const k of [...new Set([...Object.keys(a),...Object.keys(b)])].sort())walk(a[k],b[k],path?path+'.'+k:k);
+   }
+   return;
+  }
+  add(path||'racine');
+ }
+ function add(path){paths.set(path,(paths.get(path)||0)+1);}
+ walk(local,remote,'');
+ return [...paths].map(([path,count])=>path+(count>1?' ×'+count:''));
+}
 async function sbAutoTick(){
  if(autoBusy||document.hidden)return;
  if(['sbDriveSave','sbDriveRestore','sbDriveLatest','sbDriveTest'].some(k=>el(k).disabled))return;
@@ -6127,7 +6147,10 @@ async function sbAutoTick(){
  localStorage.setItem(KEY+'_sbSaveAt',label);el('sbSaveAt').textContent=label;
  if(unchanged()){portfolioFirstReadV3=true;confirmCentralVersion(saved.file);}else note('Version enregistrée · nouvelles modifications locales en attente.');return;
  }
- note('Conflit : synchronisation suspendue. Aucune donnée écrasée.');
+ const differences=portfolioDiffPathsV32(portfolioSyncComparableV31(snapshot),portfolioSyncComparableV31(normalizedRemote));
+ portfolioFirstReadV3=false;
+ note('Conflit V3.2 · aucune donnée écrasée · écarts : '+(differences.slice(0,12).join(' ; ')||'non identifiés')+(differences.length>12?' ; +'+(differences.length-12)+' champs':''));
+
  }catch(e){note('Synchronisation en attente : '+e.message);}finally{autoBusy=false;}
 }
 auto.onchange=()=>{localStorage.setItem(autoKey,auto.checked?'1':'0');if(auto.checked){sbAutoTick();}else note('Synchronisation automatique désactivée.');};
