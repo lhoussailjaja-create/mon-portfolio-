@@ -6052,6 +6052,13 @@ function syncPortfolioV3(){
  return portfolioSyncPromiseV3;
 }
 const stamp=()=>new Date().toLocaleString('fr-FR');
+function portfolioSyncComparableV31(snapshot){
+ const {portfolioUpdatedAt,...rest}=snapshot;
+ return {...rest,positions:rest.positions.map(position=>{
+  const {marketUpdatedAt,...financial}=position;
+  return financial;
+ })};
+}
 async function sbAutoTick(){
  if(autoBusy||document.hidden)return;
  if(['sbDriveSave','sbDriveRestore','sbDriveLatest','sbDriveTest'].some(k=>el(k).disabled))return;
@@ -6075,6 +6082,24 @@ async function sbAutoTick(){
  if(!auto.checked){note(hash===rh?'Données identiques · synchronisation automatique désactivée.':'Versions différentes · utilisez Récupérer le portefeuille Supabase après vérification.');return;}
  let base;try{base=JSON.parse(localStorage.getItem(baseKey));}catch{}
  if(hash===rh){mark(remote.file.id,hash);portfolioFirstReadV3=true;confirmCentralVersion(remote.file);return;}
+ // Only local observation timestamps are ignored; all other fields remain protected.
+ const [localComparable,remoteComparable]=await Promise.all([
+  gdHash(portfolioSyncComparableV31(snapshot)),gdHash(portfolioSyncComparableV31(normalizedRemote))
+ ]);
+ if(!unchanged())return;
+ if(localComparable===remoteComparable){
+  const check=await invoke({action:'latest'});
+  if(check.file?.id!==remote.file.id||!valid(check.data)||await gdHash(loadState(JSON.stringify(check.data)))!==rh||!unchanged())return;
+  localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),raw);
+  localStorage.setItem(KEY,JSON.stringify(normalizedRemote));
+  mark(check.file.id,rh);
+  for(const k of Object.keys(state))if(!Object.prototype.hasOwnProperty.call(normalizedRemote,k))delete state[k];
+  Object.assign(state,normalizedRemote);
+  portfolioFirstReadV3=true;
+  confirmCentralVersion(check.file);
+  render();
+  return;
+ }
  if(!base&&snapshot.operations.length===0&&snapshot.dividends.length===0&&snapshot.snapshots.length===0&&snapshot.positions.every(p=>PEA_BASELINE.some(b=>b.id===p.id&&p.qty===b.qty&&p.price===b.price&&p.cmp===b.cmp))){
   // Un appareil neuf, sans historique personnel, peut adopter la version centrale.
   const check=await invoke({action:'latest'});
