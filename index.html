@@ -819,7 +819,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </section>
 <section class="page" id="fiscalite"><div class="pagehead"><div><h2>Fiscalité</h2><p>Suivi distinct des plus/moins-values fiscales et des prélèvements.</p></div></div><div class="grid"><div class="card"><div class="metric-label">Résultat actions</div><div class="metric-value negative">−33,25 DH</div></div><div class="card"><div class="metric-label">TPCVM</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Restitution</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Période</div><div class="metric-value" style="font-size:17px">01/01–15/11/2026</div></div></div><div class="card"><h3>Détail du relevé fiscal</h3><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>+/- Value</th><th>TPCVM</th></tr></thead><tbody><tr><td>AKDITAL</td><td class="negative">−30,67 DH</td><td>0,00 DH</td></tr><tr><td>CIH</td><td class="negative">−2,58 DH</td><td>0,00 DH</td></tr></tbody></table></div><p class="small">Le résultat fiscal est conservé séparément des frais de courtage et des pertes latentes.</p></div></section>
 <section class="page" id="importation"><div class="pagehead"><div><h2>Importer un relevé PDF</h2><p>Le PDF Wafa Bourse est la source d’entrée. L’application met à jour le Portfolio, le Journal et le classeur Excel automatiquement.</p></div><button type="button" class="btn" onclick="go('accueil')">← Retour au portefeuille</button></div>
-<div class="card"><h3>Historique Wafa — import sécurisé V3.7.8</h3><p class="small">Copiez les opérations avec le connecteur depuis votre session Wafa ouverte. Le contrôle ne modifie ni le Journal ni Supabase.</p><a class="btn" href="wafa-history-connector.html" target="_blank" rel="noopener">Connecteur Historique</a><textarea id="wafaHistoryCaptureInput" placeholder="Coller les données du connecteur si nécessaire" rows="3"></textarea><button class="btn" type="button" onclick="previewHistoryCaptureV372()">Contrôler Historique</button><button class="btn primary" type="button" onclick="previewHistoryCaptureV372(true)">Importer et rapprocher automatiquement</button><p class="small" id="wafaHistoryCaptureStatus" role="status"></p><button class="btn primary" id="wafaHistoryApplyV374" type="button" onclick="applySafeHistoryV374()" disabled>Appliquer les corrections sûres</button><div id="wafaCrossSourceV376"></div><div id="wafaDiagnosticV377"></div><button class="btn" id="wafaReviewedV378" type="button" onclick="applySafeHistoryV374(true)" disabled>Fusionner les doublons PDF / Edge vérifiés</button><div id="wafaHistoryAuditV373"></div></div><div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. L’Historique du compte alimente le Journal et renseigne les apports identifiés dans les cartes de performance. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
+<div class="card"><h3>Historique Wafa — import sécurisé V3.7.9</h3><p class="small">Copiez les opérations avec le connecteur depuis votre session Wafa ouverte. Le contrôle ne modifie ni le Journal ni Supabase.</p><a class="btn" href="wafa-history-connector.html" target="_blank" rel="noopener">Connecteur Historique</a><textarea id="wafaHistoryCaptureInput" placeholder="Coller les données du connecteur si nécessaire" rows="3"></textarea><button class="btn" type="button" onclick="previewHistoryCaptureV372()">Contrôler Historique</button><button class="btn primary" type="button" onclick="previewHistoryCaptureV372(true)">Importer et rapprocher automatiquement</button><p class="small" id="wafaHistoryCaptureStatus" role="status"></p><button class="btn primary" id="wafaHistoryApplyV374" type="button" onclick="applySafeHistoryV374()" disabled>Appliquer les corrections sûres</button><div id="wafaCrossSourceV376"></div><div id="wafaDiagnosticV377"></div><button class="btn" id="wafaReviewedV378" type="button" onclick="applySafeHistoryV374(true)" disabled>Fusionner les doublons PDF / Edge vérifiés</button><div id="wafaHistoryAuditV373"></div></div><div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. L’Historique du compte alimente le Journal et renseigne les apports identifiés dans les cartes de performance. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
 <div class="card hidden" id="pdfPreviewCard"><h3>2. Vérifier les lignes détectées</h3><div class="tablewrap" id="pdfPreviewPositionsTable"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Montant</th><th>PRMP</th><th>+/- latent</th><th>Perf.</th><th>Poids</th></tr></thead><tbody id="pdfPreviewRows"></tbody></table></div><div class="tablewrap hidden" id="pdfPreviewOperationsTable"><table>
  <thead><tr><th>Date</th><th>Opération</th><th>Valeur</th><th>Quantité</th><th>Prix unitaire (DH)</th><th>Montant net (DH)</th></tr></thead>
  <tbody id="pdfPreviewOperationsRows"></tbody>
@@ -6118,10 +6118,35 @@ function planReviewedHistoryV378(existing,incoming){
  }
  return {operations:next.filter((_,i)=>!removed.has(i)),removed:removed.size};
 }
+function planFeeHistoryV379(existing,incoming){
+ const next=existing.slice(),removed=new Set();
+ const eligible=o=>quoteKey(o.type)==='DEBIT'&&['FRAIS TRANSACTIONS','FRAIS TRANSACTIONS OPCVM'].includes(quoteKey(o.name))&&o.qty===0&&o.price===0&&Number.isFinite(o.net)&&o.net<0;
+ const protectedRow=o=>o.brokerRecord||o.journalAlternate||o.saleReview||o.realized!=null||o.note||o.notes||o.historyCrossSourceEvidence||o.historyCorrectionPrevious||isPendingDeposit(o);
+ const key=o=>o.date+'|'+Math.round(o.net*100);
+ const groups=new Map();
+ for(const o of incoming){if(!eligible(o)||quoteKey(o.name)!=='FRAIS TRANSACTIONS OPCVM')continue;const k=key(o);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o);}
+ for(const [k,refs] of groups){
+  const local=existing.map((o,i)=>({o,i})).filter(({o})=>eligible(o)&&key(o)===k);
+  const pdf=local.filter(({o})=>quoteKey(o.name)==='FRAIS TRANSACTIONS'&&/\.pdf$/i.test(o.source||''));
+  const edge=local.filter(({o})=>quoteKey(o.name)==='FRAIS TRANSACTIONS OPCVM'&&/^Wafa Bourse · Historique (Edge|en ligne)$/.test(o.source||''));
+  const n=refs.length;
+  if(local.length!==2*n||pdf.length!==n||edge.length!==n||local.some(({o})=>protectedRow(o)))continue;
+  if(incoming.some(o=>eligible(o)&&key(o)===k&&quoteKey(o.name)!=='FRAIS TRANSACTIONS OPCVM'))continue;
+  if(new Set(refs.map(o=>o.dedupeKey)).size!==n||refs.some(o=>!o.id||!o.dedupeKey||!Number.isFinite(o.fees)||!Number.isFinite(o.tva)))continue;
+  if(!local.every(({o})=>o.fees===-o.net&&(o.tva===0||o.tva===1)))continue;
+  for(let i=0;i<n;i++){
+   const fresh=refs[i];
+   next[edge[i].i]={...edge[i].o,...fresh,historyCrossSourceEvidence:{pdf:pdf[i].o,edge:edge[i].o,reference:fresh,rule:'Frais OPCVM — multiplicité conservée',reviewedAt:new Date().toISOString()}};
+   removed.add(pdf[i].i);
+  }
+ }
+ return {operations:next.filter((_,i)=>!removed.has(i)),removed:removed.size};
+}
 function planHistoryUpdateV378(existing,incoming,reviewed=false){
  const merge=reviewed?planReviewedHistoryV378(existing,incoming):{operations:existing,removed:0};
- const plan=planHistoryUpdateV375(merge.operations,incoming);
- return {...plan,removed:plan.removed+merge.removed,merged:merge.removed};
+ const fees=reviewed?planFeeHistoryV379(merge.operations,incoming):{operations:merge.operations,removed:0};
+ const plan=planHistoryUpdateV375(fees.operations,incoming);
+ return {...plan,removed:plan.removed+merge.removed+fees.removed,merged:merge.removed+fees.removed};
 }
 let pendingHistoryCaptureV374=null;
 function applySafeHistoryV374(reviewed=false){
@@ -6164,7 +6189,9 @@ async function previewHistoryCaptureV372(autoApply=false){
   renderCrossSourceV376(state.operations||[],rows);
   renderHistoryDiagnosticV377(state.operations||[],rows);
   const plan=planHistoryUpdateV378(state.operations||[],rows);
-  const reviewedPlan=planReviewedHistoryV378(state.operations||[],rows);
+  const reviewedBase=planReviewedHistoryV378(state.operations||[],rows);
+  const reviewedFees=planFeeHistoryV379(reviewedBase.operations,rows);
+  const reviewedPlan={removed:reviewedBase.removed+reviewedFees.removed};
   document.getElementById('wafaReviewedV378').disabled=!reviewedPlan.removed;
   document.getElementById('wafaReviewedV378').textContent='Fusionner '+reviewedPlan.removed+' doublon(s) PDF / Edge vérifié(s)';
   pendingHistoryCaptureV374={data,baseline:JSON.stringify(state.operations)};
