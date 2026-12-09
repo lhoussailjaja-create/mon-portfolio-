@@ -590,7 +590,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <p class="small" id="soldPositionCount" hidden></p><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité restante</th><th>Cours / VL</th><th>Valorisation</th><th>PRMP</th><th>Valeur d’achat</th><th>Coût d’acquisition restant</th><th>Gain / perte latente</th><th>Poids</th><th>Gain / perte réalisée</th><th>Dividendes encaissés</th><th>Résultat total</th></tr></thead><tbody id="positionRows"></tbody></table></div>
  <p class="small">Le résultat total additionne le latent, le réalisé et les dividendes encaissés. « Partiel » indique un calcul sur les montants connus. Un tiret signale une donnée indisponible ou sans objet.</p>
 </details>
-<dialog id="positionDetailDialog" aria-labelledby="positionDetailTitle" style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(560px,94vw);max-height:85vh;overflow:auto;padding:16px">
+<dialog id="outsideActionDialog" aria-labelledby="outsideActionTitle" style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(520px,90vw);max-height:85vh;overflow:auto;padding:16px"><div class="card-title-row"><h3 id="outsideActionTitle">Fiche action</h3><button type="button" class="btn" onclick="this.closest('dialog').close()" aria-label="Fermer">✕</button></div><div id="outsideActionContent"></div></dialog><dialog id="positionDetailDialog" aria-labelledby="positionDetailTitle" style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(560px,94vw);max-height:85vh;overflow:auto;padding:16px">
 <div class="card-title-row"><h3 id="positionDetailTitle">Fiche individuelle</h3><button type="button" class="btn" onclick="this.closest('dialog').close()" aria-label="Fermer">✕</button></div><div id="positionDetailContent"></div>
 <div class="actions"><button type="button" class="btn primary" onclick="positionDetailTrade()">Acheter / Vendre</button><button type="button" class="btn" id="positionDetailDividend" onclick="positionDetailAddDividend()">Ajouter un dividende</button></div>
 </dialog></section>
@@ -5558,6 +5558,14 @@ function filterOutsidePeaQuotes(){
  for(const row of rows){const match=!query||norm(row.dataset.search).includes(query);row.hidden=!match;row.style.display=match?'':'none';if(match)count++;}
  status.hidden=!query;status.textContent=count?count+' action(s) trouvée(s).':'Aucune action trouvée.';
 }
+function openOutsideAction(name,symbol,quote,previous){
+ const d=document.getElementById('outsideActionDialog');
+ document.getElementById('outsideActionTitle').textContent=name+(symbol?' · '+symbol:'');
+ const current=quote.price_mad,change=previous&&previous.price>0?(current/previous.price-1)*100:null;
+ const items=[['Cours actuel',fmt(current)+' DH'],['Date du cours',formatPositionDate(quote.quote_date)],['Cours précédent disponible',previous?fmt(previous.price)+' DH':'Non disponible'],['Date précédente',previous?formatPositionDate(previous.date):'—'],['Variation entre les deux dates',change===null?'Non évaluable':(change>0?'+':'')+fmt(change)+' %'],['Source',quote.source||'Non précisée']];
+ document.getElementById('outsideActionContent').innerHTML='<div class="pea-stock-company">'+positionCompanyLogo(name,symbol)+'<strong>'+esc(name)+'</strong></div><table><tbody>'+items.map(([label,value])=>'<tr><th scope="row">'+esc(label)+'</th><td>'+esc(value)+'</td></tr>').join('')+'</tbody></table><p class="small">Variation entre les cours disponibles, pas nécessairement quotidienne. Valorisation indicative si source Wafabourse.</p>';
+ if(!d.open)d.showModal();
+}
 function renderOutsidePeaQuotes(plan){
  const panel=document.getElementById('outsidePeaQuotes');
  const rows=document.getElementById('outsidePeaRows');
@@ -5572,7 +5580,7 @@ function renderOutsidePeaQuotes(plan){
   const symbol=quote.symbol||market?.symbol||'';
   row.dataset.search=[name,symbol,...(marketTickerAliases[symbol]||[]),...(marketPositionNames[symbol]||[])].join(' ');
   const company=row.insertCell();
-  company.innerHTML='<span class="pea-stock-company">'+positionCompanyLogo(name,symbol)+'<span>'+esc(name)+'</span></span>';
+  const link=document.createElement('button');link.type='button';link.className='position-detail-link';link.innerHTML=positionCompanyLogo(name,symbol)+'<span>'+esc(name)+'</span>';link.addEventListener('click',()=>openOutsideAction(name,symbol,quote,previous));company.append(link);
   const values=[previous?formatPositionDate(previous.date):'—',previous?fmt(previous.price)+' DH':'—',
    formatPositionDate(quote.quote_date),fmt(quote.price_mad)+' DH'];
   for(const value of values)row.insertCell().textContent=value;
