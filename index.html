@@ -819,7 +819,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </section>
 <section class="page" id="fiscalite"><div class="pagehead"><div><h2>Fiscalité</h2><p>Suivi distinct des plus/moins-values fiscales et des prélèvements.</p></div></div><div class="grid"><div class="card"><div class="metric-label">Résultat actions</div><div class="metric-value negative">−33,25 DH</div></div><div class="card"><div class="metric-label">TPCVM</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Restitution</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Période</div><div class="metric-value" style="font-size:17px">01/01–15/11/2026</div></div></div><div class="card"><h3>Détail du relevé fiscal</h3><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>+/- Value</th><th>TPCVM</th></tr></thead><tbody><tr><td>AKDITAL</td><td class="negative">−30,67 DH</td><td>0,00 DH</td></tr><tr><td>CIH</td><td class="negative">−2,58 DH</td><td>0,00 DH</td></tr></tbody></table></div><p class="small">Le résultat fiscal est conservé séparément des frais de courtage et des pertes latentes.</p></div></section>
 <section class="page" id="importation"><div class="pagehead"><div><h2>Importer un relevé PDF</h2><p>Le PDF Wafa Bourse est la source d’entrée. L’application met à jour le Portfolio, le Journal et le classeur Excel automatiquement.</p></div><button type="button" class="btn" onclick="go('accueil')">← Retour au portefeuille</button></div>
-<div class="card"><h3>Historique Wafa — contrôle direct V3.7.2</h3><p class="small">Copiez les opérations avec le connecteur depuis votre session Wafa ouverte. Le contrôle ne modifie ni le Journal ni Supabase.</p><a class="btn" href="wafa-history-connector.html" target="_blank" rel="noopener">Connecteur Historique</a><textarea id="wafaHistoryCaptureInput" placeholder="Coller les données du connecteur si nécessaire" rows="3"></textarea><button class="btn" type="button" onclick="previewHistoryCaptureV372()">Contrôler Historique</button><p class="small" id="wafaHistoryCaptureStatus" role="status"></p></div><div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. L’Historique du compte alimente le Journal et renseigne les apports identifiés dans les cartes de performance. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
+<div class="card"><h3>Historique Wafa — rapprochement V3.7.3</h3><p class="small">Copiez les opérations avec le connecteur depuis votre session Wafa ouverte. Le contrôle ne modifie ni le Journal ni Supabase.</p><a class="btn" href="wafa-history-connector.html" target="_blank" rel="noopener">Connecteur Historique</a><textarea id="wafaHistoryCaptureInput" placeholder="Coller les données du connecteur si nécessaire" rows="3"></textarea><button class="btn" type="button" onclick="previewHistoryCaptureV372()">Contrôler Historique</button><p class="small" id="wafaHistoryCaptureStatus" role="status"></p><div id="wafaHistoryAuditV373"></div></div><div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. L’Historique du compte alimente le Journal et renseigne les apports identifiés dans les cartes de performance. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
 <div class="card hidden" id="pdfPreviewCard"><h3>2. Vérifier les lignes détectées</h3><div class="tablewrap" id="pdfPreviewPositionsTable"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Montant</th><th>PRMP</th><th>+/- latent</th><th>Perf.</th><th>Poids</th></tr></thead><tbody id="pdfPreviewRows"></tbody></table></div><div class="tablewrap hidden" id="pdfPreviewOperationsTable"><table>
  <thead><tr><th>Date</th><th>Opération</th><th>Valeur</th><th>Quantité</th><th>Prix unitaire (DH)</th><th>Montant net (DH)</th></tr></thead>
  <tbody id="pdfPreviewOperationsRows"></tbody>
@@ -5942,6 +5942,43 @@ function auditHistoryCaptureV372(existing,incoming){
  for(const [k,n] of a)extra+=Math.max(0,n-(b.get(k)||0));
  return {from,to,local:local.length,incoming:incoming.length,missing,extra,matched};
 }
+function historyIdentityV373(o){
+ const type=quoteKey(o.type||'');
+ let name=quoteKey(o.name||'');
+ if(depositKey(o))return [o.date,'APPORT',Math.round(Number(o.net)*100)].join('|');
+ if(/^ACHAT|^VENTE|^SOUSCRI/.test(type)){
+  name=/OPCVM/.test(type)?wafaFundPurchaseKey(name):closingStockKey(name);
+  if(['TOTALENERGIES','TOTALENERGIES MARK','TOTALENERGIES MAROC'].includes(name))name='TOTALENERGIES MAROC';
+  return [o.date,type.startsWith('SOUSCRI')?'SOUSCRIPTION':type,name,Number(o.qty),Number(o.price)].join('|');
+ }
+ // Do not conflate distinct fee descriptions or identical repeated charges.
+ return [o.date,type,name,Number(o.qty||0),Number(o.price||0),Math.round(Number(o.net)*100)].join('|');
+}
+function planHistoryAuditV373(existing,incoming){
+ const dates=incoming.map(o=>o.date).sort(),from=dates[0],to=dates.at(-1);
+ const groups=new Map();
+ const add=(row,side)=>{const record=row.brokerRecord||row,k=historyIdentityV373(record);if(!groups.has(k))groups.set(k,{local:[],wafa:[]});groups.get(k)[side].push(record);};
+ for(const row of existing)if(row.date>=from&&row.date<=to)add(row,'local');
+ for(const row of incoming)add(row,'wafa');
+ const result=[];
+ for(const g of groups.values()){
+  const a=g.local,b=g.wafa;
+  if(a.length===1&&b.length===1){
+   const x=a[0],y=b[0];
+   const changed=['net','fees','tva'].some(k=>x[k]!=null&&y[k]!=null&&Math.abs(Number(x[k])-Number(y[k]))>.005);
+   result.push({status:changed?'Montants différents':'Rapproché',local:a,wafa:b});
+  }else if(!a.length)result.push({status:'Absent du Journal',local:a,wafa:b});
+  else if(!b.length)result.push({status:'Local sans correspondance',local:a,wafa:b});
+  else result.push({status:a.length===b.length?'Occurrences multiples à préserver':'Nombre d’occurrences différent',local:a,wafa:b});
+ }
+ return result;
+}
+function renderHistoryAuditV373(existing,incoming){
+ const host=document.getElementById('wafaHistoryAuditV373');
+ const groups=planHistoryAuditV373(existing,incoming);
+ const desc=rows=>rows.map(o=>o.date+' · '+o.type+' · '+o.name+' · '+fmt(Number(o.net))+' DH').join(' / ')||'—';
+ host.innerHTML='<p class="small">Rapprochement par identité d’opération, sans suppression automatique. Les occurrences identiques restent distinctes. La période affichée ne prouve pas l’exhaustivité.</p><div class="tablewrap"><table><thead><tr><th>Statut</th><th>Journal local</th><th>Wafa Bourse</th></tr></thead><tbody>'+groups.filter(g=>g.status!=='Rapproché').map(g=>'<tr><td>'+esc(g.status)+'</td><td>'+esc(desc(g.local))+'</td><td>'+esc(desc(g.wafa))+'</td></tr>').join('')+'</tbody></table></div>';
+}
 async function previewHistoryCaptureV372(){
  const status=document.getElementById('wafaHistoryCaptureStatus'),input=document.getElementById('wafaHistoryCaptureInput');
  try{
@@ -5953,8 +5990,9 @@ async function previewHistoryCaptureV372(){
   const audit=auditHistoryCaptureV372(state.operations||[],rows);
   const flows=journalSnapshotFlows(rows);
   status.textContent='Lecture : '+audit.incoming+' opérations · '+audit.from+' au '+audit.to+' · Journal local : '+audit.local+' · Concordances exactes : '+audit.matched+' · Lignes Wafa sans correspondance exacte : '+audit.missing+' · Lignes locales sans correspondance exacte : '+audit.extra+' · Flux nets identifiés : '+fmt(flows.reduce((n,f)=>n+f.net,0))+' DH. Contrôle uniquement : aucune donnée modifiée.';
+  renderHistoryAuditV373(state.operations||[],rows);
   input.value='';
- }catch(e){status.textContent='Contrôle impossible : '+e.message;}
+ }catch(e){document.getElementById('wafaHistoryAuditV373').textContent='';status.textContent='Contrôle impossible : '+e.message;}
 }
 function planWafaBridgeJournal(data){
  if(!data.history)return null;
