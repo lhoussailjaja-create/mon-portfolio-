@@ -1753,13 +1753,51 @@ function portfolioMasiSeries(rows,dividends,closes,journalFlows){
 let publishedMasiCloses={};
 let masiRefreshPromise;
 let lastMasiRefresh=0;
+let masiArchiveStatusV362='Archive MASI : lecture en attente.';
+let masiArchiveConflictsV362=new Set();
+let masiRetryDelayV362=15000;
+async function readMasiArchiveV362(required){
+ const sources=['https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/clotures-masi.json'];
+ if(location.protocol!=='file:')sources.unshift('./clotures-masi.json');
+ const results=await Promise.allSettled(sources.map(async source=>{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  try{
+   const response=await fetch(source+'?refresh='+Date.now(),{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const values=validateMasiCloses(await response.json());
+   if(!Object.keys(values).length)throw Error('Archive vide');
+   return values;
+  }finally{clearTimeout(timer);}
+ }));
+ const merged={},conflicts=new Set();
+ for(const result of results)if(result.status==='fulfilled'){
+  for(const [date,value] of Object.entries(result.value)){
+   if(Object.hasOwn(merged,date)&&merged[date]!==value)conflicts.add(date);
+   else merged[date]=value;
+  }
+ }
+ for(const date of conflicts)delete merged[date];
+ if(!Object.keys(merged).length&&!conflicts.size)throw Error('Archives MASI indisponibles');
+ return {merged,conflicts:[...conflicts],missing:required.filter(date=>!Object.hasOwn(merged,date))};
+}
+
 function refreshPublishedMasi(){
  if(masiRefreshPromise)return masiRefreshPromise;
- if(Date.now()-lastMasiRefresh<60000)return Promise.resolve();
+ if(Date.now()-lastMasiRefresh<masiRetryDelayV362)return Promise.resolve();
  lastMasiRefresh=Date.now();
- masiRefreshPromise=readPublishedMarketFile('clotures-masi.json')
-  .then(data=>{publishedMasiCloses={...publishedMasiCloses,...validateMasiCloses(data)};})
-  .catch(()=>{})
+ const known={...state.masiCloses,...Object.fromEntries(Object.entries(PORTFOLIO_MASI_VERIFIED_CLOSES).map(([d,r])=>[d,r.value]))};
+ const required=[...new Set(chartSnapshots().map(snapshotMasiSessionV36).filter(d=>d&&!Object.hasOwn(known,d)))];
+ masiRefreshPromise=readMasiArchiveV362(required)
+  .then(({merged,conflicts,missing})=>{
+   for(const d of conflicts)masiArchiveConflictsV362.add(d);
+   publishedMasiCloses={...publishedMasiCloses,...merged};
+   for(const d of masiArchiveConflictsV362)delete publishedMasiCloses[d];
+   const latest=Object.keys(publishedMasiCloses).sort().at(-1);
+   masiArchiveStatusV362=(latest?'Dernière séance MASI lue : '+formatPositionDate(latest)+'.':'Aucune séance admissible.')+(masiArchiveConflictsV362.size?' Divergences à vérifier : '+[...masiArchiveConflictsV362].map(formatPositionDate).join(', ')+'.':'');
+   masiRetryDelayV362=missing.length||conflicts.length?15000:60000;
+  })
+  .catch(()=>{masiArchiveStatusV362='Lecture MASI indisponible · dernières données conservées · nouvelle tentative automatique.';masiRetryDelayV362=15000;})
   .finally(()=>{masiRefreshPromise=null;renderChart();});
  return masiRefreshPromise;
 }
@@ -1847,6 +1885,7 @@ function renderMasiComparison(rows){
  const verified=Object.fromEntries(Object.entries(PORTFOLIO_MASI_VERIFIED_CLOSES).map(([date,row])=>[date,row.value]));
  const journalFlows=journalSnapshotFlows(state.operations||[]);
  const closes={...state.masiCloses,...verified,...publishedMasiCloses};
+ for(const d of masiArchiveConflictsV362)delete closes[d];
  const formatDate=date=>date.split('-').reverse().join('/');
  const full=portfolioMasiSeries(rows,state.dividends,closes,journalFlows);
  if(full.invalid){host.textContent='Comparaison suspendue : dates sources ou flux non exploitables.';return;}
@@ -1857,7 +1896,7 @@ function renderMasiComparison(rows){
  const result=available===rows.length?full:
   available>=2?portfolioMasiSeries(rows.slice(0,available),state.dividends,closes,journalFlows):{};
  if(!result.points){
-  host.textContent=pending;
+  host.textContent=[pending,masiArchiveStatusV362].filter(Boolean).join(' ');
   return;
  }
  const points=result.points,last=points.at(-1);
@@ -1902,7 +1941,7 @@ function renderMasiComparison(rows){
  '<p class="small">Flux externes : journal et déclarations disponibles ; exhaustivité à vérifier. '+(indicative?'Les VL et les espèces peuvent avoir des dates différentes ; écart non assimilable à une surperformance certifiée.':'')+'</p>';
  const sameSession=points.every(point=>point.session===last.session)?
   '<p class="small">Même clôture MASI pour toute la période ('+formatDate(last.session)+').</p>':'';
- host.innerHTML=(pending?'<p class="small">'+esc(pending)+'</p>':'')+period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
+ host.innerHTML='<p class="small">'+esc(masiArchiveStatusV362)+'</p>'+(pending?'<p class="small">'+esc(pending)+'</p>':'')+period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
   '<div class="chart-area"><svg class="masi-time-svg" viewBox="0 0 800 220" role="group" aria-label="Évolution du PEA et du MASI par date, base 100">'+
    grid+series('pea','#55e0bd')+series('masi','#83b5ff')+dateAxis+marks+'</svg></div>'+
   '<label for="masiComparisonDate">Date du détail</label><select id="masiComparisonDate" class="masi-date-select">'+
@@ -5515,7 +5554,10 @@ function refreshVisibleMasi(){
 }
 masiComparison.addEventListener('toggle',refreshVisibleMasi);
 document.addEventListener('visibilitychange',refreshVisibleMasi);
-setInterval(refreshVisibleMasi,5*60*1000);
+setInterval(refreshVisibleMasi,15000);
+window.addEventListener('online',refreshVisibleMasi);
+window.addEventListener('pageshow',refreshVisibleMasi);
+setTimeout(refreshVisibleMasi,0);
 refreshMarketOpportunities();
 async function refreshFundamentalDiagnostic(button){
  button.disabled=true;
