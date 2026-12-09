@@ -6048,6 +6048,29 @@ el('wafaOpcvmImport').onclick=async()=>{
   await loadPublishedFundValues(false);
  }catch(e){status.textContent='Import suspendu : '+e.message;}finally{b.disabled=false;}
 };
+// Shortcut handoff: only stage the four public NAV quotes, never auto-write from an untrusted URL.
+function receiveWafaOpcvmLink(){
+ const prefix='#wafa-opcvm=';
+ if(!location.hash.startsWith(prefix))return;
+ const status=el('wafaOpcvmStatus'),input=el('wafaOpcvmJson'),button=el('wafaOpcvmImport');
+ try{
+  const encoded=decodeURIComponent(location.hash.slice(prefix.length));
+  history.replaceState(history.state,'',location.pathname+location.search);
+  if(encoded.length>12000||! /^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error('Encodage invalide.');
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)));
+  const d=JSON.parse(raw),t=Date.parse(d.captured_at);
+  if(d.schema!=='wafa-opcvm-v1'||d.source!=='Wafabourse OPCVM'||d.currency!=='MAD'||!Number.isFinite(t)||Math.abs(Date.now()-t)>1800000||!Array.isArray(d.funds)||d.funds.length!==4)throw Error('Capture invalide ou expirée.');
+  const seen=new Set();
+  for(const f of d.funds){if(!wafaOpcvmNames.has(f.name)||seen.has(f.name)||!validMasiDate(f.vl_date)||f.vl_date>tradeEntryToday()||typeof f.vl!=='number'||!Number.isFinite(f.vl)||f.vl<=0)throw Error('VL invalide ou doublon.');seen.add(f.name);}
+  input.value=JSON.stringify(d);
+  for(let p=input.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+  status.textContent='4 VL reçues du raccourci. Vérifiez puis synchronisez.';
+  const preview=d.funds.map(f=>f.name+' : '+f.vl.toFixed(2)+' DH — '+f.vl_date).join('\n');
+  if(window.confirm('Synchroniser les 4 VL reçues ?\n\n'+preview))button.click();
+ }catch(e){status.textContent='Import du raccourci suspendu : '+e.message;window.alert(status.textContent);}
+}
+window.addEventListener('hashchange',receiveWafaOpcvmLink);
+if(location.hash.startsWith('#wafa-opcvm='))setTimeout(receiveWafaOpcvmLink,0);
 window.refreshCloudMarketA12=marketReadA6;
 window.planCloudReportA13=()=>planCloudValuationA13(cloudMarketA6.quotes,cloudMarketA6.sessionDate);
 function planCloudValuationA13(quotes,day){
