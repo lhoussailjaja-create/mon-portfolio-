@@ -555,6 +555,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <span id="wafaBridgeVersion" hidden>2</span><details class="card" id="positionCommands"><summary class="btn">Paramètres</summary>
 <div class="actions position-actions"><button type="button" class="btn" onclick="exportPositions()">Exporter CSV</button><button type="button" class="btn primary" id="positionFormToggle" aria-controls="positionForm" aria-expanded="false" onclick="togglePositionForm()">＋ Ajouter une ligne</button></div>
 <details><summary class="btn">Importer les VL Wafabourse</summary><p class="small">Coller la capture JSON du lecteur Wafabourse OPCVM (4 fonds). Aucune opération de trading.</p><textarea id="wafaOpcvmJson" rows="3" style="width:100%" placeholder="Capture JSON"></textarea><button type="button" class="btn" id="wafaOpcvmImport">Synchroniser les VL Wafa</button><p class="small" id="wafaOpcvmStatus" role="status"></p></details>
+<details style="margin:10px 0"><summary class="btn">Importer les cours Wafabourse</summary><button type="button" class="btn primary" id="wafaActionsClipboard">Lire le presse-papier et vérifier</button><p class="small" id="wafaClipboardStatus" role="status"></p><p class="small">Collez le JSON copié par le raccourci Cours Wafabourse. Vérification avant enregistrement.</p><textarea id="wafaActionsPaste" rows="4" style="width:100%;box-sizing:border-box" placeholder="Coller le JSON ici" aria-label="Capture JSON Wafabourse actions"></textarea><button type="button" class="btn primary" id="wafaActionsVerify">Vérifier les cours Wafa</button></details><div id="wafaActionsPanel" hidden style="padding:12px;border:1px solid currentColor;border-radius:10px;margin:10px 0"><p id="wafaActionsMessage" role="status"></p><button type="button" class="btn primary" id="wafaActionsConfirm" hidden>Confirmer la séance et synchroniser</button> <button type="button" class="btn" id="wafaActionsCancel">Fermer</button></div>
 <details id="manualQuotePanel">
  <summary class="btn">Saisir ou coller des cours</summary>
  <div class="formrow">
@@ -569,7 +570,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details>
 <div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div>
 <div class="card hidden" id="positionForm"><h3>Nouvelle position</h3><div class="formrow"><div class="field"><label>Valeur</label><input id="pName" placeholder="Nom de l'action ou OPCVM"></div><div class="field"><label>Catégorie</label><select id="pType"><option>Action</option><option>OPCVM</option><option>À classifier</option></select></div><div class="field"><label>Quantité</label><input id="pQty" type="number" min="0" step="0.001"></div><div class="field"><label>Cours / VL (DH)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>PRMP (DH)</label><input id="pCmp" type="number" min="0" step="0.01"></div><div class="field"><label>Frais d'achat (DH)</label><input id="pBuyFees" type="number" min="0" step="0.01" placeholder="Optionnel"></div><div class="field"><label>Date de mise à jour</label><input id="pUpdated" type="date"></div></div><button class="btn primary" onclick="addPosition()">Enregistrer la ligne</button></div></details>
-<details class="card" id="peaQuotePanel"><summary class="btn">Cours actions PEA</summary><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><details style="margin:10px 0"><summary class="btn">Importer les cours Wafabourse</summary><button type="button" class="btn primary" id="wafaActionsClipboard">Lire le presse-papier et vérifier</button><p class="small" id="wafaClipboardStatus" role="status"></p><p class="small">Collez le JSON copié par le raccourci Cours Wafabourse. Vérification avant enregistrement.</p><textarea id="wafaActionsPaste" rows="4" style="width:100%;box-sizing:border-box" placeholder="Coller le JSON ici" aria-label="Capture JSON Wafabourse actions"></textarea><button type="button" class="btn primary" id="wafaActionsVerify">Vérifier les cours Wafa</button></details><div id="wafaActionsPanel" hidden style="padding:12px;border:1px solid currentColor;border-radius:10px;margin:10px 0"><p id="wafaActionsMessage" role="status"></p><button type="button" class="btn primary" id="wafaActionsConfirm" hidden>Confirmer la séance et synchroniser</button> <button type="button" class="btn" id="wafaActionsCancel">Fermer</button></div><div id="peaStockQuoteDetails" hidden>
+<details class="card" id="peaQuotePanel"><summary class="btn">Cours actions PEA</summary><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><div id="peaStockQuoteDetails" hidden>
 <p class="small" id="peaStockQuoteSummary" aria-live="polite"></p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Détail des cours par action">
 <table style="min-width:560px" aria-label="Actualisation des actions du PEA">
@@ -6146,7 +6147,7 @@ async function receiveWafaActionsLink(raw){
  panel.hidden=false;button.hidden=true;button.onclick=null;status.textContent='Capture Wafabourse reçue. Vérification en cours…';
  el('wafaActionsCancel').onclick=()=>{button.onclick=null;button.hidden=true;panel.hidden=true;};
  try{
-  go('positions');el('peaQuotePanel').open=true;
+  go('positions');el('positionCommands').open=true;el('wafaActionsPaste').closest('details').open=true;
   let json;
   if(pasted){json=raw.trim();if(!json||json.length>30000)throw Error('Capture JSON vide ou trop longue.');}
   else{const encoded=decodeURIComponent(location.hash.slice(prefix.length)).replace(/\s/g,'');
@@ -6218,7 +6219,7 @@ el('wafaActionsClipboard').addEventListener('click',async()=>{
 });
 function openWafaClipboardPanel(){
  if(location.hash!=='#wafa-actions-clipboard')return;
- go('positions');el('peaQuotePanel').open=true;el('wafaActionsPaste').closest('details').open=true;
+ go('positions');el('positionCommands').open=true;el('wafaActionsPaste').closest('details').open=true;
  history.replaceState(history.state,'',location.pathname+location.search);
  el('wafaActionsClipboard').scrollIntoView({block:'center'});
 }
