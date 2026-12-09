@@ -568,7 +568,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details>
 <div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div>
 <div class="card hidden" id="positionForm"><h3>Nouvelle position</h3><div class="formrow"><div class="field"><label>Valeur</label><input id="pName" placeholder="Nom de l'action ou OPCVM"></div><div class="field"><label>Catégorie</label><select id="pType"><option>Action</option><option>OPCVM</option><option>À classifier</option></select></div><div class="field"><label>Quantité</label><input id="pQty" type="number" min="0" step="0.001"></div><div class="field"><label>Cours / VL (DH)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>PRMP (DH)</label><input id="pCmp" type="number" min="0" step="0.01"></div><div class="field"><label>Frais d'achat (DH)</label><input id="pBuyFees" type="number" min="0" step="0.01" placeholder="Optionnel"></div><div class="field"><label>Date de mise à jour</label><input id="pUpdated" type="date"></div></div><button class="btn primary" onclick="addPosition()">Enregistrer la ligne</button></div></details>
-<details class="card" id="peaQuotePanel"><summary class="btn">Cours actions PEA</summary><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><div id="wafaActionsPanel" hidden style="padding:12px;border:1px solid currentColor;border-radius:10px;margin:10px 0"><p id="wafaActionsMessage" role="status"></p><button type="button" class="btn primary" id="wafaActionsConfirm" hidden>Confirmer la séance et synchroniser</button> <button type="button" class="btn" id="wafaActionsCancel">Fermer</button></div><div id="peaStockQuoteDetails" hidden>
+<details class="card" id="peaQuotePanel"><summary class="btn">Cours actions PEA</summary><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><details style="margin:10px 0"><summary class="btn">Importer les cours Wafabourse</summary><p class="small">Collez le JSON copié par le raccourci Cours Wafabourse. Vérification avant enregistrement.</p><textarea id="wafaActionsPaste" rows="4" style="width:100%;box-sizing:border-box" placeholder="Coller le JSON ici" aria-label="Capture JSON Wafabourse actions"></textarea><button type="button" class="btn primary" onclick="receiveWafaActionsLink(el('wafaActionsPaste').value)">Vérifier les cours Wafa</button></details><div id="wafaActionsPanel" hidden style="padding:12px;border:1px solid currentColor;border-radius:10px;margin:10px 0"><p id="wafaActionsMessage" role="status"></p><button type="button" class="btn primary" id="wafaActionsConfirm" hidden>Confirmer la séance et synchroniser</button> <button type="button" class="btn" id="wafaActionsCancel">Fermer</button></div><div id="peaStockQuoteDetails" hidden>
 <p class="small" id="peaStockQuoteSummary" aria-live="polite"></p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Détail des cours par action">
 <table style="min-width:560px" aria-label="Actualisation des actions du PEA">
@@ -6092,18 +6092,22 @@ window.addEventListener('hashchange',receiveWafaOpcvmLink);
 if(location.hash.startsWith('#wafa-opcvm='))setTimeout(receiveWafaOpcvmLink,0);
 
 let wafaActionsBusy=false;
-async function receiveWafaActionsLink(){
+async function receiveWafaActionsLink(raw){
  const prefix='#wafa-actions=';
- if(!location.hash.startsWith(prefix)||wafaActionsBusy)return;
+ const pasted=typeof raw==='string';
+ if((!pasted&&!location.hash.startsWith(prefix))||wafaActionsBusy)return;
  wafaActionsBusy=true;
  const status=el('wafaActionsMessage'),panel=el('wafaActionsPanel'),button=el('wafaActionsConfirm');
  panel.hidden=false;button.hidden=true;button.onclick=null;status.textContent='Capture Wafabourse reçue. Vérification en cours…';go('positions');el('peaQuotePanel').open=true;
  el('wafaActionsCancel').onclick=()=>{button.onclick=null;button.hidden=true;panel.hidden=true;};
  try{
-  const encoded=decodeURIComponent(location.hash.slice(prefix.length)).replace(/\s/g,'');
+  let json;
+  if(pasted){json=raw.trim();if(!json||json.length>30000)throw Error('Capture JSON vide ou trop longue.');}
+  else{const encoded=decodeURIComponent(location.hash.slice(prefix.length)).replace(/\s/g,'');
   history.replaceState(history.state,'',location.pathname+location.search);
   if(encoded.length>40000||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error('Encodage invalide.');
-  const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))));
+  json=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)));}
+  const d=JSON.parse(json);
   const t=Date.parse(d.captured_at);
   if(d.schema!=='wafa-actions-v1'||d.source!=='Wafabourse Actions'||d.currency!=='MAD'||!Number.isFinite(t)||Math.abs(Date.now()-t)>1800000||!Array.isArray(d.quotes)||d.quotes.length<1||d.quotes.length>200||d.count!==d.quotes.length)throw Error('Capture invalide ou expirée.');
   const reference=await readPublishedMarketFile('opportunites-marche.json');
