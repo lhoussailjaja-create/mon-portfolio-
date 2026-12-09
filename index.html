@@ -5561,7 +5561,9 @@ function renderOutsidePeaQuotes(plan){
   if(held.has(name))continue;
   const previous=previousPublishedStockClose(name,quote.quote_date);
   const row=rows.insertRow();
-  const values=[name,previous?formatPositionDate(previous.date):'—',previous?fmt(previous.price)+' DH':'—',
+  const company=row.insertCell();
+  company.innerHTML='<span class="pea-stock-company">'+positionCompanyLogo(name,quote.symbol)+'<span>'+esc(name)+'</span></span>';
+  const values=[previous?formatPositionDate(previous.date):'—',previous?fmt(previous.price)+' DH':'—',
    formatPositionDate(quote.quote_date),fmt(quote.price_mad)+' DH'];
   for(const value of values)row.insertCell().textContent=value;
  }
