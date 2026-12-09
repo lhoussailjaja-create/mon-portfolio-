@@ -1723,9 +1723,19 @@ const PORTFOLIO_MASI_VERIFIED_CLOSES = {
  '2026-11-24':{value:16764.82,source:'https://medias24.com/2026/11/24/bourse-de-casablanca-le-masi-recule-de-07-ce-24-novembre-1794658/'}
 };
 let selectedMasiComparisonDate='';
+function snapshotMasiSessionV36(row){
+ if(!validMasiDate(row?.date))return null;
+ if(row.valuationKind==='indicative'){
+  if(!validMasiDate(row.quoteDateMax)||!validMasiDate(row.quoteDateMin)||row.quoteDateMin>row.quoteDateMax||row.quoteDateMax>row.date)return null;
+  return row.quoteDateMax;
+ }
+ return masiSessionDate(row.date);
+}
 function portfolioMasiSeries(rows,dividends,closes,journalFlows){
  const adjusted=chartPerformance(rows,dividends,false,journalFlows);
- const sessions=rows.map(row=>masiSessionDate(row.date));
+ const sessions=rows.map(snapshotMasiSessionV36);
+ if(sessions.some(x=>!x)||sessions.some((x,i)=>i>0&&x<sessions[i-1]))return {missing:[],invalid:true};
+ if(!adjusted||adjusted.some(x=>!Number.isFinite(x)))return {missing:[],invalid:true};
  const missing=[...new Set(sessions.filter(date=>!Number.isFinite(closes[date])||closes[date]<=0))];
  if(missing.length)return {missing};
  const base=closes[sessions[0]];
@@ -1736,7 +1746,7 @@ function portfolioMasiSeries(rows,dividends,closes,journalFlows){
    pea*=1+gain/Number(rows[index-1].total);
   }
   const session=sessions[index],close=closes[session];
-  return {date:row.date,pea,masi:100*close/base,session,close};
+  return {date:row.date,pea,masi:100*close/base,session,close,indicative:row.valuationKind==='indicative',quoteDateMin:row.quoteDateMin,quoteDateMax:row.quoteDateMax};
  });
  return {points,missing};
 }
@@ -1839,10 +1849,11 @@ function renderMasiComparison(rows){
  const closes={...state.masiCloses,...verified,...publishedMasiCloses};
  const formatDate=date=>date.split('-').reverse().join('/');
  const full=portfolioMasiSeries(rows,state.dividends,closes,journalFlows);
+ if(full.invalid){host.textContent='Comparaison suspendue : dates sources ou flux non exploitables.';return;}
  const pending=full.missing.length?
   'En attente des clôtures officielles du MASI pour le '+full.missing.map(formatDate).join(', ')+'. Actualisation automatique.':'';
  let available=rows.length;
- while(available>0&&full.missing.includes(masiSessionDate(rows[available-1].date)))available--;
+ while(available>0&&full.missing.includes(snapshotMasiSessionV36(rows[available-1])))available--;
  const result=available===rows.length?full:
   available>=2?portfolioMasiSeries(rows.slice(0,available),state.dividends,closes,journalFlows):{};
  if(!result.points){
@@ -1886,7 +1897,9 @@ function renderMasiComparison(rows){
    '<circle cx="'+cx+'" cy="'+peaY+'" r="4" fill="#55e0bd"/><circle cx="'+cx+'" cy="'+masiY+'" r="4" fill="#83b5ff"/>'+
    '</g>';
  }).join('');
- const period='<p class="small">Du '+formatDate(points[0].date)+' au '+formatDate(last.date)+' · Base 100</p>';
+ const indicative=points.some(point=>point.indicative);
+ const period='<p class="small">Du '+formatDate(points[0].date)+' au '+formatDate(last.date)+' · Base 100'+(indicative?' · Comparaison indicative (dates de valorisation et de cotation distinctes)':'')+'</p>'+
+ '<p class="small">Flux externes : journal et déclarations disponibles ; exhaustivité à vérifier. '+(indicative?'Les VL et les espèces peuvent avoir des dates différentes ; écart non assimilable à une surperformance certifiée.':'')+'</p>';
  const sameSession=points.every(point=>point.session===last.session)?
   '<p class="small">Même clôture MASI pour toute la période ('+formatDate(last.session)+').</p>':'';
  host.innerHTML=(pending?'<p class="small">'+esc(pending)+'</p>':'')+period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
@@ -1907,7 +1920,7 @@ function renderMasiComparison(rows){
    'https://www.casablanca-bourse.com/sites/default/files/bulletins/'+point.session.slice(0,7)+'/fr/BCFR_'+point.session.replace(/-/g,'')+'.pdf':
    source?.value===point.close?source.source:null;
   const provenance=officialSource?' · <a href="'+esc(officialSource)+'" target="_blank" rel="noopener noreferrer">Source de la clôture</a>':'';
-  detail.innerHTML='<strong>'+formatDate(point.date)+'</strong> · PEA '+signed(point.pea-100)+' % · MASI '+signed(point.masi-100)+' % · Clôture MASI du '+formatDate(point.session)+' : '+fmt(point.close)+' points'+provenance;
+  detail.innerHTML='<strong>'+formatDate(point.date)+'</strong> · PEA '+signed(point.pea-100)+' % · MASI '+signed(point.masi-100)+' % · Clôture MASI du '+formatDate(point.session)+' : '+fmt(point.close)+' points'+(point.indicative?' · Valorisation indicative, cours du '+formatDate(point.quoteDateMin)+' au '+formatDate(point.quoteDateMax):'')+provenance;
  };
  picker.addEventListener('change',()=>select(Number(picker.value)));
  buttons.forEach((button,index)=>{
