@@ -427,7 +427,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="portfolio-group">
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioKpis" aria-expanded="false" onclick="togglePortfolioGroup(this)">Situation du portefeuille</button>
  <div class="dash-kpis portfolio-group-content" id="portfolioKpis">
- <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label">Total des avoirs</span><span class="kpi-icon">◈</span></div><div class="metric-value" id="dashHoldings">14 146,55 DH</div><div class="metric-sub" id="dashHoldingsTitles">Valeur des titres : 13 012,13 DH</div><div class="metric-sub" id="dashPortfolioUpdatedAt" aria-live="polite"></div><div class="metric-sub" id="dashPortfolioSyncStatus" role="status">Supabase : vérification en attente.</div><div class="metric-sub" id="dashHoldingsInvested">Montant investi : —</div><div class="metric-sub" id="dashHoldingsMeta">Espèces : 1 134,42 DH</div></div>
+ <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label">Total des avoirs</span><span class="kpi-icon">◈</span></div><div class="metric-value" id="dashHoldings">14 146,55 DH</div><div class="metric-sub" id="dashHoldingsTitles">Valeur des titres : 13 012,13 DH</div><div class="metric-sub" id="dashPortfolioUpdatedAt" aria-live="polite"></div><div class="metric-sub" id="dashSupabaseConnectionV365" role="status">Supabase : Vérification de la connexion…</div><div class="metric-sub" id="dashPortfolioSyncStatus" role="status">Portefeuille : vérification en attente.</div><div class="metric-sub" id="dashHoldingsInvested">Montant investi : —</div><div class="metric-sub" id="dashHoldingsMeta">Espèces : 1 134,42 DH</div></div>
  <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label">Plus ou moins-value latente</span><span class="kpi-icon">↘</span></div><div class="metric-value negative" id="dashProfit">−408,84 DH</div></div>
  <div class="card dash-kpi">
   <div class="metric-label">Résultat global estimé</div>
@@ -6100,7 +6100,7 @@ gdAutoMsg(gdAuto.checked?'Reconnectez Google Drive.':'Synchronisation automatiqu
 // Legacy direct Google Drive synchronization disabled; existing backups retained.
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 (()=>{const el=id=>document.getElementById(id),msg=t=>el('sbAuthStatus').textContent=t;let client,recovering=false;
-try{client=window.supabase.createClient('https://hjjigjujfaqjhqwmiqxl.supabase.co','sb_publishable_78s5mXp3xmC5HhIWVC2KzQ_K9EfZg4z',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){msg('Connexion indisponible.');return;}
+try{client=window.supabase.createClient('https://hjjigjujfaqjhqwmiqxl.supabase.co','sb_publishable_78s5mXp3xmC5HhIWVC2KzQ_K9EfZg4z',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){msg('Connexion indisponible.');const host=el('dashSupabaseConnectionV365');if(host)host.textContent='Supabase : Connexion indisponible';return;}
 const show=(session)=>{el('sbAdvanced').hidden=!session||recovering;if(!session||recovering)el('sbAdvanced').open=false;el('sbLogin').hidden=!!session||recovering;el('sbRecovery').hidden=!recovering;el('sbLogout').hidden=!session||recovering;el('sbDriveTest').hidden=!session||recovering;el('sbDriveLatest').hidden=!session||recovering;el('sbDriveRestore').hidden=!session||recovering;el('sbDriveSave').hidden=!session||recovering;if(!session)el('sbDriveTestStatus').textContent='';};
 client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovering=true;show(session);msg('Choisissez votre nouveau mot de passe.');el('sbAuthPanel').scrollIntoView();if(typeof go==='function')go('parametres');return;}show(session);if(!recovering)msg(session?'Connecté à Supabase.':'Non connecté.');});
 el('sbLogin').onsubmit=async e=>{e.preventDefault();try{const {error}=await client.auth.signInWithPassword({email:el('sbEmail').value.trim(),password:el('sbPassword').value});el('sbPassword').value='';if(error)msg(error.message);}catch(e){msg('Connexion impossible.');}};
@@ -6125,7 +6125,13 @@ el('sbAuthPanel').insertBefore(autoLabel,el('sbAdvanced'));el('sbAuthPanel').ins
 let autoBusy=false;
 const valid=x=>x&&['positions','operations','dividends','snapshots'].every(k=>Array.isArray(x[k]));
 const mark=(id,hash)=>localStorage.setItem(baseKey,JSON.stringify({id,hash}));
-const note=t=>{autoStatus.textContent=t;const dashboard=el('dashPortfolioSyncStatus');if(dashboard)dashboard.textContent='Supabase : '+t;};
+const note=t=>{autoStatus.textContent=t;const dashboard=el('dashPortfolioSyncStatus');if(dashboard)dashboard.textContent='Portefeuille : '+t;};
+function setConnectionV365(kind){
+ const host=el('dashSupabaseConnectionV365');if(!host)return;
+ const labels={checking:'Vérification de la connexion…',connected:'Connecté',disconnected:'Non connecté',offline:'Connexion indisponible',session:'Session à vérifier'};
+ host.textContent='Supabase : '+(labels[kind]||labels.checking);
+ host.style.color=kind==='connected'?'#55e0bd':kind==='disconnected'||kind==='offline'?'#ff9999':'#e6bd73';
+}
 const centralStamp=d=>Number.isFinite(Date.parse(d))?new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'medium'}).format(new Date(d)):'date indisponible';
 function confirmCentralVersion(file){
  centralPortfolioUpdatedAt=Number.isFinite(Date.parse(file?.createdTime))?file.createdTime:null;
@@ -6199,8 +6205,13 @@ async function sbAutoTick(){
  if(document.getElementById('gdAuto')?.checked){note('Désactivez la synchronisation Google Drive directe.');return;}
  autoBusy=true;
  try{
- const {data:{session}}=await client.auth.getSession();
- if(!session?.access_token){note('Connexion Supabase requise.');return;}
+ const {data:{session},error:sessionError}=await client.auth.getSession();
+ if(sessionError){setConnectionV365('session');note('Session à vérifier.');return;}
+ if(!session?.access_token){setConnectionV365('disconnected');note('Connexion Supabase requise.');return;}
+ setConnectionV365('session');
+ const {data:identity,error:identityError}=await client.auth.getUser(session.access_token);
+ if(identityError||identity?.user?.id!==session.user.id){setConnectionV365('session');note('Session non vérifiée.');return;}
+ setConnectionV365('connected');
  const raw=localStorage.getItem(KEY),before=JSON.stringify(state),snapshot=JSON.parse(before);
  if(!valid(snapshot)||!raw||await gdHash(loadState(raw))!==await gdHash(snapshot)){note('Données locales en cours de modification.');return;}
  const hash=await gdHash(snapshot);
@@ -6276,7 +6287,7 @@ async function sbAutoTick(){
  portfolioFirstReadV3=false;
  note('Conflit V3.2 · aucune donnée écrasée · écarts : '+(differences.slice(0,12).join(' ; ')||'non identifiés')+(differences.length>12?' ; +'+(differences.length-12)+' champs':''));
 
- }catch(e){note('Synchronisation en attente : '+e.message);}finally{autoBusy=false;}
+ }catch(e){setConnectionV365('offline');note('Synchronisation en attente : '+e.message);}finally{autoBusy=false;}
 }
 auto.onchange=()=>{localStorage.setItem(autoKey,auto.checked?'1':'0');if(auto.checked){sbAutoTick();}else note('Synchronisation automatique désactivée.');};
 // MARKET_SYNC_A6: authenticated market read, independent of account backup.
@@ -6538,7 +6549,7 @@ document.addEventListener('visibilitychange',resumePortfolioSync);
 window.addEventListener('pageshow',resumePortfolioSync);
 window.addEventListener('online',resumePortfolioSync);
 window.addEventListener('focus',resumePortfolioSync);
-client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='INITIAL_SESSION')setTimeout(resumePortfolioSync,0);if(event==='SIGNED_OUT'){portfolioFirstReadV3=false;centralPortfolioHashConfirmed=false;centralPortfolioUpdatedAt=null;note('Connexion Supabase requise.');}});
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')setTimeout(resumePortfolioSync,0);if(event==='SIGNED_OUT'){portfolioFirstReadV3=false;centralPortfolioHashConfirmed=false;centralPortfolioUpdatedAt=null;setConnectionV365('disconnected');note('Connexion Supabase requise.');}});
 el('sbLogout').onclick=async()=>{const {error}=await client.auth.signOut();if(error)msg(error.message);};
 })();
 </script></body></html>
