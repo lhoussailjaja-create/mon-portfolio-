@@ -572,7 +572,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <p class="small" id="peaStockQuoteSummary" aria-live="polite"></p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Détail des cours par action">
 <table style="min-width:560px" aria-label="Actualisation des actions du PEA">
-<thead><tr><th scope="col">Action</th><th scope="col">Clôture précédente</th><th scope="col">Cours actuel</th><th scope="col">Date du cours actuel</th><th scope="col">Statut</th></tr></thead>
+<thead><tr><th scope="col">Action</th><th scope="col">Cours précédent disponible</th><th scope="col">Cours actuel</th><th scope="col">Date du cours actuel</th><th scope="col">Statut</th></tr></thead>
 <tbody id="peaStockQuoteRows"></tbody></table>
 </div></div>
 </details>
@@ -5569,6 +5569,25 @@ function renderOutsidePeaQuotes(plan){
  status.textContent=plan?rows.rows.length+' action(s) synchronisée(s) hors PEA.':'Cours hors PEA indisponibles pour cette vérification.';
  panel.querySelector('.tablewrap').hidden=!rows.rows.length;
 }
+function previousAvailablePeaQuote(name,date){
+ if(!date)return null;
+ const official=previousPublishedStockClose(name,date);
+ const key=positionResultKey(name),observed=new Map();
+ function add(day,value){
+  if(!validMasiDate(day)||day>=date||!Number.isFinite(value)||value<=0)return;
+  if(!observed.has(day))observed.set(day,new Set());
+  observed.get(day).add(value);
+ }
+ for(const change of analysisPriceHistory()){
+  if(positionResultKey(change.name)!==key)continue;
+  if(change.quote?.update_mode==='supabase_observed')add(change.quote.quote_date,change.quote.price_mad);
+  const before=change.before;
+  if(before?.marketUpdateMode==='supabase_observed')add(before.marketQuoteDate,before.price);
+ }
+ const day=[...observed.keys()].filter(d=>observed.get(d).size===1).sort().at(-1);
+ if(day&&(!official||day>official.date))return {date:day,price:[...observed.get(day)][0],label:'Wafa indicatif'};
+ return official?{...official,label:'Officiel'}:null;
+}
 function renderPeaStockQuoteDetails(plan){
  const changes=new Map(plan?.changes.map(change=>[change.id,change.before]));
  const rows=document.getElementById('peaStockQuoteRows');
@@ -5591,8 +5610,8 @@ function renderPeaStockQuoteDetails(plan){
   name.scope='row';
   name.innerHTML='<span class="pea-stock-company">'+positionCompanyLogo(position.name)+'<span>'+esc(position.name)+'</span></span>';
   row.append(name);
-  const priorClose=previousPublishedStockClose(position.name,date);
-  const values=[priorClose?price(priorClose.price)+' · '+formatPositionDate(priorClose.date):'—',price(position.price),
+  const priorClose=previousAvailablePeaQuote(position.name,date);
+  const values=[priorClose?price(priorClose.price)+' · '+formatPositionDate(priorClose.date)+' · '+priorClose.label:'—',price(position.price),
    date?formatPositionDate(date):'—',labels[status]];
   for(const value of values)row.insertCell().textContent=value;
  }
