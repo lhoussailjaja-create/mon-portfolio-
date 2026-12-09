@@ -297,6 +297,20 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 #peaFundQuoteDetails th,#peaFundQuoteDetails td{padding:8px;vertical-align:top}
 #peaFundQuoteDetails th:first-child{position:sticky;left:0;white-space:normal;width:112px;background:var(--panel2);text-align:left}
 #peaFundQuoteDetails small{display:block;color:var(--muted);font-weight:400}
+/* OPCVM mobile: same data, stacked rows without horizontal scrolling. */
+@media(max-width:600px){
+ #peaFundQuoteDetails .tablewrap{overflow:visible;min-width:0;max-width:100%;border:0}
+ #peaFundQuoteDetails table,#peaFundQuoteDetails tbody{display:block;width:100%;min-width:0;max-width:100%}
+ #peaFundQuoteDetails thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #peaFundQuoteDetails tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0 0 10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+ #peaFundQuoteDetails tbody th:first-child{grid-column:1/-1;position:static;width:auto;min-width:0;max-width:none;text-align:left;white-space:normal;overflow-wrap:anywhere;background:var(--panel2);box-shadow:none;font-size:13px}
+ #peaFundQuoteDetails tbody td{min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:13px;line-height:1.45}
+ #peaFundQuoteDetails tbody td:nth-child(2)::before{content:"VL en portefeuille";display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+ #peaFundQuoteDetails tbody td:nth-child(3)::before{content:"Dernière VL publiée";display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+ #peaFundQuoteDetails tbody td:last-child{grid-column:1/-1;border-top:1px solid var(--line);border-bottom:0;font-size:12px}
+ #peaFundQuoteDetails small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+}
+
 </style><style id="css119">
 #analysisDiagnostic .d119-card{margin:14px 0;padding:12px;border:1px solid #35636b;border-radius:14px}
 #analysisDiagnostic .d119-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:10px}
