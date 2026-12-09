@@ -314,6 +314,9 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 
 #peaStockQuoteRows .pea-stock-company{display:inline-flex;align-items:center;gap:8px;text-align:left;white-space:normal}
 #peaStockQuoteRows .pea-stock-company img{width:28px;height:28px;object-fit:contain;flex-shrink:0}
+
+/* Positions: keep the value column visible during horizontal scrolling. */
+@media screen{#positionsRegister .tablewrap>table>thead>tr>th:first-child,#positionsRegister .tablewrap>table>tbody>tr>td:first-child{position:sticky;left:0;z-index:2;background:#172b3b;box-shadow:2px 0 4px #0005}#positionsRegister .tablewrap>table>thead>tr>th:first-child{z-index:3;background:#25465d}}
 </style><style id="css119">
 #analysisDiagnostic .d119-card{margin:14px 0;padding:12px;border:1px solid #35636b;border-radius:14px}
 #analysisDiagnostic .d119-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:10px}
@@ -4719,11 +4722,11 @@ function renderPositionResults(results=positionResults()){
   }).join(''):'';
   const status=includeSold&&row.qty>0&&row.sale?' <small class="tag">Vente au journal</small>':!row.qty&&row.sale?' <small class="tag">'+(row.appliedSale?'Vendu':'Vente au journal')+'</small>':'';
   const realized=row.sale?row.realized:null;
-  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)">${row.type==="Action"?positionCompanyLogo(row.name):""}<span class="position-company-name">${esc(row.name)}</span>${positionSparkline(row,first)}</button>${status}${saleDetails}</td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
+  return `<tr><td><button type="button" class="position-detail-link" data-key="${esc(positionResultKey(row.name))}" onclick="openPositionDetail(this.dataset.key)">${row.type==="Action"?positionCompanyLogo(row.name):""}<span class="position-company-name">${esc(row.name)}</span>${positionSparkline(row,first)}</button></td><td>${esc(row.type||first?.type||inferPdfType(row.name)||'—')}</td><td>${fmt(row.qty,3)}</td>
    <td>${formatPurchaseValue(held.length?row.quote:first?.price)}</td><td>${formatPurchaseValue(row.value)}</td><td>${formatPurchaseValue(prmp)}</td>
    <td>${formatPurchaseValue(row.qty?row.purchaseValue:null)}</td><td>${formatPurchaseValue(row.qty?row.cost:null)}</td>
    <td class="${tone(row.latent)}">${signed(row.qty?row.latent:null)}${Number.isFinite(perf)?'<br><small>'+fmt(perf)+' %</small>':''}</td>
-   <td>${Number.isFinite(weight)?fmt(weight)+' %':'—'}</td><td class="${tone(realized)}">${signed(realized)}</td>
+   <td>${Number.isFinite(weight)?fmt(weight)+' %':'—'}</td><td class="${tone(realized)}">${signed(realized)}${status?'<br>'+status:''}${saleDetails}</td>
    <td>${formatPurchaseValue(row.dividends)}</td>${positionTotalResultCell(row)}</tr>`;
  }).join('')||'<tr><td colspan="13" class="empty">Aucun titre à afficher.</td></tr>';
 }
