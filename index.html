@@ -2807,15 +2807,15 @@ function renderDailyPerformance(){
  if(!el)return;
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const v=dailySnapshotVariation(state.snapshots,today);
- label.textContent=v&&!v.daily?'Dernière variation disponible':'Performance du jour';
+ label.textContent=v&&(!v.daily||v.latest.valuationKind==='indicative')?'Dernière variation disponible':'Performance du jour';
  el.classList.toggle('positive',!!v&&v.delta>0);el.classList.toggle('negative',!!v&&v.delta<0);el.classList.toggle('neutral',!v||v.delta===0);
  const pending=pendingDepositLabel();
  flowDetail.textContent=pending;
  if(!v){el.textContent='—';if(meta)meta.textContent='Deux valorisations datées sont nécessaires';return;}
  const sign=v.delta>0?'+':v.delta<0?'−':'';
  el.textContent=sign+fmt(Math.abs(v.delta))+' DH ('+sign+fmt(Math.abs(v.percent))+' %)';
- if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute';
- flowDetail.textContent=[snapshotFlowDetails(v),pending].filter(Boolean).join(' · ');
+ if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute'+(v.latest.valuationKind==='indicative'?' · Valorisation indicative (cours '+formatPositionDate(v.latest.quoteDateMin)+' au '+formatPositionDate(v.latest.quoteDateMax)+')':'');
+ flowDetail.textContent=[snapshotFlowDetails(v),pending,v.latest.valuationKind==='indicative'?'Espèces : relevé '+formatPositionDate(v.latest.cashSourceDate)+' · flux externes à vérifier':''].filter(Boolean).join(' · ');
  return v;
 }
 // Résultat des cessions du relevé fiscal PEA du 01/01 au 15/11/2026.
@@ -6410,7 +6410,32 @@ setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
 setTimeout(marketReadA6,0);
 
-const resumePortfolioSync=async()=>{if(document.hidden)return;await syncPortfolioV3();if(portfolioFirstReadV3){await marketReadA6();await syncPortfolioV3();}};
+function planIndicativeSnapshotV35(snapshot,metrics,day,marketDay){
+ if(!validMasiDate(day)||!validMasiDate(marketDay)||marketDay>day||(Date.parse(day)-Date.parse(marketDay))/86400000>4)return null;
+ if(snapshot.snapshots.some(row=>row.date>=day))return null;
+ if(!Number.isFinite(snapshot.wafaAccountSummary?.cash)||!validMasiDate(snapshot.wafaAccountSummary.sourceDate)||snapshot.wafaAccountSummary.sourceDate>day)return null;
+ if(snapshot.operations.some(row=>row.date>day||isPendingDeposit(row)))return null;
+ const held=snapshot.positions.filter(p=>Number(p.qty)>0);
+ if(!held.length||snapshot.positions.some(p=>p.qty==null||p.qty===''||!Number.isFinite(Number(p.qty))||Number(p.qty)<0))return null;
+ if(held.some(p=>!['Action','OPCVM'].includes(p.type)||p.price==null||!Number.isFinite(Number(p.price))||Number(p.price)<=0))return null;
+ const dates=held.map(p=>positionDateIso(p.marketQuoteDate)||positionDateIso(p.sourceDate));
+ if(dates.some(d=>!validMasiDate(d)||d>day||(Date.parse(day)-Date.parse(d))/86400000>10))return null;
+ if(held.some((p,i)=>p.type==='Action'&&dates[i]!==marketDay))return null;
+ if(!Number.isFinite(metrics.total)||metrics.total<=0||!Number.isFinite(metrics.cash)||!Number.isFinite(metrics.titles))return null;
+ const checkedTitles=held.reduce((sum,p)=>sum+Number(p.qty)*Number(p.price),0);
+ if(Math.abs(checkedTitles-metrics.titles)>0.10||Math.abs(metrics.titles+metrics.cash-metrics.total)>0.01)return null;
+ return {id:'auto-indicative-'+day,date:day,total:Math.round(metrics.total*100)/100,source:'Valorisation indicative automatique',valuationKind:'indicative',quoteDateMin:dates.slice().sort()[0],quoteDateMax:dates.slice().sort().at(-1),cashSourceDate:snapshot.wafaAccountSummary.sourceDate,journalSourceDate:snapshot.wafaJournalSyncDate||null};
+}
+function captureIndicativeSnapshotV35(){
+ if(!centralPortfolioHashConfirmed||!cloudMarketA6||!cloudMarketReadAtA6||Date.now()-cloudMarketReadAtA6>120000)return;
+ const day=tradeEntryToday(),row=planIndicativeSnapshotV35(state,portfolioMetrics(),day,cloudMarketA6.sessionDate);
+ if(!row)return;
+ const next={...state,snapshots:[...state.snapshots,row]};
+ localStorage.setItem(KEY,JSON.stringify(next));Object.assign(state,next);
+ centralPortfolioHashConfirmed=false;render();
+}
+let resumeBusyV35=false;
+const resumePortfolioSync=async()=>{if(document.hidden||resumeBusyV35)return;resumeBusyV35=true;try{await syncPortfolioV3();if(portfolioFirstReadV3){await marketReadA6();await syncPortfolioV3();if(centralPortfolioHashConfirmed){captureIndicativeSnapshotV35();await syncPortfolioV3();}}}finally{resumeBusyV35=false;}};
 setTimeout(resumePortfolioSync,0);
 setInterval(resumePortfolioSync,30000);
 setInterval(resumePortfolioSync,60*60*1000);
