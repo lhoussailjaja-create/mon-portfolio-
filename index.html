@@ -6090,6 +6090,60 @@ function receiveWafaOpcvmLink(){
 }
 window.addEventListener('hashchange',receiveWafaOpcvmLink);
 if(location.hash.startsWith('#wafa-opcvm='))setTimeout(receiveWafaOpcvmLink,0);
+
+let wafaActionsBusy=false;
+async function receiveWafaActionsLink(){
+ const prefix='#wafa-actions=';
+ if(!location.hash.startsWith(prefix)||wafaActionsBusy)return;
+ wafaActionsBusy=true;
+ const status=el('peaQuoteStatus');
+ try{
+  const encoded=decodeURIComponent(location.hash.slice(prefix.length)).replace(/\s/g,'');
+  history.replaceState(history.state,'',location.pathname+location.search);
+  if(encoded.length>40000||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error('Encodage invalide.');
+  const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))));
+  const t=Date.parse(d.captured_at);
+  if(d.schema!=='wafa-actions-v1'||d.source!=='Wafabourse Actions'||d.currency!=='MAD'||!Number.isFinite(t)||Math.abs(Date.now()-t)>1800000||!Array.isArray(d.quotes)||d.quotes.length<1||d.quotes.length>200||d.count!==d.quotes.length)throw Error('Capture invalide ou expirée.');
+  const reference=await readPublishedMarketFile('opportunites-marche.json');
+  const day=reference.date,today=tradeEntryToday();
+  if(!validMasiDate(day)||day>today||(Date.parse(today)-Date.parse(day))/86400000>10||!Array.isArray(reference.rows)||(d.session_date!=null&&d.session_date!==day))throw Error('Date de séance non corroborée.');
+  const extras={EQD:['CREDIT EQDOM'],LHM:['LAFARGEHOLCIM MAROC'],DRI:['DARI COUSPATE'],DYT:['DISTY TECHNOLOGIES'],TMA:['TOTALENERGIES'],SOT:['SOTHEMA'],LBV:['LABELVIE'],SAH:['SANLAM'],ZDJ:['ZELLIDJA S A']};
+  const byKey=new Map();
+  for(const row of reference.rows){
+   if(!/^[A-Z0-9]{1,12}$/.test(row.symbol))continue;
+   for(const k of new Set([row.symbol,row.name,...(marketTickerAliases[row.symbol]||[]),...(marketPositionNames[row.symbol]||[]),...(extras[row.symbol]||[])].filter(Boolean).map(closingStockKey))){
+    if(byKey.has(k)&&byKey.get(k)?.symbol!==row.symbol)byKey.set(k,null);else if(!byKey.has(k))byKey.set(k,row);
+   }
+  }
+  const seen=new Set(),symbols=new Set(),quotes=[],excluded=[];
+  for(const q of d.quotes){
+   if(!q||typeof q.name!=='string'||!q.name.trim()||q.name.length>150||typeof q.price!=='number'||!Number.isFinite(q.price)||q.price<=0)throw Error('Cours invalide.');
+   const key=closingStockKey(q.name);
+   if(seen.has(key))throw Error('Nom répété : '+q.name);
+   seen.add(key);
+   const row=byKey.get(key);
+   if(!row||!Number.isFinite(row.price)||Math.abs(row.price-q.price)>=0.005){excluded.push(q.name);continue;}
+   if(symbols.has(row.symbol))throw Error('Symbole répété : '+row.symbol);
+   symbols.add(row.symbol);quotes.push({symbol:row.symbol,price:q.price});
+  }
+  if(!quotes.length)throw Error('Aucun cours concordant avec le fichier de marché daté.');
+  go('positions');
+  status.textContent=quotes.length+' cours concordants avec le fichier du '+day+' ; '+excluded.length+' écartés.';
+  if(!window.confirm('Confirmez que Wafabourse affichait la séance clôturée du '+day+' (date non fournie par le raccourci).\n'+quotes.length+' cours concordants sur '+d.count+'.\n'+(excluded.length?'Non importés : '+excluded.join(', ')+'\n':'')+'Enregistrer ces cours indicatifs ?'))return;
+  const {data:{session}}=await client.auth.getSession();
+  if(!session?.access_token)throw Error('Connexion Supabase requise.');
+  const {data,error}=await client.functions.invoke('market-sync',{body:{action:'import',market:{source:'Wafabourse marché',quoteType:'closed_session_observed',sessionDate:day,capturedAt:d.captured_at,quotes}},headers:{Authorization:'Bearer '+session.access_token}});
+  if(error||data?.success!==true)throw Error('Import Supabase refusé.');
+  const check=await client.functions.invoke('market-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});
+  if(check.error||check.data?.sessionDate!==day||!quotes.every(q=>check.data.quotes?.some(x=>x.symbol===q.symbol&&x.source==='Wafabourse marché'&&Math.abs(x.price-q.price)<0.005)))throw Error('Import non confirmé intégralement : vérifier la séance ou les divergences.');
+  await marketReadA6();
+  status.textContent=data.inserted+' cours enregistrés, '+data.duplicates+' déjà présents, '+excluded.length+' écartés. Séance '+day+' · Valorisation indicative.';
+  window.alert(status.textContent);
+ }catch(e){status.textContent='Import actions suspendu : '+e.message;window.alert(status.textContent);}
+ finally{wafaActionsBusy=false;}
+}
+window.addEventListener('hashchange',receiveWafaActionsLink);
+if(location.hash.startsWith('#wafa-actions='))setTimeout(receiveWafaActionsLink,0);
 window.refreshCloudMarketA12=marketReadA6;
 window.planCloudReportA13=()=>planCloudValuationA13(cloudMarketA6.quotes,cloudMarketA6.sessionDate);
 function planCloudValuationA13(quotes,day){
