@@ -6133,7 +6133,7 @@ async function receiveWafaActionsLink(raw){
   const reference=await readPublishedMarketFile('opportunites-marche.json');
   const day=reference.date,today=tradeEntryToday();
   if(!validMasiDate(day)||day>today||(Date.parse(today)-Date.parse(day))/86400000>10||!Array.isArray(reference.rows)||(d.session_date!=null&&d.session_date!==day))throw Error('Date de séance non corroborée.');
-  const extras={EQD:['CREDIT EQDOM'],LHM:['LAFARGEHOLCIM MAROC'],DRI:['DARI COUSPATE'],DYT:['DISTY TECHNOLOGIES'],TMA:['TOTALENERGIES'],SOT:['SOTHEMA'],LBV:['LABELVIE'],SAH:['SANLAM'],ZDJ:['ZELLIDJA S A']};
+  const extras={EQD:['CREDIT EQDOM'],LHM:['LAFARGEHOLCIM MAROC'],DRI:['DARI COUSPATE'],DYT:['DISTY TECHNOLOGIES','DISTY TECH.'],TMA:['TOTALENERGIES'],GTM:['SGTM S.A'],SOT:['SOTHEMA','SOTHEMA VN10'],STR:['STROC IND.'],SNA:['STOCKVIS NORD AFRI','STOKVIS NORD AFRI'],LBV:['LABELVIE'],SAH:['SANLAM'],ZDJ:['ZELLIDJA S A']};
   const byKey=new Map();
   for(const row of reference.rows){
    if(!/^[A-Z0-9]{1,12}$/.test(row.symbol))continue;
@@ -6148,7 +6148,7 @@ async function receiveWafaActionsLink(raw){
    if(seen.has(key))throw Error('Nom répété : '+q.name);
    seen.add(key);
    const row=byKey.get(key);
-   if(!row||!Number.isFinite(row.price)||Math.abs(row.price-q.price)>=0.005){excluded.push(q.name);continue;}
+   if(!row||!Number.isFinite(row.price)||Math.abs(row.price-q.price)>=0.005){excluded.push(q.name+' ('+(!row?'identité non résolue':!Number.isFinite(row.price)?'référence indisponible':'écart de prix : Wafa '+q.price+' / référence '+row.price)+')');continue;}
    if(symbols.has(row.symbol))throw Error('Symbole répété : '+row.symbol);
    symbols.add(row.symbol);quotes.push({symbol:row.symbol,price:q.price});
   }
