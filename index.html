@@ -2510,7 +2510,7 @@ async function refreshHoldingsTicker(button){
 }
 // MARKET_SYNC_A13: observed market prices feed indicative portfolio valuation, not certified financial ratios.
 let cloudMarketA6=null;
-let cloudMarketStatusA6='Connexion Supabase requise.';
+let cloudMarketStatusA6='Vérification de la session en attente.';
 let cloudMarketReadAtA6=null;
 function renderHoldingsTicker(){
  const host=document.getElementById('holdingsTicker');
@@ -5775,9 +5775,20 @@ function heldActionQuoteStatusV33(positions){
  }
  return [...groups].map(([label,n])=>n+' action(s) · '+label).join(' ; ');
 }
+let peaOfficialStatusV34=null;
+let peaVerificationTimeV34=null;
+function renderPeaLiveStatusV34(){
+ const status=document.getElementById('peaQuoteStatus');
+ if(!status||peaOfficialStatusV34===null)return;
+ const used=heldActionQuoteStatusV33(state.positions);
+ status.textContent=(used?'Cours effectivement utilisés : '+used+'. ':'Aucun cours action détenue disponible. ')+
+ 'Supabase : '+cloudMarketStatusA6+' Archive officielle : '+peaOfficialStatusV34+
+ (peaVerificationTimeV34?' Vérification le '+peaVerificationTimeV34+'.':'');
+}
 async function refreshPeaQuotes(file,automatic=false){
  const status=document.getElementById('peaQuoteStatus'),button=document.getElementById('peaQuoteRefresh');const choose=document.getElementById('peaQuoteChoose');
  if(button.disabled)return;
+ peaOfficialStatusV34=null;peaVerificationTimeV34=null;
  button.disabled=choose.disabled=true;status.textContent=automatic?'Actualisation automatique en cours…':'Lecture et validation des cours…';
  let reportPlan;
  const report=plan=>{reportPlan=plan;};
@@ -5791,8 +5802,8 @@ async function refreshPeaQuotes(file,automatic=false){
     await window.refreshCloudMarketA12();
     if(cloudMarketA6)reportPlan=planCloudReportA13();
    }
-   const used=heldActionQuoteStatusV33(state.positions);
-   status.textContent=(used?'Cours effectivement utilisés : '+used+'. ':'Aucun cours action détenue disponible. ')+(window.refreshCloudMarketA12?'Supabase : '+cloudMarketStatusA6+' ':'')+'Archive officielle : '+officialStatus;
+   peaOfficialStatusV34=officialStatus;
+   renderPeaLiveStatusV34();
   }
  }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
@@ -5802,7 +5813,8 @@ async function refreshPeaQuotes(file,automatic=false){
    await loadPublishedFundValues(automatic);
   }
   finally{
-   status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';
+   if(peaOfficialStatusV34!==null){peaVerificationTimeV34=peaQuoteActionTime();renderPeaLiveStatusV34();}
+   else status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';
    button.disabled=choose.disabled=false;
    document.getElementById('peaQuoteFile').value='';
   }
@@ -6178,7 +6190,12 @@ let marketReadPromiseA12=null;
 let marketAuthEpochA6=0;
 function marketReadA6(){
  if(marketReadPromiseA12)return marketReadPromiseA12;
- if(document.hidden||!portfolioFirstReadV3)return Promise.resolve();
+ if(document.hidden)return Promise.resolve();
+ if(!portfolioFirstReadV3){
+  cloudMarketStatusA6='Lecture marché en attente de la vérification du portefeuille.';
+  renderPeaLiveStatusV34();
+  return Promise.resolve();
+ }
  marketReadPromiseA12=marketReadInternalA12().finally(()=>{marketReadPromiseA12=null;});
  return marketReadPromiseA12;
 }
@@ -6386,9 +6403,9 @@ async function marketReadInternalA12(){
   renderPeaStockQuoteDetails(plan);renderOutsidePeaQuotes(plan);
   cloudMarketStatusA6=quotes.length+' cours Supabase/Wafa · '+formatPositionDate(day)+' · '+result+' Valorisation indicative, non certifiée.';
  }catch(e){if(epoch===marketAuthEpochA6)cloudMarketStatusA6='Lecture indisponible · derniers cours conservés si présents.';}
- finally{marketReadBusyA6=false;renderHoldingsTicker();}
+ finally{marketReadBusyA6=false;renderHoldingsTicker();if(epoch===marketAuthEpochA6)renderPeaLiveStatusV34();}
 }
-client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpochA6++;outsideCloudPrevious.clear();outsideCloudPreviousDate=null;cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();}else setTimeout(marketReadA6,0);});
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpochA6++;outsideCloudPrevious.clear();outsideCloudPreviousDate=null;cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();renderPeaLiveStatusV34();}else setTimeout(marketReadA6,0);});
 setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
 setTimeout(marketReadA6,0);
