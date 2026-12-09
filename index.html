@@ -6257,7 +6257,7 @@ async function marketReadInternalA12(){
   const {data:{session}}=await client.auth.getSession();
   if(epoch!==marketAuthEpochA6)return;
   if(!session?.access_token){cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';return;}
-  const {data,error}=await client.functions.invoke('market-sync',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});
+  const {data,error}=await client.functions.invoke('market-sync-test',{body:{action:'latest'},headers:{Authorization:'Bearer '+session.access_token}});
   if(epoch!==marketAuthEpochA6)return;
   if(error||data?.success!==true||!Array.isArray(data.quotes))throw Error('Lecture indisponible');
   if(!data.quotes.length){cloudMarketStatusA6='Aucun nouveau cours disponible · derniers cours conservés si présents.';return;}
