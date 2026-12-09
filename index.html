@@ -311,6 +311,9 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  #peaFundQuoteDetails small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
 }
 
+
+#peaStockQuoteRows .pea-stock-company{display:inline-flex;align-items:center;gap:8px;text-align:left;white-space:normal}
+#peaStockQuoteRows .pea-stock-company img{width:28px;height:28px;object-fit:contain;flex-shrink:0}
 </style><style id="css119">
 #analysisDiagnostic .d119-card{margin:14px 0;padding:12px;border:1px solid #35636b;border-radius:14px}
 #analysisDiagnostic .d119-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:10px}
@@ -5586,7 +5589,7 @@ function renderPeaStockQuoteDetails(plan){
   const row=rows.insertRow();
   const name=document.createElement('th');
   name.scope='row';
-  name.textContent=position.name;
+  name.innerHTML='<span class="pea-stock-company">'+positionCompanyLogo(position.name)+'<span>'+esc(position.name)+'</span></span>';
   row.append(name);
   const priorClose=previousPublishedStockClose(position.name,date);
   const values=[priorClose?price(priorClose.price)+' · '+formatPositionDate(priorClose.date):'—',price(position.price),
