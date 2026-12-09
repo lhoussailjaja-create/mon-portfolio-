@@ -6171,6 +6171,28 @@ function portfolioDiffPathsV32(local,remote){
  walk(local,remote,'');
  return [...paths].map(([path,count])=>path+(count>1?' ×'+count:''));
 }
+async function canAdoptCentralV364(local,remote){
+ const fields=['price','importedValue','sourcePl','sourcePerf','sourceWeight','marketQuoteDate','marketQuoteSource','marketUpdateMode','marketUpdatedAt'];
+ const strip=p=>Object.fromEntries(Object.entries(p).filter(([k])=>!fields.includes(k)));
+ if(local.positions.length!==remote.positions.length)return false;
+ const byId=new Map(remote.positions.map(p=>[p.id,p]));
+ if(byId.size!==remote.positions.length||new Set(local.positions.map(p=>p.id)).size!==local.positions.length)return false;
+ for(const p of local.positions){
+  const q=byId.get(p.id);
+  if(!p.id||!q||await gdHash(strip(p))!==await gdHash(strip(q)))return false;
+  const a=positionDateIso(p.marketQuoteDate)||positionDateIso(p.sourceDate),b=positionDateIso(q.marketQuoteDate)||positionDateIso(q.sourceDate);
+  if(await gdHash(p)!==await gdHash(q)){
+   if(!validMasiDate(a)||!validMasiDate(b)||b<a)return false;
+   if(b===a&&Number(p.price)!==Number(q.price))return false;
+  }
+ }
+ const core=x=>Object.fromEntries(Object.entries(x).filter(([k])=>!['positions','snapshots','portfolioUpdatedAt'].includes(k)));
+ if(await gdHash(core(local))!==await gdHash(core(remote)))return false;
+ const days=new Map(remote.snapshots.map(p=>[p.date,p]));
+ if(days.size!==remote.snapshots.length||new Set(local.snapshots.map(p=>p.date)).size!==local.snapshots.length)return false;
+ for(const row of local.snapshots){if(!days.has(row.date)||await gdHash(row)!==await gdHash(days.get(row.date)))return false;}
+ return true;
+}
 async function sbAutoTick(){
  if(autoBusy||document.hidden)return;
  if(['sbDriveSave','sbDriveRestore','sbDriveLatest','sbDriveTest'].some(k=>el(k).disabled))return;
@@ -6220,7 +6242,18 @@ async function sbAutoTick(){
   localStorage.setItem(KEY,JSON.stringify(normalizedRemote));mark(check.file.id,rh);
   location.reload();return;
  }
- if(!base){note('Versions différentes : utilisez Récupérer le portefeuille Supabase. Aucune donnée écrasée.');return;}
+ if(!base){
+  if(await canAdoptCentralV364(snapshot,normalizedRemote)&&unchanged()){
+   const check=await invoke({action:'latest'});
+   if(check.file?.id!==remote.file.id||!valid(check.data)||await gdHash(loadState(JSON.stringify(check.data)))!==rh||!unchanged())return;
+   localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),raw);
+   localStorage.setItem(KEY,JSON.stringify(normalizedRemote));mark(check.file.id,rh);
+   location.reload();return;
+  }
+  portfolioFirstReadV3=false;
+  const differences=portfolioDiffPathsV32(portfolioSyncComparableV31(snapshot),portfolioSyncComparableV31(normalizedRemote));
+  note('V3.6.4 · versions différentes · données locales protégées · écarts : '+differences.slice(0,12).join(' ; '));return;
+ }
  if(hash===base.hash&&rh!==base.hash){
  const check=await invoke({action:'latest'});
  if(check.file?.id!==remote.file.id||!valid(check.data)||await gdHash(loadState(JSON.stringify(check.data)))!==rh||!unchanged())return;
