@@ -580,7 +580,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details>
 <details class="card" id="outsidePeaQuotes">
 <summary class="btn" id="outsidePeaTitle">Cours hors PEA</summary>
-<p class="small" id="outsidePeaStatus">En attente des cours synchronisés.</p>
+<p class="small" id="outsidePeaStatus">En attente des cours synchronisés.</p><input type="search" id="outsidePeaSearch" placeholder="Rechercher une action…" aria-label="Rechercher une action hors PEA" oninput="filterOutsidePeaQuotes()" style="width:100%;box-sizing:border-box;margin:8px 0"><p class="small" id="outsidePeaSearchStatus" aria-live="polite" hidden></p>
 <div hidden class="tablewrap" tabindex="0" role="region" aria-label="Cours des actions hors PEA">
 <table style="min-width:540px"><thead><tr><th scope="col">Action</th><th scope="col">Date précédente</th><th scope="col">Clôture précédente</th><th scope="col">Date actuelle</th><th scope="col">Cours actuel</th></tr></thead><tbody id="outsidePeaRows"></tbody></table>
 </div></details>
@@ -5551,6 +5551,13 @@ function previousPublishedStockClose(name,date){
   .filter(session=>session<date&&Number.isFinite(publishedStockCloses[session][key])).sort().at(-1);
  return previousDate?{date:previousDate,price:publishedStockCloses[previousDate][key]}:null;
 }
+function filterOutsidePeaQuotes(){
+ const input=document.getElementById('outsidePeaSearch'),status=document.getElementById('outsidePeaSearchStatus');
+ const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const query=norm(input.value),rows=[...document.getElementById('outsidePeaRows').rows];let count=0;
+ for(const row of rows){const match=!query||norm(row.dataset.search).includes(query);row.hidden=!match;row.style.display=match?'':'none';if(match)count++;}
+ status.hidden=!query;status.textContent=count?count+' action(s) trouvée(s).':'Aucune action trouvée.';
+}
 function renderOutsidePeaQuotes(plan){
  const panel=document.getElementById('outsidePeaQuotes');
  const rows=document.getElementById('outsidePeaRows');
@@ -5561,8 +5568,11 @@ function renderOutsidePeaQuotes(plan){
   if(held.has(name))continue;
   const previous=previousPublishedStockClose(name,quote.quote_date);
   const row=rows.insertRow();
+  const market=(marketScan?.rows||[]).find(x=>x.symbol===quote.symbol||[x.name,x.symbol,...(marketTickerAliases[x.symbol]||[])].some(n=>closingStockKey(n)===closingStockKey(name)));
+  const symbol=quote.symbol||market?.symbol||'';
+  row.dataset.search=[name,symbol,...(marketTickerAliases[symbol]||[]),...(marketPositionNames[symbol]||[])].join(' ');
   const company=row.insertCell();
-  company.innerHTML='<span class="pea-stock-company">'+positionCompanyLogo(name,quote.symbol)+'<span>'+esc(name)+'</span></span>';
+  company.innerHTML='<span class="pea-stock-company">'+positionCompanyLogo(name,symbol)+'<span>'+esc(name)+'</span></span>';
   const values=[previous?formatPositionDate(previous.date):'—',previous?fmt(previous.price)+' DH':'—',
    formatPositionDate(quote.quote_date),fmt(quote.price_mad)+' DH'];
   for(const value of values)row.insertCell().textContent=value;
@@ -5570,6 +5580,7 @@ function renderOutsidePeaQuotes(plan){
  const status=document.getElementById('outsidePeaStatus');
  status.textContent=plan?rows.rows.length+' action(s) synchronisée(s) hors PEA.':'Cours hors PEA indisponibles pour cette vérification.';
  panel.querySelector('.tablewrap').hidden=!rows.rows.length;
+ filterOutsidePeaQuotes();
 }
 function previousAvailablePeaQuote(name,date){
  if(!date)return null;
