@@ -1723,6 +1723,7 @@ const PORTFOLIO_MASI_VERIFIED_CLOSES = {
  '2026-11-24':{value:16764.82,source:'https://medias24.com/2026/11/24/bourse-de-casablanca-le-masi-recule-de-07-ce-24-novembre-1794658/'}
 };
 let selectedMasiComparisonDate='';
+let masiDetailManualV363=false;
 function snapshotMasiSessionV36(row){
  if(!validMasiDate(row?.date))return null;
  if(row.valuationKind==='indicative'){
@@ -1967,14 +1968,14 @@ function renderMasiComparison(rows){
   const provenance=officialSource?' · <a href="'+esc(officialSource)+'" target="_blank" rel="noopener noreferrer">Source de la clôture</a>':'';
   detail.innerHTML='<strong>'+formatDate(point.date)+'</strong> · PEA '+signed(point.pea-100)+' % · MASI '+signed(point.masi-100)+' % · Clôture MASI du '+formatDate(point.session)+' : '+fmt(point.close)+' points'+(point.indicative?' · Valorisation indicative, cours du '+formatDate(point.quoteDateMin)+' au '+formatDate(point.quoteDateMax):'')+provenance;
  };
- picker.addEventListener('change',()=>select(Number(picker.value)));
+ picker.addEventListener('change',()=>{masiDetailManualV363=true;select(Number(picker.value));});
  buttons.forEach((button,index)=>{
-  button.addEventListener('click',()=>select(index));
+  button.addEventListener('click',()=>{masiDetailManualV363=true;select(index);});
   button.addEventListener('keydown',event=>{
-   if(event.key==='Enter'||event.key===' '){event.preventDefault();select(index);}
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();masiDetailManualV363=true;select(index);}
   });
  });
- const selected=points.findIndex(point=>point.date===selectedMasiComparisonDate);
+ const selected=masiDetailManualV363?points.findIndex(point=>point.date===selectedMasiComparisonDate):-1;
  select(selected>=0?selected:points.length-1);
 }
 function renderChart(){
@@ -5552,7 +5553,7 @@ const masiComparison=document.getElementById('masiComparisonToggle').parentEleme
 function refreshVisibleMasi(){
  if(!document.hidden&&masiComparison.open)refreshPublishedMasi();
 }
-masiComparison.addEventListener('toggle',refreshVisibleMasi);
+masiComparison.addEventListener('toggle',()=>{if(masiComparison.open){masiDetailManualV363=false;renderChart();}refreshVisibleMasi();});
 document.addEventListener('visibilitychange',refreshVisibleMasi);
 setInterval(refreshVisibleMasi,15000);
 window.addEventListener('online',refreshVisibleMasi);
