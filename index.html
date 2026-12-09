@@ -385,7 +385,8 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 .pd-metric small,.pd-metric strong{display:block}.pd-metric strong{margin-top:5px;font-size:16px}
 .pd-section{margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
 #positionDetailContent svg{display:block;width:100%;height:auto;max-height:145px}
-</style></head>
+</style><style>@media(max-width:600px){#outsidePeaSearch{width:150px!important}}</style>
+</head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">P</div><div><h1>Mon portefeuille <span style="color:var(--mint)">2J</span></h1><p>Gestion et analyse</p></div></div><div class="topright"><span class="pill">PEA</span></div></header>
 <h2 class="dashboard-title">TABLEAU DE BORD</h2>
@@ -580,7 +581,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details>
 <details class="card" id="outsidePeaQuotes">
 <summary class="btn" id="outsidePeaTitle">Cours hors PEA</summary>
-<p class="small" id="outsidePeaStatus">En attente des cours synchronisés.</p><input type="search" id="outsidePeaSearch" placeholder="Rechercher une action…" aria-label="Rechercher une action hors PEA" oninput="filterOutsidePeaQuotes()" style="width:100%;box-sizing:border-box;margin:8px 0"><p class="small" id="outsidePeaSearchStatus" aria-live="polite" hidden></p>
+<p class="small" id="outsidePeaStatus">En attente des cours synchronisés.</p><input type="search" id="outsidePeaSearch" placeholder="Rechercher une action…" aria-label="Rechercher une action hors PEA" oninput="filterOutsidePeaQuotes()" style="display:block;width:220px;max-width:100%;box-sizing:border-box;margin:8px 0 8px auto"><p class="small" id="outsidePeaSearchStatus" aria-live="polite" hidden></p>
 <div hidden class="tablewrap" tabindex="0" role="region" aria-label="Cours des actions hors PEA">
 <table style="min-width:540px"><thead><tr><th scope="col">Action</th><th scope="col">Date précédente</th><th scope="col">Clôture précédente</th><th scope="col">Date actuelle</th><th scope="col">Cours actuel</th></tr></thead><tbody id="outsidePeaRows"></tbody></table>
 </div></details>
@@ -1746,6 +1747,8 @@ function refreshPublishedMasi(){
  return masiRefreshPromise;
 }
 let publishedStockCloses={};
+let outsideCloudPrevious=new Map();
+let outsideCloudPreviousDate=null;
 async function readPublishedMarketFile(name){
   const source='https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name;
   const locations=location.protocol==='file:'?[source]:[source,'./'+name];
@@ -5562,7 +5565,7 @@ function openOutsideAction(name,symbol,quote,previous){
  const d=document.getElementById('outsideActionDialog');
  document.getElementById('outsideActionTitle').textContent=name+(symbol?' · '+symbol:'');
  const current=quote.price_mad,change=previous&&previous.price>0?(current/previous.price-1)*100:null;
- const items=[['Cours actuel',fmt(current)+' DH'],['Date du cours',formatPositionDate(quote.quote_date)],['Cours précédent disponible',previous?fmt(previous.price)+' DH':'Non disponible'],['Date précédente',previous?formatPositionDate(previous.date):'—'],['Variation entre les deux dates',change===null?'Non évaluable':(change>0?'+':'')+fmt(change)+' %'],['Source',quote.source||'Non précisée']];
+ const items=[['Cours actuel',fmt(current)+' DH'],['Date du cours',formatPositionDate(quote.quote_date)],['Cours précédent disponible',previous?fmt(previous.price)+' DH':'Non disponible'],['Date précédente',previous?formatPositionDate(previous.date):'—'],['Source précédente',previous?(previous.source||'Clôture officielle'):'—'],['Variation entre les deux dates',change===null?'Non évaluable':(change>0?'+':'')+fmt(change)+' %'],['Source',quote.source||'Non précisée']];
  document.getElementById('outsideActionContent').innerHTML='<div class="pea-stock-company">'+positionCompanyLogo(name,symbol)+'<strong>'+esc(name)+'</strong></div><dl style="margin:12px 0">'+items.map(([label,value])=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)"><dt style="white-space:normal;overflow-wrap:anywhere;color:var(--muted)">'+esc(label)+'</dt><dd style="margin:0;text-align:right;white-space:normal;overflow-wrap:anywhere;color:var(--text);font-weight:700">'+esc(value)+'</dd></div>').join('')+'</dl><p class="small">Variation entre les cours disponibles, pas nécessairement quotidienne. Valorisation indicative si source Wafabourse.</p>';
  if(!d.open)d.showModal();
 }
@@ -5574,7 +5577,9 @@ function renderOutsidePeaQuotes(plan){
  const quotes=Array.from(plan?.quotes||[]).sort(([a],[b])=>a.localeCompare(b,'fr'));
  for(const [name,quote] of quotes){
   if(held.has(name))continue;
-  const previous=previousPublishedStockClose(name,quote.quote_date);
+  const officialPrevious=previousPublishedStockClose(name,quote.quote_date);
+  const observedPrevious=outsideCloudPreviousDate===quote.quote_date?outsideCloudPrevious.get(quote.symbol):null;
+  const previous=observedPrevious&&(!officialPrevious||observedPrevious.date>officialPrevious.date)?observedPrevious:officialPrevious;
   const row=rows.insertRow();
   const market=(marketScan?.rows||[]).find(x=>x.symbol===quote.symbol||[x.name,x.symbol,...(marketTickerAliases[x.symbol]||[])].some(n=>closingStockKey(n)===closingStockKey(name)));
   const symbol=quote.symbol||market?.symbol||'';
@@ -6270,6 +6275,13 @@ async function marketReadInternalA12(){
   }
   if(!quotes.length)throw Error('Aucun cours Wafa admissible');
   if(cloudMarketA6&&day<cloudMarketA6.sessionDate)throw Error('Séance antérieure');
+  const previousMap=new Map();
+  for(const row of (Array.isArray(data.previousQuotes)?data.previousQuotes:[])){
+   if(row.source!=='Wafabourse marché'||!seen.has(row.symbol)||!validMasiDate(row.session_date)||row.session_date>=day||!Number.isFinite(row.price)||row.price<=0)continue;
+   const old=previousMap.get(row.symbol);
+   if(!old||row.session_date>old.date)previousMap.set(row.symbol,{date:row.session_date,price:row.price,source:'Wafabourse (indicatif)'});
+  }
+  outsideCloudPrevious=previousMap;outsideCloudPreviousDate=day;
   cloudMarketA6={sessionDate:day,quotes};cloudMarketReadAtA6=Date.now();
   const plan=planCloudValuationA13(quotes,day);
   const result=savePeaQuotes(plan);
@@ -6278,7 +6290,7 @@ async function marketReadInternalA12(){
  }catch(e){if(epoch===marketAuthEpochA6)cloudMarketStatusA6='Lecture indisponible · derniers cours conservés si présents.';}
  finally{marketReadBusyA6=false;renderHoldingsTicker();}
 }
-client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpochA6++;cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();}else setTimeout(marketReadA6,0);});
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpochA6++;outsideCloudPrevious.clear();outsideCloudPreviousDate=null;cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();}else setTimeout(marketReadA6,0);});
 setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
 setTimeout(marketReadA6,0);
