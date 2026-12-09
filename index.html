@@ -6141,7 +6141,7 @@ function confirmCentralVersion(file){
  const host=el('dashPortfolioUpdatedAt');
  if(host)host.textContent=label+(state.positions.some(p=>p.marketUpdateMode==='supabase_observed'&&Number(p.qty)>0)?' · Valorisation indicative Supabase/Wafabourse (cours non certifiés).':'');
  const positionsHost=el('positionsTotalUpdatedAt');if(positionsHost)positionsHost.textContent=label;
- note('Synchronisé · '+centralStamp(centralPortfolioUpdatedAt)+' · '+file.id);
+ note('Synchronisé · '+centralStamp(centralPortfolioUpdatedAt));
 }
 let portfolioFirstReadV3=false;
 let portfolioSyncPromiseV3=null;
