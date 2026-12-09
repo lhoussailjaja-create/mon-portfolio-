@@ -427,7 +427,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <div class="portfolio-group">
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioKpis" aria-expanded="false" onclick="togglePortfolioGroup(this)">Situation du portefeuille</button>
  <div class="dash-kpis portfolio-group-content" id="portfolioKpis">
- <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label">Total des avoirs</span><span class="kpi-icon">◈</span></div><div class="metric-value" id="dashHoldings">14 146,55 DH</div><div class="metric-sub" id="dashHoldingsTitles">Valeur des titres : 13 012,13 DH</div><div class="metric-sub" id="dashPortfolioUpdatedAt" aria-live="polite"></div><div class="metric-sub" id="dashHoldingsInvested">Montant investi : —</div><div class="metric-sub" id="dashHoldingsMeta">Espèces : 1 134,42 DH</div></div>
+ <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label">Total des avoirs</span><span class="kpi-icon">◈</span></div><div class="metric-value" id="dashHoldings">14 146,55 DH</div><div class="metric-sub" id="dashHoldingsTitles">Valeur des titres : 13 012,13 DH</div><div class="metric-sub" id="dashPortfolioUpdatedAt" aria-live="polite"></div><div class="metric-sub" id="dashPortfolioSyncStatus" role="status">Supabase : vérification en attente.</div><div class="metric-sub" id="dashHoldingsInvested">Montant investi : —</div><div class="metric-sub" id="dashHoldingsMeta">Espèces : 1 134,42 DH</div></div>
  <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label">Plus ou moins-value latente</span><span class="kpi-icon">↘</span></div><div class="metric-value negative" id="dashProfit">−408,84 DH</div></div>
  <div class="card dash-kpi">
   <div class="metric-label">Résultat global estimé</div>
@@ -6022,7 +6022,7 @@ el('sbDriveLatest').onclick=async()=>{const btn=el('sbDriveLatest'),status=el('s
 
 // Synchronisation Supabase : aucune écriture sans base commune.
 const autoKey=KEY+'_sbAuto', baseKey=KEY+'_sbAutoBaseDirectV1';
-const auto=document.createElement('input');auto.type='checkbox';auto.checked=localStorage.getItem(autoKey)==='1';
+const auto=document.createElement('input');auto.type='checkbox';auto.checked=localStorage.getItem(autoKey)!=='0';
 const autoLabel=document.createElement('label');autoLabel.className='small';autoLabel.append(auto,document.createTextNode(' Synchronisation automatique via Supabase'));
 const autoStatus=document.createElement('p');autoStatus.className='small';autoStatus.setAttribute('role','status');
 const pullButton=document.createElement('button');pullButton.type='button';pullButton.className='btn primary';pullButton.textContent='Récupérer le portefeuille Supabase';pullButton.onclick=()=>el('sbDriveRestore').onclick();
@@ -6032,7 +6032,7 @@ el('sbAuthPanel').insertBefore(autoLabel,el('sbAdvanced'));el('sbAuthPanel').ins
 let autoBusy=false;
 const valid=x=>x&&['positions','operations','dividends','snapshots'].every(k=>Array.isArray(x[k]));
 const mark=(id,hash)=>localStorage.setItem(baseKey,JSON.stringify({id,hash}));
-const note=t=>{autoStatus.textContent=t;};
+const note=t=>{autoStatus.textContent=t;const dashboard=el('dashPortfolioSyncStatus');if(dashboard)dashboard.textContent='Supabase : '+t;};
 const stamp=()=>new Date().toLocaleString('fr-FR');
 async function sbAutoTick(){
  if(autoBusy||document.hidden)return;
@@ -6299,9 +6299,15 @@ setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
 setTimeout(marketReadA6,0);
 
-setTimeout(sbAutoTick,1000);
+const resumePortfolioSync=()=>{if(!document.hidden){sbAutoTick();marketReadA6();}};
+setTimeout(resumePortfolioSync,0);
 setInterval(sbAutoTick,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbAutoTick();});
+setInterval(resumePortfolioSync,60*60*1000);
+document.addEventListener('visibilitychange',resumePortfolioSync);
+window.addEventListener('pageshow',resumePortfolioSync);
+window.addEventListener('online',resumePortfolioSync);
+window.addEventListener('focus',resumePortfolioSync);
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='INITIAL_SESSION')setTimeout(resumePortfolioSync,0);if(event==='SIGNED_OUT')note('Connexion Supabase requise.');});
 el('sbLogout').onclick=async()=>{const {error}=await client.auth.signOut();if(error)msg(error.message);};
 })();
 </script></body></html>
