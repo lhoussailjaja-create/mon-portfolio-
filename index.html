@@ -550,6 +550,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <section class="page" id="positions"><div class="pagehead"><div><h2>Positions</h2><p>Registre des lignes du portefeuille PEA.</p></div></div><div class="card positions-total-card"><span>Total des titres</span><strong id="positionsTotalValue">—</strong><small class="small" id="positionsTotalUpdatedAt"></small></div>
 <span id="wafaBridgeVersion" hidden>2</span><details class="card" id="positionCommands"><summary class="btn">Paramètres</summary>
 <div class="actions position-actions"><button type="button" class="btn" onclick="exportPositions()">Exporter CSV</button><button type="button" class="btn primary" id="positionFormToggle" aria-controls="positionForm" aria-expanded="false" onclick="togglePositionForm()">＋ Ajouter une ligne</button></div>
+<details><summary class="btn">Importer les VL Wafabourse</summary><p class="small">Coller la capture JSON du lecteur Wafabourse OPCVM (4 fonds). Aucune opération de trading.</p><textarea id="wafaOpcvmJson" rows="3" style="width:100%" placeholder="Capture JSON"></textarea><button type="button" class="btn" id="wafaOpcvmImport">Synchroniser les VL Wafa</button><p class="small" id="wafaOpcvmStatus" role="status"></p></details>
 <details id="manualQuotePanel">
  <summary class="btn">Saisir ou coller des cours</summary>
  <div class="formrow">
@@ -572,7 +573,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 <tbody id="peaStockQuoteRows"></tbody></table>
 </div></div>
 </details>
-<details class="card"><summary class="btn">VL OPCVM</summary><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><details><summary class="btn">Importer les VL Wafabourse</summary><p class="small">Coller la capture JSON du lecteur Wafabourse OPCVM (4 fonds). Aucune opération de trading.</p><textarea id="wafaOpcvmJson" rows="3" style="width:100%" placeholder="Capture JSON"></textarea><button type="button" class="btn" id="wafaOpcvmImport">Synchroniser les VL Wafa</button><p class="small" id="wafaOpcvmStatus" role="status"></p></details><div id="peaFundDisclosure" hidden><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div></div>
+<details class="card"><summary class="btn">VL OPCVM</summary><p class="small" id="peaFundQuoteStatus" aria-live="polite">Chargement des VL publiées…</p><div id="peaFundDisclosure" hidden><div id="peaFundQuoteDetails" class="small" aria-label="Dates et état des VL par OPCVM"></div></div>
 </details>
 <details class="card" id="outsidePeaQuotes">
 <summary class="btn" id="outsidePeaTitle">Cours hors PEA</summary>
@@ -6078,6 +6079,7 @@ function receiveWafaOpcvmLink(){
   for(const f of d.funds){if(!wafaOpcvmNames.has(f.name)||seen.has(f.name)||!validMasiDate(f.vl_date)||f.vl_date>tradeEntryToday()||typeof f.vl!=='number'||!Number.isFinite(f.vl)||f.vl<=0)throw Error('VL invalide ou doublon.');seen.add(f.name);}
   input.value=JSON.stringify(d);
   for(let p=input.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+  go('positions');
   status.textContent='4 VL reçues du raccourci. Vérifiez puis synchronisez.';
   const preview=d.funds.map(f=>f.name+' : '+f.vl.toFixed(2)+' DH — '+f.vl_date).join('\n');
   if(window.confirm('Synchroniser les 4 VL reçues ?\n\n'+preview))button.click();
