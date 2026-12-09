@@ -438,7 +438,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
   <div class="metric-sub hidden" id="dashManualSales">Gains / pertes sur ventes enregistrées <strong id="dashManualSalesResult"></strong></div>
   <div class="metric-sub">Dividendes nets perçus <strong id="dashTotalProfitReceived">—</strong><br>Tous les paiements enregistrés</div>
  </div>
- <div class="card dash-kpi" id="dashSnapshotVariationCard"><div class="kpi-top"><span class="metric-label" id="dashTodayLabel">Variation entre valorisations</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashToday">—</div><div class="metric-sub" id="dashTodayMeta">En attente de deux valorisations datées</div><div class="metric-sub" id="dashTodayFlow"></div></div>
+ <div class="card dash-kpi" id="dashSnapshotVariationCard"><div class="kpi-top"><span class="metric-label" id="dashTodayLabel">Performance entre valorisations</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashToday">—</div><div class="metric-sub" id="dashTodayMeta">En attente de deux valorisations datées</div><div class="metric-sub" id="dashTodayFlow"></div></div>
  <div class="card dash-kpi"><div class="kpi-top"><span class="metric-label" id="dashDailyLabel">Performance du jour</span><span class="kpi-icon">◷</span></div><div class="metric-value neutral" id="dashDaily">—</div><div class="metric-sub" id="dashDailyMeta">Deux valorisations datées sont nécessaires</div><div class="metric-sub" id="dashDailyFlow"></div></div>
  <div class="card dash-kpi">
   <div class="metric-label">Revenus passifs</div>
@@ -1648,6 +1648,7 @@ function saveSnapshotFlows(event){
 }
 function journalSnapshotFlows(operations){
  return reconcileWafaJournalRows(operations).flatMap(row=>{
+  if(isPendingDeposit(row))return [];
   if(depositKey(row))return [{date:row.date,net:Number(row.net)}];
   const type=quoteKey(row.type||''),name=quoteKey(row.name||'');
   const withdrawal=/\b(?:RETRAIT|VIREMENT (?:SORTANT|EMIS)|VIR WEB EMIS)\b/;
@@ -1659,19 +1660,26 @@ function journalSnapshotFlows(operations){
   return [];
  });
 }
+function intervalExternalFlowV37(previous,current){
+ // Journal entries alone do not establish inclusion in the valuation.
+ return snapshotFlowConfirmed(previous,current)?current.netExternalFlow:null;
+}
 function chartPerformance(rows,dividends,withDividends,journalFlows){
+ if(rows.length<2||rows.some(row=>!Number.isFinite(Number(row.total))||Number(row.total)<=0))return null;
  const payments=dividends.filter(d=>dividendIsConfirmed(d)&&d.status==='Perçu');
  let external=0,received=0;
  const values=[0];
  for(let i=1;i<rows.length;i++){
   const previous=rows[i-1],current=rows[i];
-  const manual=snapshotFlowConfirmed(previous,current)?current.netExternalFlow:null;
-  if(!journalFlows&&manual===null)return null;
-  const movements=journalFlows?.filter(flow=>flow.date>previous.date&&flow.date<=current.date);
-  external+=movements?.length?movements.reduce((sum,flow)=>sum+flow.net,0):(manual??0);
-  received+=payments.reduce((sum,d)=>sum+(d.date>previous.date&&d.date<=current.date?Number(d.amount):0),0);
-  const result=Number(current.total)-Number(rows[0].total)-external-(withDividends?0:received);
-  values.push(Math.round(result*100)/100);
+  const net=intervalExternalFlowV37(previous,current);
+  if(net===null||current.date<=previous.date)return null;
+  external+=net;
+  if(!withDividends){
+   const intervalPayments=payments.filter(d=>d.date>previous.date&&d.date<=current.date);
+   if(intervalPayments.some(d=>d.amount==null||!Number.isFinite(Number(d.amount))||Number(d.amount)<0))return null;
+   received+=intervalPayments.reduce((sum,d)=>sum+Number(d.amount),0);
+  }
+  values.push(Math.round((Number(current.total)-Number(rows[0].total)-external-(withDividends?0:received))*100)/100);
  }
  return values;
 }
@@ -1890,7 +1898,7 @@ function renderMasiComparison(rows){
  for(const d of masiArchiveConflictsV362)delete closes[d];
  const formatDate=date=>date.split('-').reverse().join('/');
  const full=portfolioMasiSeries(rows,state.dividends,closes,journalFlows);
- if(full.invalid){host.textContent='Comparaison suspendue : dates sources ou flux non exploitables.';return;}
+ if(full.invalid){host.textContent='Comparaison suspendue : performance non confirmée ou dates sources non exploitables.';return;}
  const pending=full.missing.length?
   'En attente des clôtures officielles du MASI pour le '+full.missing.map(formatDate).join(', ')+'. Actualisation automatique.':'';
  let available=rows.length;
@@ -1940,7 +1948,7 @@ function renderMasiComparison(rows){
  }).join('');
  const indicative=points.some(point=>point.indicative);
  const period='<p class="small">Du '+formatDate(points[0].date)+' au '+formatDate(last.date)+' · Base 100'+(indicative?' · Comparaison indicative (dates de valorisation et de cotation distinctes)':'')+'</p>'+
- '<p class="small">Flux externes : journal et déclarations disponibles ; exhaustivité à vérifier. '+(indicative?'Les VL et les espèces peuvent avoir des dates différentes ; écart non assimilable à une surperformance certifiée.':'')+'</p>';
+ '<p class="small">Flux externes nets confirmés par intervalle ; rendement indicatif si valorisations indicatives. '+(indicative?'Les VL et les espèces peuvent avoir des dates différentes ; écart non assimilable à une surperformance certifiée.':'')+'</p>';
  const sameSession=points.every(point=>point.session===last.session)?
   '<p class="small">Même clôture MASI pour toute la période ('+formatDate(last.session)+').</p>':'';
  host.innerHTML='<p class="small">'+esc(masiArchiveStatusV362)+'</p>'+(pending?'<p class="small">'+esc(pending)+'</p>':'')+period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
@@ -1996,7 +2004,7 @@ function renderChart(){
  if(main)main.textContent=fmt(vals.at(-1)??portfolioMetrics().total)+' DH';
  const result=document.getElementById('chartResultValue');
  const periodResult=performance?.at(-1);
- result.textContent=Number.isFinite(periodResult)?(periodResult>0?'+':'')+fmt(periodResult)+' DH':'—';
+ result.textContent=Number.isFinite(periodResult)?(periodResult>0?'+':'')+fmt(periodResult)+' DH':rows.length>1?'Performance non confirmée':'—';
  result.className='chart-summary-value '+(periodResult>0?'positive':periodResult<0?'negative':'neutral');
  const resultLabel=chartIncludesDividends?'Gain / Perte avec dividendes':'Gain / Perte sans dividendes';
  const formatResultDate=date=>date.split('-').reverse().join('/');
@@ -2004,7 +2012,7 @@ function renderChart(){
   ?' du '+formatResultDate(rows[0].date)+' au '+formatResultDate(rows.at(-1).date)
   :'';
  document.getElementById('chartResultLabel').textContent=resultLabel+resultPeriod;
- if(foot)foot.textContent=isValue?'Le graphique présente les valorisations enregistrées.':'Résultat calculé à partir des apports et retraits du Journal. Les montants nets non nuls saisis par intervalle priment. Sans dividendes, les paiements enregistrés comme perçus sont déduits.';
+ if(foot)foot.textContent=isValue?'Le graphique présente les valorisations enregistrées.':'Résultat calculé uniquement sur les flux nets confirmés comme intégrés aux valorisations. Sans dividendes, les paiements confirmés comme perçus sont déduits.';
  if(!rows.length||(!isValue&&rows.length<2)||!plotted){
   el.className='empty';
   el.textContent=isValue?'Aucun snapshot enregistré sur la période choisie.':rows.length<2?'Deux snapshots datés sont nécessaires sur la période choisie.':'Renseignez les apports et retraits entre les snapshots de cette période. Confirmez 0 DH pour chaque intervalle sans flux externe.';
@@ -2810,12 +2818,11 @@ function renderSnapshotVariation(daily){
  const v=snapshotVariation(state.snapshots);
  document.getElementById("dashSnapshotVariationCard").classList.toggle("hidden",
   !!(daily&&v&&v.previous.date===daily.previous.date&&v.latest.date===daily.latest.date));
- el.classList.toggle('positive',!!v&&v.delta>0);el.classList.toggle('negative',!!v&&v.delta<0);el.classList.toggle('neutral',!v||v.delta===0);
+ displayDashboardPerformanceV37(el,v);
  flowDetail.textContent=v?snapshotFlowDetails(v):'';
  if(!v){el.textContent='—';if(meta)meta.textContent='En attente de deux valorisations datées';return;}
- const sign=v.delta>0?'+':v.delta<0?'−':'';
- el.textContent=sign+fmt(Math.abs(v.delta))+' DH ('+sign+fmt(Math.abs(v.percent))+' %)';
- if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute';
+
+ if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Gain / Perte avec dividendes';
 }
 function dailySnapshotVariation(snapshots,today){
  const session=masiSessionDate(today);
@@ -2830,32 +2837,31 @@ function dailySnapshotVariation(snapshots,today){
 }
 function snapshotPeriodFlows(previous,latest){
  const rows=datedSnapshotRows(state.snapshots).filter(row=>row.date>=previous.date&&row.date<=latest.date);
- let deposits=0,net=0,complete=rows.length>=2;
- const journalDeposits=reconcileWafaJournalRows(state.operations||[]).filter(row=>depositKey(row)&&!isPendingDeposit(row));
+ let net=0,complete=rows.length>=2&&rows[0].date===previous.date&&rows.at(-1).date===latest.date;
  for(let i=1;i<rows.length;i++){
-  const current=rows[i],prior=rows[i-1];
-  const imported=journalDeposits.reduce((sum,row)=>sum+(row.date>prior.date&&row.date<=current.date?Number(row.net):0),0);
-  const confirmed=snapshotFlowConfirmed(prior,current);
-  if(!confirmed&&imported===0)complete=false;
-  // A previously entered interval total can already include the imported payments.
-  const intervalNet=imported>0?Math.max(imported,confirmed?current.netExternalFlow:0):confirmed?current.netExternalFlow:0;
-  deposits+=Math.max(0,intervalNet);
-  net+=intervalNet;
+  const flow=intervalExternalFlowV37(rows[i-1],rows[i]);
+  if(flow===null)complete=false;else net+=flow;
  }
- return {deposits,net,complete};
+ return {net:complete?net:null,complete,rows};
 }
 function snapshotFlowDetails(v){
  const flows=snapshotPeriodFlows(v.previous,v.latest);
- const details=[];
- if(flows.deposits>0)details.push('Apport enregistré : +'+fmt(flows.deposits)+' DH');
- if(!flows.complete)details.push('Apports à vérifier pour la période');
- else if(flows.net!==0){
-  const adjusted=Math.round((v.delta-flows.net)*100)/100;
-  const adjustedSign=adjusted>0?'+':adjusted<0?'−':'';
-  const adjustedLabel=flows.net===flows.deposits?'Variation hors apport':'Variation hors flux externes';
-  details.push(adjustedLabel+' : '+adjustedSign+fmt(Math.abs(adjusted))+' DH');
- }
- return details.join(' · ');
+ const signed=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n))+' DH';
+ return 'Variation brute : '+signed(v.delta)+(flows.complete?' · Flux externes nets confirmés : '+signed(flows.net):' · Flux intégrés aux valorisations à confirmer');
+}
+function dashboardPerformanceV37(v){
+ if(!v)return null;
+ const flows=snapshotPeriodFlows(v.previous,v.latest);
+ if(!flows.complete)return null;
+ const values=chartPerformance(flows.rows,state.dividends||[],true);
+ return values?values.at(-1):null;
+}
+function displayDashboardPerformanceV37(el,v){
+ const gain=dashboardPerformanceV37(v);
+ el.classList.toggle('positive',gain!==null&&gain>0);
+ el.classList.toggle('negative',gain!==null&&gain<0);
+ el.classList.toggle('neutral',gain===null||gain===0);
+ el.textContent=gain===null?'Performance non confirmée':(gain>0?'+':gain<0?'−':'')+fmt(Math.abs(gain))+' DH';
 }
 function pendingDepositLabel(){
  const total=(state.operations||[]).reduce((sum,row)=>sum+(isPendingDeposit(row)?Number(row.net):0),0);
@@ -2867,14 +2873,13 @@ function renderDailyPerformance(){
  if(!el)return;
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const v=dailySnapshotVariation(state.snapshots,today);
- label.textContent=v&&(!v.daily||v.latest.valuationKind==='indicative')?'Dernière variation disponible':'Performance du jour';
- el.classList.toggle('positive',!!v&&v.delta>0);el.classList.toggle('negative',!!v&&v.delta<0);el.classList.toggle('neutral',!v||v.delta===0);
+ label.textContent=v&&(!v.daily||v.latest.valuationKind==='indicative')?'Dernière performance disponible':'Performance du jour';
+ displayDashboardPerformanceV37(el,v);
  const pending=pendingDepositLabel();
  flowDetail.textContent=pending;
  if(!v){el.textContent='—';if(meta)meta.textContent='Deux valorisations datées sont nécessaires';return;}
- const sign=v.delta>0?'+':v.delta<0?'−':'';
- el.textContent=sign+fmt(Math.abs(v.delta))+' DH ('+sign+fmt(Math.abs(v.percent))+' %)';
- if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Variation brute'+(v.latest.valuationKind==='indicative'?' · Valorisation indicative (cours '+formatPositionDate(v.latest.quoteDateMin)+' au '+formatPositionDate(v.latest.quoteDateMax)+')':'');
+
+ if(meta)meta.textContent=snapshotFlowPeriod(v.previous,v.latest)+' · Gain / Perte avec dividendes'+(v.latest.valuationKind==='indicative'?' · Valorisation indicative (cours '+formatPositionDate(v.latest.quoteDateMin)+' au '+formatPositionDate(v.latest.quoteDateMax)+')':'');
  flowDetail.textContent=[snapshotFlowDetails(v),pending,v.latest.valuationKind==='indicative'?'Espèces : relevé '+formatPositionDate(v.latest.cashSourceDate)+' · flux externes à vérifier':''].filter(Boolean).join(' · ');
  return v;
 }
