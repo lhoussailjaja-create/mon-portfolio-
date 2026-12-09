@@ -1811,15 +1811,15 @@ async function loadPublishedCloses(automatic,report){
  renderChart();
  renderHoldingsTicker();
  if(heatmapMode==='daily')renderHeatmap();
- return automatic&&!message.startsWith('Cours déjà à jour')?
+ return automatic&&!message.startsWith('Cours déjà à jour')&&!message.startsWith('Aucun cours officiel plus récent appliqué')?
   'Actualisation automatique non effectuée. '+message+' Appuyez sur « Actualiser les cours et les VL » pour réessayer.':message;
 }
 function closingQuoteNotice(positions,session,changed){
  const latest=positions.filter(p=>p.marketQuoteDate===session&&
   p.marketQuoteSource==='Clôture officielle · Bourse de Casablanca'&&Number.isFinite(Date.parse(p.marketUpdatedAt)))
   .sort((a,b)=>Date.parse(b.marketUpdatedAt)-Date.parse(a.marketUpdatedAt))[0];
- const date='Clôture du '+formatPositionDate(session)+'.';
- if(!latest)return 'Cours déjà à jour pour les actions couvertes. '+date;
+ const date='Archive des clôtures officielles : '+formatPositionDate(session)+'.';
+ if(!latest)return 'Aucun cours officiel plus récent appliqué. '+date;
  const dateTime=new Intl.DateTimeFormat('fr-FR',{
   timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'short'
  }).format(new Date(latest.marketUpdatedAt));
@@ -5765,6 +5765,16 @@ async function downloadLatestPeaQuotes(button){
   button.disabled=false;
  }
 }
+function heldActionQuoteStatusV33(positions){
+ const groups=new Map();
+ for(const p of positions.filter(p=>p.type==='Action'&&Number(p.qty)>0)){
+  const day=positionDateIso(p.marketQuoteDate)||positionDateIso(p.sourceDate);
+  const source=p.marketUpdateMode==='supabase_observed'?'Supabase/Wafabourse (indicatif, non certifié)':p.marketQuoteSource||p.source||'source non précisée';
+  const label=(day?formatPositionDate(day):'date inconnue')+' · '+source;
+  groups.set(label,(groups.get(label)||0)+1);
+ }
+ return [...groups].map(([label,n])=>n+' action(s) · '+label).join(' ; ');
+}
 async function refreshPeaQuotes(file,automatic=false){
  const status=document.getElementById('peaQuoteStatus'),button=document.getElementById('peaQuoteRefresh');const choose=document.getElementById('peaQuoteChoose');
  if(button.disabled)return;
@@ -5776,8 +5786,13 @@ async function refreshPeaQuotes(file,automatic=false){
    status.textContent=applyPeaQuotes(JSON.parse(await file.text()),report);
    await readPublishedMarketFile('clotures-actions.json').then(rememberPublishedStockCloses).catch(()=>{});
   }else{
-   status.textContent=await loadPublishedCloses(automatic,report);
-   if(window.refreshCloudMarketA12){await window.refreshCloudMarketA12();if(cloudMarketA6){reportPlan=planCloudReportA13();status.textContent+=' Supabase : '+cloudMarketStatusA6;}}
+   const officialStatus=await loadPublishedCloses(automatic,report);
+   if(window.refreshCloudMarketA12){
+    await window.refreshCloudMarketA12();
+    if(cloudMarketA6)reportPlan=planCloudReportA13();
+   }
+   const used=heldActionQuoteStatusV33(state.positions);
+   status.textContent=(used?'Cours effectivement utilisés : '+used+'. ':'Aucun cours action détenue disponible. ')+(window.refreshCloudMarketA12?'Supabase : '+cloudMarketStatusA6+' ':'')+'Archive officielle : '+officialStatus;
   }
  }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
@@ -6041,7 +6056,10 @@ const centralStamp=d=>Number.isFinite(Date.parse(d))?new Intl.DateTimeFormat('fr
 function confirmCentralVersion(file){
  centralPortfolioUpdatedAt=Number.isFinite(Date.parse(file?.createdTime))?file.createdTime:null;
  centralPortfolioHashConfirmed=!!centralPortfolioUpdatedAt;
- const host=el('dashPortfolioUpdatedAt');if(host)host.textContent=portfolioUpdateLabel('');
+ const label=portfolioUpdateLabel('');
+ const host=el('dashPortfolioUpdatedAt');
+ if(host)host.textContent=label+(state.positions.some(p=>p.marketUpdateMode==='supabase_observed'&&Number(p.qty)>0)?' · Valorisation indicative Supabase/Wafabourse (cours non certifiés).':'');
+ const positionsHost=el('positionsTotalUpdatedAt');if(positionsHost)positionsHost.textContent=label;
  note('Synchronisé · '+centralStamp(centralPortfolioUpdatedAt)+' · '+file.id);
 }
 let portfolioFirstReadV3=false;
