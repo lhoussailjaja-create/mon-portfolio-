@@ -1916,7 +1916,13 @@ function renderMasiComparison(rows){
   picker.value=String(index);
   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
   const source=PORTFOLIO_MASI_VERIFIED_CLOSES[point.session];
-  const officialSource=publishedMasiCloses[point.session]===point.close?
+  const recentSources={
+   '2026-12-04':{value:16735.88,url:'https://www.casablanca-bourse.com/sites/default/files/editionstatistique/2026-12/resume_hebdo_20261204_1.pdf'},
+   '2026-12-07':{value:16647.14,url:'https://www.casablanca-bourse.com/live-market/indices/cours?symbol=MASI'},
+   '2026-12-08':{value:16606.18,url:'https://www.casablanca-bourse.com/live-market/indices/cours?symbol=MASI'}
+  };
+  const recent=recentSources[point.session];
+  const officialSource=recent?.value===point.close?recent.url:publishedMasiCloses[point.session]===point.close?
    'https://www.casablanca-bourse.com/sites/default/files/bulletins/'+point.session.slice(0,7)+'/fr/BCFR_'+point.session.replace(/-/g,'')+'.pdf':
    source?.value===point.close?source.source:null;
   const provenance=officialSource?' · <a href="'+esc(officialSource)+'" target="_blank" rel="noopener noreferrer">Source de la clôture</a>':'';
