@@ -498,8 +498,8 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </section>
  <form id="snapshotFlowsForm" class="hidden card snapshot-flows" onsubmit="saveSnapshotFlows(event)">
   <h4>Apports et retraits entre les valorisations</h4>
-  <p class="small">Indiquez les apports moins les retraits externes en DH. Saisissez 0 pour confirmer une période sans flux. Une case vide reste à renseigner.</p>
-  <div class="tablewrap"><table><thead><tr><th>Période</th><th>Flux net (DH)</th></tr></thead><tbody id="snapshotFlowsRows"></tbody></table></div>
+  <p class="small">Confirmez uniquement les flux nets effectivement intégrés aux valorisations. Le Journal affiche les mouvements enregistrés, pas une preuve de leur intégration. Une case vide reste non confirmée. Ne saisissez 0 que si aucun flux intégré n’est confirmé.</p>
+  <div class="tablewrap"><table><thead><tr><th>Période</th><th>Flux intégré confirmé (DH)</th><th>Rapprochement Journal</th></tr></thead><tbody id="snapshotFlowsRows"></tbody></table></div>
   <div class="actions snapshot-flow-actions"><button class="btn primary" id="snapshotFlowsSave" type="submit">Enregistrer les flux</button><button class="btn" type="button" onclick="toggleSnapshotFlows()">Fermer</button></div>
   <p class="small" id="snapshotFlowsStatus" role="status"></p>
  </form>
@@ -1579,16 +1579,32 @@ function snapshotFlowPeriod(previous,current){
  const date=value=>value.split('-').reverse().join('/');
  return date(previous.date)+' → '+date(current.date);
 }
+function reconcileIntervalV371(previous,current,flows,pending){
+ const inside=f=>f.date>previous.date&&f.date<=current.date;
+ const entries=flows.filter(inside);
+ const observed=Math.round(entries.reduce((sum,f)=>sum+f.net,0)*100)/100;
+ const declared=intervalExternalFlowV37(previous,current);
+ const waiting=pending.filter(inside).length;
+ const status=declared===null?'unconfirmed':waiting?'pending':Math.abs(observed-declared)>0.005?'difference':entries.length?'matched':'declared';
+ return {observed,declared,waiting,count:entries.length,status};
+}
+function journalReconciliationLabelV371(r){
+ const labels={unconfirmed:'Intégration à confirmer',pending:'Apport en attente',difference:'Écart Journal / déclaration à vérifier',matched:'Montants concordants',declared:'Déclaration seule · journal sans flux identifié'};
+ return (r.count?'Journal : '+fmt(r.observed)+' DH':'Journal : aucun flux identifié')+' · '+labels[r.status]+(r.waiting?' · '+r.waiting+' apport(s) en attente':'');
+}
 function renderSnapshotFlowRows(){
  const rows=chartSnapshots();
+ const flows=journalSnapshotFlows(state.operations||[]),pending=(state.operations||[]).filter(isPendingDeposit);
  const host=document.getElementById('snapshotFlowsRows');
  document.getElementById('snapshotFlowsSave').disabled=rows.length<2;
- host.innerHTML=rows.length<2?'<tr><td colspan="2" class="empty">Deux valorisations datées sont nécessaires.</td></tr>':
+ host.innerHTML=rows.length<2?'<tr><td colspan="3" class="empty">Deux valorisations datées sont nécessaires.</td></tr>':
   rows.slice(1).map((current,index)=>{
    const previous=rows[index],period=snapshotFlowPeriod(previous,current);
    const value=snapshotFlowConfirmed(previous,current)?String(current.netExternalFlow):'';
+   const audit=reconcileIntervalV371(previous,current,flows,pending);
+   const color=audit.status==='matched'?'#55e0bd':audit.status==='difference'?'#ff9999':'#e6bd73';
    return '<tr><td>'+esc(period)+'</td><td><input type="text" inputmode="decimal" data-flow-from="'+previous.date+
-    '" data-flow-to="'+current.date+'" data-original="'+value+'" aria-label="Flux net du '+esc(period)+'" placeholder="À renseigner" value="'+value+'"></td></tr>';
+    '" data-flow-to="'+current.date+'" data-original="'+value+'" aria-label="Flux net du '+esc(period)+'" placeholder="À confirmer" value="'+value+'"></td><td style="color:'+color+';white-space:normal;min-width:150px">'+esc(journalReconciliationLabelV371(audit))+'</td></tr>';
   }).join('');
 }
 function toggleSnapshotFlows(open,range){
