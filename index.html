@@ -838,6 +838,8 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 'use strict';
 const KEY='monPortfolioV2PEA';
 const state=loadState();
+let centralPortfolioUpdatedAt=null;
+let centralPortfolioHashConfirmed=false;
 function loadState(rawOverride){try{const x=JSON.parse(rawOverride===undefined?localStorage.getItem(KEY):rawOverride)||{};const all=Array.isArray(x.positions)?x.positions:[];const archived=Array.isArray(x.importIssues)?x.importIssues:[];const bad=all.filter(p=>/^\d+(?:[.,]\d+)?$/.test(String(p.name||'').trim()));const good=all.filter(p=>!bad.includes(p));const issues=[...archived,...bad.map(p=>({...p,issue:'Ligne numérique sans nom de valeur, issue d’un ancien import PDF incorrect; archivée sans suppression.'}))];const result={positions:good,dividends:Array.isArray(x.dividends)?x.dividends:[],operations:Array.isArray(x.operations)?x.operations:[],snapshots:Array.isArray(x.snapshots)?x.snapshots:[],masiCloses:validateMasiCloses(x.masiCloses),marketDividends:Array.isArray(x.marketDividends)?x.marketDividends:[],marketNotifications:Array.isArray(x.marketNotifications)?x.marketNotifications:[],officialDividendHistory:Array.isArray(x.officialDividendHistory)?x.officialDividendHistory:[],marketSeenKeys:Array.isArray(x.marketSeenKeys)?x.marketSeenKeys:null,marketInitializedSources:Array.isArray(x.marketInitializedSources)?x.marketInitializedSources:[],importIssues:issues,portfolioUpdatedAt:x.portfolioUpdatedAt||null,wafaAccountSummary:x.wafaAccountSummary||null,wafaAccountingSummary:x.wafaAccountingSummary||null,wafaJournalSyncDate:validMasiDate(x.wafaJournalSyncDate)?x.wafaJournalSyncDate:null,wafaSyncHistory:Array.isArray(x.wafaSyncHistory)?x.wafaSyncHistory:null};if(bad.length&&rawOverride===undefined){try{localStorage.setItem(KEY,JSON.stringify(result));}catch(e){}}return result}catch(e){return{positions:[],dividends:[],operations:[],snapshots:[],marketDividends:[],marketNotifications:[],officialDividendHistory:[],marketSeenKeys:null,importIssues:[]}}}
 const PEA_BASELINE_DATE='2026-11-15';
 const PEA_BASELINE=[
@@ -878,13 +880,14 @@ if(localStorage.getItem('monPortfolioV2PEA_statement_2026-11-15')!=='done'){
 }
 
 function save(portfolioChanged=false){
+ if(portfolioChanged)centralPortfolioHashConfirmed=false;
  const next=portfolioChanged?{...state,portfolioUpdatedAt:new Date().toISOString()}:state;
  localStorage.setItem(KEY,JSON.stringify(next));
  Object.assign(state,next);
  render();
 }
 function portfolioUpdateLabel(sourceLabel){
- const timestamps=[state.portfolioUpdatedAt,state.wafaAccountSummary?.capturedAt,
+ const timestamps=centralPortfolioHashConfirmed?[centralPortfolioUpdatedAt]:[state.portfolioUpdatedAt,state.wafaAccountSummary?.capturedAt,
   ...state.positions.map(position=>position.marketUpdatedAt)];
  const latest=Math.max(...timestamps.map(value=>Date.parse(value)).filter(Number.isFinite));
  if(!Number.isFinite(latest))return sourceLabel;
@@ -5662,6 +5665,7 @@ function applyPeaQuotes(data,report){
 }
 function savePeaQuotes({changes,next}){
  if(!changes.length)return 'Aucun nouveau cours applicable. Les positions sont conservées.';
+ centralPortfolioHashConfirmed=false;
  const history=JSON.parse(localStorage.getItem(KEY+'_priceHistory')||'[]');
  history.push({updatedAt:new Date().toISOString(),changes});
  localStorage.setItem(KEY+'_priceHistory',JSON.stringify(history));
@@ -6033,6 +6037,20 @@ let autoBusy=false;
 const valid=x=>x&&['positions','operations','dividends','snapshots'].every(k=>Array.isArray(x[k]));
 const mark=(id,hash)=>localStorage.setItem(baseKey,JSON.stringify({id,hash}));
 const note=t=>{autoStatus.textContent=t;const dashboard=el('dashPortfolioSyncStatus');if(dashboard)dashboard.textContent='Supabase : '+t;};
+const centralStamp=d=>Number.isFinite(Date.parse(d))?new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'medium'}).format(new Date(d)):'date indisponible';
+function confirmCentralVersion(file){
+ centralPortfolioUpdatedAt=Number.isFinite(Date.parse(file?.createdTime))?file.createdTime:null;
+ centralPortfolioHashConfirmed=!!centralPortfolioUpdatedAt;
+ const host=el('dashPortfolioUpdatedAt');if(host)host.textContent=portfolioUpdateLabel('');
+ note('Synchronisé · '+centralStamp(centralPortfolioUpdatedAt)+' · '+file.id);
+}
+let portfolioFirstReadV3=false;
+let portfolioSyncPromiseV3=null;
+function syncPortfolioV3(){
+ if(portfolioSyncPromiseV3)return portfolioSyncPromiseV3;
+ portfolioSyncPromiseV3=sbAutoTick().finally(()=>{portfolioSyncPromiseV3=null;});
+ return portfolioSyncPromiseV3;
+}
 const stamp=()=>new Date().toLocaleString('fr-FR');
 async function sbAutoTick(){
  if(autoBusy||document.hidden)return;
@@ -6053,9 +6071,18 @@ async function sbAutoTick(){
  const rh=await gdHash(normalizedRemote);
  if(!unchanged())return;
  compareStatus.textContent='Supabase : '+remote.data.positions.length+' positions · '+remote.data.operations.length+' opérations · '+remote.data.snapshots.length+' snapshots. Appareil : '+snapshot.positions.length+' positions · '+snapshot.operations.length+' opérations · '+snapshot.snapshots.length+' snapshots.';
+ if(hash!==rh)centralPortfolioHashConfirmed=false;
  if(!auto.checked){note(hash===rh?'Données identiques · synchronisation automatique désactivée.':'Versions différentes · utilisez Récupérer le portefeuille Supabase après vérification.');return;}
  let base;try{base=JSON.parse(localStorage.getItem(baseKey));}catch{}
- if(hash===rh){mark(remote.file.id,hash);note('Synchronisé · '+stamp());return;}
+ if(hash===rh){mark(remote.file.id,hash);portfolioFirstReadV3=true;confirmCentralVersion(remote.file);return;}
+ if(!base&&snapshot.operations.length===0&&snapshot.dividends.length===0&&snapshot.snapshots.length===0&&snapshot.positions.every(p=>PEA_BASELINE.some(b=>b.id===p.id&&p.qty===b.qty&&p.price===b.price&&p.cmp===b.cmp))){
+  // Un appareil neuf, sans historique personnel, peut adopter la version centrale.
+  const check=await invoke({action:'latest'});
+  if(check.file?.id!==remote.file.id||!valid(check.data)||await gdHash(loadState(JSON.stringify(check.data)))!==rh||!unchanged())return;
+  localStorage.setItem(KEY+'_beforeDriveRestore_'+Date.now(),raw);
+  localStorage.setItem(KEY,JSON.stringify(normalizedRemote));mark(check.file.id,rh);
+  location.reload();return;
+ }
  if(!base){note('Versions différentes : utilisez Récupérer le portefeuille Supabase. Aucune donnée écrasée.');return;}
  if(hash===base.hash&&rh!==base.hash){
  const check=await invoke({action:'latest'});
@@ -6071,8 +6098,9 @@ async function sbAutoTick(){
  const saved=await invoke({action:'save',expectedId:remote.file.id,data:snapshot});
  if(!saved.file?.id)throw Error('Confirmation absente.');
  mark(saved.file.id,hash);
- const label='Dernière sauvegarde automatique : '+stamp();
- localStorage.setItem(KEY+'_sbSaveAt',label);el('sbSaveAt').textContent=label;note(label);return;
+ const label='Dernière sauvegarde automatique : '+centralStamp(saved.file.createdTime);
+ localStorage.setItem(KEY+'_sbSaveAt',label);el('sbSaveAt').textContent=label;
+ if(unchanged()){portfolioFirstReadV3=true;confirmCentralVersion(saved.file);}else note('Version enregistrée · nouvelles modifications locales en attente.');return;
  }
  note('Conflit : synchronisation suspendue. Aucune donnée écrasée.');
  }catch(e){note('Synchronisation en attente : '+e.message);}finally{autoBusy=false;}
@@ -6084,7 +6112,7 @@ let marketReadPromiseA12=null;
 let marketAuthEpochA6=0;
 function marketReadA6(){
  if(marketReadPromiseA12)return marketReadPromiseA12;
- if(document.hidden)return Promise.resolve();
+ if(document.hidden||!portfolioFirstReadV3)return Promise.resolve();
  marketReadPromiseA12=marketReadInternalA12().finally(()=>{marketReadPromiseA12=null;});
  return marketReadPromiseA12;
 }
@@ -6299,15 +6327,15 @@ setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
 setTimeout(marketReadA6,0);
 
-const resumePortfolioSync=()=>{if(!document.hidden){sbAutoTick();marketReadA6();}};
+const resumePortfolioSync=async()=>{if(document.hidden)return;await syncPortfolioV3();if(portfolioFirstReadV3){await marketReadA6();await syncPortfolioV3();}};
 setTimeout(resumePortfolioSync,0);
-setInterval(sbAutoTick,30000);
+setInterval(resumePortfolioSync,30000);
 setInterval(resumePortfolioSync,60*60*1000);
 document.addEventListener('visibilitychange',resumePortfolioSync);
 window.addEventListener('pageshow',resumePortfolioSync);
 window.addEventListener('online',resumePortfolioSync);
 window.addEventListener('focus',resumePortfolioSync);
-client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='INITIAL_SESSION')setTimeout(resumePortfolioSync,0);if(event==='SIGNED_OUT')note('Connexion Supabase requise.');});
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='INITIAL_SESSION')setTimeout(resumePortfolioSync,0);if(event==='SIGNED_OUT'){portfolioFirstReadV3=false;centralPortfolioHashConfirmed=false;centralPortfolioUpdatedAt=null;note('Connexion Supabase requise.');}});
 el('sbLogout').onclick=async()=>{const {error}=await client.auth.signOut();if(error)msg(error.message);};
 })();
 </script></body></html>
