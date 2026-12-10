@@ -819,7 +819,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </section>
 <section class="page" id="fiscalite"><div class="pagehead"><div><h2>Fiscalité</h2><p>Suivi distinct des plus/moins-values fiscales et des prélèvements.</p></div></div><div class="grid"><div class="card"><div class="metric-label">Résultat actions</div><div class="metric-value negative">−33,25 DH</div></div><div class="card"><div class="metric-label">TPCVM</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Restitution</div><div class="metric-value">0,00 DH</div></div><div class="card"><div class="metric-label">Période</div><div class="metric-value" style="font-size:17px">01/01–15/11/2026</div></div></div><div class="card"><h3>Détail du relevé fiscal</h3><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>+/- Value</th><th>TPCVM</th></tr></thead><tbody><tr><td>AKDITAL</td><td class="negative">−30,67 DH</td><td>0,00 DH</td></tr><tr><td>CIH</td><td class="negative">−2,58 DH</td><td>0,00 DH</td></tr></tbody></table></div><p class="small">Le résultat fiscal est conservé séparément des frais de courtage et des pertes latentes.</p></div></section>
 <section class="page" id="importation"><div class="pagehead"><div><h2>Importer un relevé PDF</h2><p>Le PDF Wafa Bourse est la source d’entrée. L’application met à jour le Portfolio, le Journal et le classeur Excel automatiquement.</p></div><button type="button" class="btn" onclick="go('accueil')">← Retour au portefeuille</button></div>
-<div class="card"><h3>Historique Wafa — import sécurisé V3.7.9</h3><p class="small">Copiez les opérations avec le connecteur depuis votre session Wafa ouverte. Le contrôle ne modifie ni le Journal ni Supabase.</p><a class="btn" href="wafa-history-connector.html" target="_blank" rel="noopener">Connecteur Historique</a><textarea id="wafaHistoryCaptureInput" placeholder="Coller les données du connecteur si nécessaire" rows="3"></textarea><button class="btn" type="button" onclick="previewHistoryCaptureV372()">Contrôler Historique</button><button class="btn primary" type="button" onclick="previewHistoryCaptureV372(true)">Importer et rapprocher automatiquement</button><p class="small" id="wafaHistoryCaptureStatus" role="status"></p><button class="btn primary" id="wafaHistoryApplyV374" type="button" onclick="applySafeHistoryV374()" disabled>Appliquer les corrections sûres</button><div id="wafaCrossSourceV376"></div><div id="wafaDiagnosticV377"></div><button class="btn" id="wafaReviewedV378" type="button" onclick="applySafeHistoryV374(true)" disabled>Fusionner les doublons PDF / Edge vérifiés</button><div id="wafaHistoryAuditV373"></div></div><div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. L’Historique du compte alimente le Journal et renseigne les apports identifiés dans les cartes de performance. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
+<div class="card"><h3>Historique Wafa — import sécurisé V3.8.5</h3><p class="small">Choisissez un JSON enregistré avec le connecteur V1.2, même ancien. La date originale est conservée. Aucun accès au presse-papiers. Le contrôle ne modifie ni le Journal ni Supabase.</p><a class="btn" href="wafa-history-connector.html" target="_blank" rel="noopener">Connecteur Historique</a><textarea id="wafaHistoryCaptureInput" oninput="invalidateHistoryV381()" placeholder="JSON du connecteur (facultatif)" rows="3"></textarea><label class="small" for="wafaHistoryJsonV380">Fichier historique JSON</label><input id="wafaHistoryJsonV380" type="file" accept=".json,application/json" onchange="chooseHistoryJsonV380(this.files[0])"><button class="btn" type="button" onclick="previewHistoryCaptureV372()">Contrôler Historique</button><button class="btn primary" type="button" onclick="previewHistoryCaptureV372(true)">Importer et rapprocher automatiquement</button><p class="small" id="wafaHistoryCaptureStatus" role="status"></p><button class="btn primary" id="wafaHistoryApplyV374" type="button" onclick="applySafeHistoryV374()" disabled>Appliquer les corrections sûres</button><div id="wafaCrossSourceV376"></div><div id="wafaDiagnosticV377"></div><button class="btn" id="wafaReviewedV378" type="button" onclick="applySafeHistoryV374(true)" disabled>Fusionner les doublons PDF / Edge vérifiés</button><div id="wafaHistoryAuditV373"></div></div><div class="card"><h3>1. Importer le relevé PDF — étape principale</h3><p class="small">Choisissez le relevé Wafa Bourse depuis Fichiers sur iPhone, iPad ou ordinateur. L’Historique du compte alimente le Journal et renseigne les apports identifiés dans les cartes de performance. Le relevé Titres / Positions alimente les positions. La Synthèse du portefeuille actualise le total comptable, les espèces et la valorisation datée. Excel est actualisé après validation.</p><div class="field"><label for="pdfFile">Fichier PDF Wafa Bourse</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" onchange="importWafaPdfFile(this.files&&this.files[0])"></div><div class="info">Choisissez le bon type de relevé : Historique du compte pour le Journal ; Relevé Titres / Positions pour les quantités, cours, PRMP et valorisations. Un historique seul ne contient pas les données nécessaires aux Positions. Les doublons sont ignorés et Excel est actualisé après validation.</div><h3 style="margin-top:20px">Ou utiliser le Copier-Coller</h3><div class="field"><label for="pdfPaste">Texte copié depuis le PDF Wafa Bourse</label><textarea id="pdfPaste" oninput="invalidateWafaPdfPreview()" rows="7" placeholder="Collez ici le tableau du relevé PDF : Valeur, Quantité, Cours/VL, Montant, PRMP, Perf., +/- Values latentes, Poids…"></textarea></div><div class="actions"><button class="btn" onclick="clearPdfPaste()">Effacer</button><button class="btn primary" onclick="previewPdfPositions()">Analyser et prévisualiser</button></div><p id="pdfImportMsg" class="small" aria-live="polite">Aucun fichier ni texte analysé.</p></div>
 <div class="card hidden" id="pdfPreviewCard"><h3>2. Vérifier les lignes détectées</h3><div class="tablewrap" id="pdfPreviewPositionsTable"><table><thead><tr><th>Valeur</th><th>Catégorie</th><th>Quantité</th><th>Cours / VL</th><th>Montant</th><th>PRMP</th><th>+/- latent</th><th>Perf.</th><th>Poids</th></tr></thead><tbody id="pdfPreviewRows"></tbody></table></div><div class="tablewrap hidden" id="pdfPreviewOperationsTable"><table>
  <thead><tr><th>Date</th><th>Opération</th><th>Valeur</th><th>Quantité</th><th>Prix unitaire (DH)</th><th>Montant net (DH)</th></tr></thead>
  <tbody id="pdfPreviewOperationsRows"></tbody>
@@ -3568,6 +3568,33 @@ function saveJournalSaleReview(event){
  render();
  status.textContent=operation.name+' · Résultat réalisé enregistré : '+fmt(journalSaleRealized(reviewed))+' DH.';
 }
+function journalControlTotalsV386(operations){
+ const t={count:operations.length,credits:0,buy:0,sell:0,debits:0,other:0,net:0,ht:0,tva:0,tradeFees:0,unclassified:0,rounding:0,missing:0,pending:0};
+ const cents=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Math.round(Number(v)*100);
+ for(const o of operations){
+  const d=o.brokerRecord||o,k=String(o.type||'').toUpperCase().trim();
+  let n=cents(d.net); if(n===null){t.missing++;continue;}
+  if(k==='ACHAT')n=-Math.abs(n);if(k==='VENTE')n=Math.abs(n);
+  t.net+=n;if(isPendingDeposit(o))t.pending++;
+  const buy=/^(ACHAT|SOUSCRI)/.test(k),sell=/^VENTE/.test(k),debit=k==='DEBIT';
+  if(k==='CREDIT')t.credits+=n;else if(buy)t.buy+=n;else if(sell)t.sell+=n;else if(debit)t.debits+=n;else t.other+=n;
+  if(!buy&&!sell&&!debit)continue;
+  const g=cents(d.gross??o.gross), p=o.historyFeeEvidenceV381||d.historyFeeEvidenceV381;
+  const cost=debit?-n:g===null?null:sell?g-n:-n-g;
+  if(cost===null||cost<0){t.missing++;continue;}
+  if(!debit)t.tradeFees+=cost;
+  if(p&&[p.total,p.commission,p.tva,p.rounding,p.otherDebit].every(v=>cents(v)!==null)&&Math.abs(cents(p.total)-cost)<=1&&cents(p.commission)+cents(p.tva)+cents(p.rounding)+cents(p.otherDebit)===cents(p.total)){
+   t.ht+=cents(p.commission);t.tva+=cents(p.tva);t.rounding+=cents(p.rounding);t.unclassified+=cost-cents(p.commission)-cents(p.tva)-cents(p.rounding);
+  }else{t.unclassified+=cost;}
+ }
+ return t;
+}
+function renderJournalControlV386(operations){
+ const t=journalControlTotalsV386(operations),s=state.wafaAccountSummary||{},money=n=>fmt(n/100),valid=v=>v!=null&&v!==''&&Number.isFinite(Number(v));
+ const compare=(label,v)=>{if(!valid(v))return [label,'Non disponible'];const diff=t.net-Math.round(Number(v)*100);return [label,money(Math.round(Number(v)*100))+' · écart '+money(diff),diff===0&&!t.missing&&!t.pending?'positive':'negative'];};
+ const rows=[['Opérations affichées',String(t.count)],['Total crédits / versements (nets)',money(t.credits)],['Achats et souscriptions (nets)',money(t.buy)],['Ventes (nettes)',money(t.sell)],['Débits hors achats / ventes',money(t.debits)],['Autres mouvements nets',money(t.other)],['Frais sur transactions (écart brut/net)',money(t.tradeFees)],['Commissions HT justifiées (partielle)',money(t.ht)],['TVA justifiée (partielle)',money(t.tva)],['Coûts non ventilés / autres débits',money(t.unclassified)],['Arrondis justifiés',money(t.rounding)],['Solde net du Journal',money(t.net)],compare('Espèces Wafabourse',s.cash),compare('Disponible Wafabourse',s.available)];
+ return '<section class="card" style="margin-top:16px"><h3>Synthèse de contrôle du Journal</h3><div class="tablewrap"><table style="min-width:0"><tbody>'+rows.map(r=>'<tr><th scope="row" style="white-space:normal;text-align:left">'+esc(r[0])+'</th><td class="'+(r[2]||'')+'" style="white-space:normal">'+esc(r[1])+'</td></tr>').join('')+'</tbody></table></div><p class="small">Comparaison avec le relevé du '+esc(s.sourceDate||'—')+'. Le solde net ne tient pas compte d’un éventuel solde initial. Les frais sont déjà inclus dans les montants nets : ne pas les soustraire une seconde fois. Les ventilations non justifiées restent non classées. '+t.missing+' anomalie(s) de montant ; '+t.pending+' apport(s) en attente. Un écart nul ne prouve pas l’exhaustivité du journal.</p></section>';
+}
 function renderPortfolioJournal(){
  renderJournalSaleReviews();
  document.getElementById('journalBcpRepairAction').classList.toggle('hidden',!findBcpJournalDuplicate(state.operations));
@@ -3599,9 +3626,9 @@ function renderPortfolioJournal(){
    const provenance=o.brokerRecord?' <small class="tag" title="Montants du relevé rapproché">Relevé rapproché</small>':
    isPendingDeposit(o)?' <small class="tag">En attente du relevé</small>':'';
    const date=validMasiDate(o.date)?formatPositionDate(o.date):o.date||'—';
-   return '<tr><td>'+esc(date)+'</td><td>'+esc(o.type||'—')+'</td><td>'+esc(o.name||'—')+provenance+'</td><td>'+esc(o.qty??'—')+'</td><td>'+amount(o.price)+'</td><td>'+amount(detail.fees)+'</td><td>'+amount(cashMovement(detail))+'</td></tr>';
+   return '<tr><td>'+esc(date)+'</td><td>'+esc(o.type||'—')+'</td><td>'+esc(o.name||'—')+provenance+'</td><td>'+esc(o.qty??'—')+'</td><td>'+amount(o.price)+'</td><td>'+amount(o.historyFeeEvidenceV381?.total??detail.historyFeeEvidenceV381?.total??detail.fees)+'</td><td>'+amount(cashMovement(detail))+'</td></tr>';
   }).join('')+
-  '</tbody></table></div>';
+  '</tbody></table></div>'+renderJournalControlV386(operations);
 }
 function positionDateIso(value){
  const text=String(value||'').trim();
@@ -4929,7 +4956,25 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function backup(){const blob=new Blob([JSON.stringify({app:'Mon Portfolio V2',account:'PEA',exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'});downloadBlob(blob,'Mon_Portfolio_V2_PEA_backup.json')}
-function restoreBackup(){const f=document.getElementById('restoreFile').files[0];if(!f){alert('Choisissez un fichier JSON.');return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!Array.isArray(d.positions)||!Array.isArray(d.dividends))throw Error('Format incompatible');state.positions=d.positions;state.dividends=d.dividends;state.operations=Array.isArray(d.operations)?d.operations:[];state.snapshots=Array.isArray(d.snapshots)?d.snapshots:[];state.masiCloses=validateMasiCloses(d.masiCloses);state.wafaAccountSummary=d.wafaAccountSummary||null;state.wafaJournalSyncDate=validMasiDate(d.wafaJournalSyncDate)?d.wafaJournalSyncDate:null;save();document.getElementById('backupMsg').textContent='Sauvegarde restaurée.'}catch(e){alert('Fichier invalide ou format non reconnu.')}};r.readAsText(f)}
+function restoreBackup(){
+ const f=document.getElementById('restoreFile').files[0];if(!f){alert('Choisissez un fichier JSON.');return;}
+ const before=JSON.stringify(state),raw=localStorage.getItem(KEY),r=new FileReader();
+ r.onload=()=>{try{
+  const j=JSON.parse(r.result),d=j.data||j;
+  if(j.account&&j.account!=='PEA')throw Error('Compte incompatible');
+  if(!d||!['positions','operations','dividends','snapshots'].every(k=>Array.isArray(d[k])))throw Error('Sauvegarde PEA incomplète');
+  if(before!==JSON.stringify(state)||raw!==localStorage.getItem(KEY))throw Error('Le portefeuille a changé pendant la lecture. Recommencez.');
+  const next=loadState(JSON.stringify({...state,...d}));
+  if(next.positions.length!==d.positions.length||next.operations.length!==d.operations.length||next.snapshots.length!==d.snapshots.length)throw Error('Données incompatibles');
+  if(!confirm('Restaurer cette sauvegarde PEA ? La version locale précédente sera conservée. La synchronisation automatique sera suspendue pour contrôle.'))return;
+  if(before!==JSON.stringify(state)||raw!==localStorage.getItem(KEY))throw Error('Le portefeuille a changé. Recommencez.');
+  localStorage.setItem(KEY+'_beforeManualRestore_'+Date.now(),before);
+  localStorage.setItem(KEY+'_sbAuto','0');const auto=document.getElementById('sbAutoSyncV385');if(auto)auto.checked=false;
+  centralPortfolioHashConfirmed=false;
+  localStorage.setItem(KEY,JSON.stringify(next));Object.assign(state,next);render();
+  document.getElementById('backupMsg').textContent='Sauvegarde restaurée localement. Synchronisation automatique suspendue : vérifiez les données avant de la réactiver.';
+ }catch(e){alert('Restauration refusée : '+e.message);}};r.onerror=()=>alert('Lecture du fichier impossible.');r.readAsText(f);
+}
 
 let pendingExcelSync=null;
 function excelNorm(v){return String(v??'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -5905,10 +5950,15 @@ async function refreshPeaQuotes(file,automatic=false){
  }
 }
 
+function validHistoryCaptureDateV384(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))return false;
+ const time=Date.parse(value);
+ return Number.isFinite(time)&&new Date(time).toISOString()===value&&time<=Date.now();
+}
 function validateWafaHistoryBridge(data){
  if(!data||data.schema!=='wafa-pea-history-v1'||!/^Portefeuille\(PEA\)\d+$/.test(data.account)||
-   !Number.isFinite(Date.parse(data.capturedAt))||Math.abs(Date.now()-Date.parse(data.capturedAt))>30*60*1000||
-   !Array.isArray(data.rows)||!data.rows.length||data.rows.length>5000)throw Error('Lecture de l’historique invalide ou expirée.');
+   !validHistoryCaptureDateV384(data.capturedAt)||
+   !Array.isArray(data.rows)||!data.rows.length||data.rows.length>5000)throw Error('Lecture de l’historique invalide : format ou date de capture incorrecte.');
  if(state.wafaAccountSummary?.account&&state.wafaAccountSummary.account!==data.account)
   throw Error('Le compte PEA diffère de celui déjà synchronisé.');
  const counts=new Map();
@@ -5932,7 +5982,7 @@ function validateWafaHistoryBridge(data){
 }
 
 function auditHistoryCaptureV372(existing,incoming){
- const key=o=>[o.date,String(o.type||'').trim().toUpperCase(),quoteKey(o.name||''),Number(o.qty||0),Number(o.price||0),Number(o.net)].join('|');
+ const key=o=>JSON.stringify([historyIdentityV373(o),o.net==null?null:Math.round(Number(o.net)*100)]);
  const counts=arr=>{const m=new Map();for(const o of arr){const k=key(o.brokerRecord||o);m.set(k,(m.get(k)||0)+1);}return m;};
  const dates=incoming.map(o=>o.date).sort(),from=dates[0],to=dates.at(-1);
  const local=existing.filter(o=>o.date>=from&&o.date<=to);
@@ -5954,6 +6004,17 @@ function historyIdentityV373(o){
  // Do not conflate distinct fee descriptions or identical repeated charges.
  return [o.date,type,name,Number(o.qty||0),Number(o.price||0),Math.round(Number(o.net)*100)].join('|');
 }
+// V3.8.0: distinguish actual net differences, fee presentation and incomplete fields.
+function historyAmountDiffV380(x,y){
+ const fields=[['net','Montant net'],['fees','Commissions'],['tva','TVA']];
+ const differences=[],missing=[];
+ for(const [key,label] of fields){
+  const a=key==='fees'&&x.historyFeeEvidenceV381?x.historyFeeEvidenceV381.commission:x[key],b=y[key];
+  if(a==null||b==null||!Number.isFinite(Number(a))||!Number.isFinite(Number(b))){missing.push(label);continue;}
+  if(Math.round(Number(a)*100)!==Math.round(Number(b)*100))differences.push(label);
+ }
+ return {differences,missing,status:differences.includes('Montant net')?'Montant net différent':differences.length?'Commissions / TVA différentes':missing.length?'Données financières incomplètes':'Rapproché'};
+}
 function planHistoryAuditV373(existing,incoming){
  const dates=incoming.map(o=>o.date).sort(),from=dates[0],to=dates.at(-1);
  const groups=new Map();
@@ -5965,8 +6026,8 @@ function planHistoryAuditV373(existing,incoming){
   const a=g.local,b=g.wafa;
   if(a.length===1&&b.length===1){
    const x=a[0],y=b[0];
-   const changed=['net','fees','tva'].some(k=>x[k]!=null&&y[k]!=null&&Math.abs(Number(x[k])-Number(y[k]))>.005);
-   result.push({status:changed?'Montants différents':'Rapproché',local:a,wafa:b});
+   const detail=historyAmountDiffV380(x,y);
+   result.push({status:detail.status,detail,local:a,wafa:b});
   }else if(!a.length)result.push({status:'Absent du Journal',local:a,wafa:b});
   else if(!b.length)result.push({status:'Local sans correspondance',local:a,wafa:b});
   else result.push({status:a.length===b.length?'Occurrences multiples à préserver':'Nombre d’occurrences différent',local:a,wafa:b});
@@ -5976,37 +6037,43 @@ function planHistoryAuditV373(existing,incoming){
 function renderHistoryAuditV373(existing,incoming){
  const host=document.getElementById('wafaHistoryAuditV373');
  const groups=planHistoryAuditV373(existing,incoming);
- const desc=rows=>rows.map(o=>o.date+' · '+o.type+' · '+o.name+' · '+fmt(Number(o.net))+' DH').join(' / ')||'—';
+ const money=v=>v==null||!Number.isFinite(Number(v))?'Non renseigné':fmt(Number(v))+' DH';
+ const desc=rows=>rows.map(o=>o.date+' · '+o.type+' · '+o.name+' · Qté '+(o.qty??'—')+' · Cours '+money(o.price)+' · Net '+money(o.net)+' · Frais enregistrés '+money(o.fees)+' · TVA '+money(o.tva)+(o.historyFeeEvidenceV381?' · Commission Wafa '+money(o.historyFeeEvidenceV381.commission)+' · Frais totaux '+money(o.historyFeeEvidenceV381.total):'')).join(' / ')||'—';
  host.innerHTML='<p class="small">Rapprochement par identité d’opération, sans suppression automatique. Les occurrences identiques restent distinctes. La période affichée ne prouve pas l’exhaustivité.</p><div class="tablewrap"><table><thead><tr><th>Statut</th><th>Journal local</th><th>Wafa Bourse</th></tr></thead><tbody>'+groups.filter(g=>g.status!=='Rapproché').map(g=>'<tr><td>'+esc(g.status)+'</td><td>'+esc(desc(g.local))+'</td><td>'+esc(desc(g.wafa))+'</td></tr>').join('')+'</tbody></table></div>';
+}
+// V3.8.1: preserve cash-derived total fees; keep broker ventilation separately.
+function historyFeeEvidenceV381(x,y){
+ const cents=n=>Math.round(n*100), numeric=n=>typeof n==='number'&&Number.isFinite(n);
+ if(![x.net,y.net,x.qty,y.qty,x.price,y.price,x.fees,y.fees,y.tva].every(numeric)||cents(x.net)!==cents(y.net)||x.qty!==y.qty||x.price!==y.price||y.fees<0||y.tva<0)return null;
+ const type=quoteKey(y.type),trade=/^(ACHAT|VENTE|SOUSCRI)/.test(type);
+ const debit=type==='DEBIT'&&y.qty===0&&y.price===0&&y.net<0;
+ if(!trade&&!debit)return null;
+ if(trade&&(y.qty<=0||y.price<=0))return null;
+ const gross=cents(y.qty*y.price),net=cents(y.net),total=debit?-net:/^VENTE/.test(type)?gross-net:-net-gross;
+ if(total<0||Math.abs(cents(x.fees)-total)>1&&cents(x.fees)!==cents(y.fees))return null;
+ const commission=cents(y.fees),tax=cents(y.tva),residual=total-commission-tax;
+ if(trade&&Math.abs(residual)>1)return null;
+ if(debit&&residual<0)return null;
+ return {total:total/100,commission:commission/100,tva:tax/100,rounding:trade?residual/100:0,otherDebit:debit?residual/100:0};
 }
 function planSafeHistoryUpdateV374(existing,incoming){
  const groups=new Map(),next=existing.slice();
  const add=(row,side,index)=>{const record=row.brokerRecord||row,k=historyIdentityV373(record);if(!groups.has(k))groups.set(k,{local:[],wafa:[]});groups.get(k)[side].push({row,record,index});};
  existing.forEach((row,i)=>add(row,'local',i));incoming.forEach((row,i)=>add(row,'wafa',i));
- let corrected=0,added=0,blocked=0;
- const ids=new Set(existing.flatMap(o=>[o.id,o.dedupeKey,o.brokerRecord?.id,o.journalAlternate?.id].filter(Boolean)));
+ let corrected=0,blocked=0;
  for(const g of groups.values()){
-  const a=g.local,b=g.wafa;if(!b.length)continue;
-  if(a.length===1&&b.length===1){
-   const {row,record,index}=a[0],fresh=b[0].record;
-   const trade=/^(ACHAT|VENTE|SOUSCRI)/.test(quoteKey(fresh.type||''));
-   if(isPendingDeposit(row)||row.saleReview||row.realized!=null||record.realized!=null||row.journalAlternate){blocked++;continue;}
-   if(!trade)continue;
-   const changed=['net','fees','tva'].some(k=>fresh[k]!=null&&(record[k]==null||Math.abs(Number(record[k])-Number(fresh[k]))>.005));
-   if(!changed)continue;
-   if(!Number.isFinite(fresh.net)||!Number.isFinite(fresh.qty)||fresh.qty<=0||!Number.isFinite(fresh.price)||fresh.price<=0){blocked++;continue;}
-   next[index]={...row,net:fresh.net,fees:fresh.fees,tva:fresh.tva,brokerRecord:{...fresh},historyCorrectionPrevious:row.historyCorrectionPrevious||record};
-   corrected++;continue;
-  }
-  if(!a.length&&b.length===1){
-   const fresh=b[0].record;
-   // Only add an isolated new date, avoiding aliases or ambiguous duplicates on existing dates.
-   if(existing.some(o=>o.date===fresh.date)||incoming.filter(o=>o.date===fresh.date).length!==1||!fresh.id||ids.has(fresh.id)){blocked++;continue;}
-   next.push(fresh);ids.add(fresh.id);added++;continue;
-  }
-  if(a.length!==b.length)blocked++;
+  const a=g.local,b=g.wafa;if(!b.length){blocked++;continue;}
+  if(a.length!==1||b.length!==1){blocked++;continue;}
+  const {row,record,index}=a[0],fresh=b[0].record;
+  if(historyAmountDiffV380(record,fresh).status==='Rapproché')continue;
+  if(isPendingDeposit(row)||row.saleReview||row.realized!=null||record.realized!=null||row.journalAlternate||row.note||row.notes||row.historyCrossSourceEvidence){blocked++;continue;}
+  const proof=historyFeeEvidenceV381(record,fresh);
+  if(!proof){blocked++;continue;}
+  if(JSON.stringify(row.historyFeeEvidenceV381)===JSON.stringify(proof))continue;
+  next[index]={...row,fees:proof.total,tva:proof.tva,historyFeeEvidenceV381:proof,historyCorrectionPrevious:row.historyCorrectionPrevious||record};
+  corrected++;
  }
- return {operations:next,corrected,added,blocked};
+ return {operations:next,corrected,added:0,blocked};
 }
 function deduplicateProvenHistoryV375(existing,incoming){
  const allowed=new Set(incoming.map(o=>o.dedupeKey).filter(k=>typeof k==='string'&&k.startsWith('wafa-dom-')));
@@ -6142,12 +6209,67 @@ function planFeeHistoryV379(existing,incoming){
  }
  return {operations:next.filter((_,i)=>!removed.has(i)),removed:removed.size};
 }
+// V3.8.5 — reconcile only unique identities and exact official net amounts.
 function planHistoryUpdateV378(existing,incoming,reviewed=false){
- const merge=reviewed?planReviewedHistoryV378(existing,incoming):{operations:existing,removed:0};
- const fees=reviewed?planFeeHistoryV379(merge.operations,incoming):{operations:merge.operations,removed:0};
- const plan=planHistoryUpdateV375(fees.operations,incoming);
- return {...plan,removed:plan.removed+merge.removed+fees.removed,merged:merge.removed+fees.removed};
+ const cents=n=>Math.round(Number(n)*100);
+ const key=o=>historyIdentityV373(o);
+ const groups=new Map(),next=existing.slice();
+ const add=(o,side,i)=>{const k=key(o.brokerRecord||o);if(!groups.has(k))groups.set(k,{local:[],wafa:[]});groups.get(k)[side].push({o,i});};
+ existing.forEach((o,i)=>add(o,'local',i));incoming.forEach((o,i)=>add(o,'wafa',i));
+ let corrected=0,blocked=0;
+ for(const {local,wafa} of groups.values()){
+  if(local.length!==1||wafa.length!==1){blocked++;continue;}
+  const {o,i}=local[0],f=wafa[0].o,r=o.brokerRecord||o;
+  if(isPendingDeposit(o)||o.saleReview||o.realized!=null||r.realized!=null||o.note||o.notes||o.historyCrossSourceEvidence){blocked++;continue;}
+  if(![r.net,f.net,r.qty,f.qty,r.price,f.price,f.fees,f.tva].every(n=>typeof n==='number'&&Number.isFinite(n))||cents(r.net)!==cents(f.net)||r.qty!==f.qty||r.price!==f.price){blocked++;continue;}
+  const t=quoteKey(f.type),trade=/^(ACHAT|VENTE|SOUSCRI)/.test(t),debit=t==='DEBIT'&&f.qty===0&&f.price===0&&f.net<0;
+  if(!trade&&!debit)continue;
+  if(trade&&(f.qty<=0||f.price<=0)){blocked++;continue;}
+  const gross=cents(f.qty*f.price),total=debit?-cents(f.net):/^VENTE/.test(t)?gross-cents(f.net):-cents(f.net)-gross;
+  const residual=total-cents(f.fees)-cents(f.tva);
+  if(total<0||f.fees<0||f.tva<0||residual< -1||(!debit&&!/OPCVM|SOUSCRI/.test(t)&&Math.abs(residual)>1)){blocked++;continue;}
+  // A manual cash value may differ only if an already linked broker record confirms the official net.
+  if(cents(o.net)!==cents(f.net)&&(!o.brokerRecord||key(o)!==key(f))){blocked++;continue;}
+  const proof={total:total/100,commission:f.fees,tva:f.tva,rounding:Math.abs(residual)<=1?residual/100:0,otherDebit:Math.abs(residual)>1?residual/100:0};
+  const replacement={...o,net:f.net,fees:proof.total,tva:f.tva,historyFeeEvidenceV381:proof};
+  if(o.brokerRecord)replacement.brokerRecord={...o.brokerRecord,net:f.net,fees:f.fees,tva:f.tva,historyFeeEvidenceV381:proof};
+  if(JSON.stringify(replacement)===JSON.stringify(o))continue;
+  replacement.historyCorrectionPrevious=o.historyCorrectionPrevious||o;
+  next[i]=replacement;corrected++;
+ }
+ // Cross-source fee duplicates are proposed, not deleted automatically.
+ return {operations:next,corrected,added:0,blocked,removed:0,merged:0};
 }
+function planConsolidatedHistoryV385(existing,incoming){
+ const base=planHistoryUpdateV378(existing,incoming);
+ const audit=auditHistoryCaptureV372(base.operations,incoming);
+ const cents=n=>Math.round(n*100),sum=rows=>rows.reduce((n,o)=>n+cents(o.net),0);
+ const groups=new Map(),removed=new Set(),next=base.operations.slice();
+ const eligible=o=>quoteKey(o.type)==='DEBIT'&&o.qty===0&&o.price===0&&o.net<0&&Number.isFinite(o.net);
+ const key=o=>o.date+'|'+cents(o.net);
+ const safe=o=>!o.brokerRecord&&!o.journalAlternate&&!o.saleReview&&o.realized==null&&!o.note&&!o.notes&&!o.historyCrossSourceEvidence&&!isPendingDeposit(o);
+ for(const f of incoming){if(eligible(f)&&quoteKey(f.name)==='FRAIS TRANSACTIONS OPCVM'){const k=key(f);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(f);}}
+ if(audit.missing===0)for(const [k,refs] of groups){
+  const local=next.map((o,i)=>({o,i})).filter(({o})=>eligible(o)&&key(o)===k);
+  const pdf=local.filter(({o})=>quoteKey(o.name)==='FRAIS TRANSACTIONS'&&/\.pdf$/i.test(o.source||'')&&safe(o)&&!o.historyCorrectionPrevious&&o.tva===0&&cents(o.fees)===-cents(o.net));
+  const edge=local.filter(({o})=>quoteKey(o.name)==='FRAIS TRANSACTIONS OPCVM'&&/^Wafa Bourse · Historique (Edge|en ligne)$/.test(o.source||'')&&safe(o)&&cents(o.fees)===-cents(o.net));
+  const n=refs.length;
+  if(local.length!==2*n||pdf.length!==n||edge.length!==n||incoming.filter(o=>eligible(o)&&key(o)===k).length!==n)continue;
+  if(new Set(local.map(x=>x.o.dedupeKey)).size!==2*n||new Set(refs.map(o=>o.dedupeKey)).size!==n)continue;
+  if(!refs.every(f=>f.fees===0&&Number.isFinite(f.tva)&&f.tva>=0&&cents(f.tva)<=-cents(f.net))||!edge.every(({o})=>refs.every(f=>o.tva===f.tva)))continue;
+  for(let i=0;i<n;i++){
+   const f=refs[i],e=edge[i],p=pdf[i];
+   next[e.i]={...e.o,historyFeeEvidenceV381:{total:-f.net,commission:f.fees,tva:f.tva,rounding:0,otherDebit:(-cents(f.net)-cents(f.tva))/100},historyCrossSourceEvidence:{pdf:p.o,edge:e.o,reference:f,rule:'Frais OPCVM : multiplicité PDF / Edge vérifiée',reviewedAt:new Date().toISOString()}};
+   removed.add(p.i);
+  }
+ }
+ const operations=next.filter((_,i)=>!removed.has(i));
+ const scoped=operations.filter(o=>o.date>=audit.from&&o.date<=audit.to);
+ const finalAudit=auditHistoryCaptureV372(operations,incoming);
+ if(removed.size&&(finalAudit.missing!==0||finalAudit.extra!==0||sum(scoped)!==sum(incoming)))return {...base,merged:0,removed:0};
+ return {...base,operations,merged:removed.size,removed:removed.size};
+}
+
 let pendingHistoryCaptureV374=null;
 function applySafeHistoryV374(reviewed=false){
  const status=document.getElementById('wafaHistoryCaptureStatus');
@@ -6157,7 +6279,8 @@ function applySafeHistoryV374(reviewed=false){
   const {data,baseline}=pendingHistoryCaptureV374;
   if(JSON.stringify(state.operations)!==baseline)throw Error('Journal modifié depuis le contrôle. Relancez le contrôle.');
   const rows=validateWafaHistoryBridge(data);
-  const plan=planHistoryUpdateV378(state.operations,rows,reviewed);
+  const plan=reviewed?planConsolidatedHistoryV385(state.operations,rows):planHistoryUpdateV378(state.operations,rows);
+  if(reviewed&&(!plan.removed||!confirm(`Appliquer les corrections sûres et retirer ${plan.removed} copies PDF identifiées ? Les originaux seront conservés dans la sauvegarde et les justificatifs.`)))return;
   if(!plan.corrected&&!plan.added&&!plan.removed){status.textContent='Aucune correction sûre disponible. '+plan.blocked+' groupe(s) à examiner.';return;}
   const before=JSON.stringify(state),raw=localStorage.getItem(KEY);
   if(!raw||JSON.stringify(loadState(raw).operations)!==baseline)throw Error('Journal local modifié. Relancez le contrôle.');
@@ -6173,32 +6296,58 @@ function applySafeHistoryV374(reviewed=false){
   renderHistoryDiagnosticV377(state.operations,rows);
  }catch(e){status.textContent='Import suspendu : '+e.message;}
 }
+function parseHistoryCaptureV380(raw){
+ raw=String(raw||'').replace(/^\uFEFF/,'').trim();
+ if(!raw)throw Error('Aucune donnée. Copiez les opérations depuis le connecteur ou choisissez un fichier JSON.');
+ if(raw.length>800000)throw Error('Lecture trop volumineuse.');
+ if(/^https?:\/\//i.test(raw))throw Error('Le presse-papiers contient un lien, pas les opérations JSON.');
+ if(!raw.startsWith('{'))throw Error('Le contenu est du texte ordinaire, pas un objet JSON du connecteur.');
+ let data;try{data=JSON.parse(raw);}catch(e){throw Error('JSON incomplet ou invalide. Recommencez la capture.');}
+ if(!data||data.schema!=='wafa-pea-history-v1')throw Error('Format JSON non reconnu : historique Wafa attendu.');
+ return data;
+}
+function invalidateHistoryV381(){
+ pendingHistoryCaptureV374=null;
+ for(const id of ['wafaHistoryApplyV374','wafaReviewedV378'])document.getElementById(id).disabled=true;
+ for(const id of ['wafaHistoryAuditV373','wafaCrossSourceV376','wafaDiagnosticV377','wafaHistoryCaptureStatus'])document.getElementById(id).textContent='';
+}
+async function chooseHistoryJsonV380(file){
+ if(!file)return;
+ const status=document.getElementById('wafaHistoryCaptureStatus');
+ const input=document.getElementById('wafaHistoryCaptureInput');
+ pendingHistoryCaptureV374=null;
+ document.getElementById('wafaHistoryApplyV374').disabled=true;
+ document.getElementById('wafaReviewedV378').disabled=true;
+ input.value='';
+ for(const id of ['wafaHistoryAuditV373','wafaCrossSourceV376','wafaDiagnosticV377'])document.getElementById(id).textContent='';
+ try{if(file.size>800000)throw Error('Fichier trop volumineux.');input.value=await file.text();await previewHistoryCaptureV372(false);}
+ catch(e){status.textContent='Lecture impossible : '+e.message;}
+ finally{document.getElementById('wafaHistoryJsonV380').value='';}
+}
 async function previewHistoryCaptureV372(autoApply=false){
  pendingHistoryCaptureV374=null;document.getElementById('wafaHistoryApplyV374').disabled=true;document.getElementById('wafaReviewedV378').disabled=true;
  const status=document.getElementById('wafaHistoryCaptureStatus'),input=document.getElementById('wafaHistoryCaptureInput');
  try{
-  const raw=input.value.trim()||await navigator.clipboard.readText();
-  if(raw.length>800000)throw Error('Lecture trop volumineuse.');
-  const data=JSON.parse(raw);
+  let raw=input.value.trim();
+  if(!raw)throw Error('Choisissez un fichier historique JSON.');
+  const data=parseHistoryCaptureV380(raw);
   const rows=validateWafaHistoryBridge(data);
   if(!state.wafaAccountSummary?.account)throw Error('Compte PEA de référence non établi.');
   const audit=auditHistoryCaptureV372(state.operations||[],rows);
   const flows=journalSnapshotFlows(rows);
-  status.textContent='Lecture : '+audit.incoming+' opérations · '+audit.from+' au '+audit.to+' · Journal local : '+audit.local+' · Concordances exactes : '+audit.matched+' · Lignes Wafa sans correspondance exacte : '+audit.missing+' · Lignes locales sans correspondance exacte : '+audit.extra+' · Flux nets identifiés : '+fmt(flows.reduce((n,f)=>n+f.net,0))+' DH. Contrôle uniquement : aucune donnée modifiée.';
+  status.textContent='Lecture : '+audit.incoming+' opérations · '+audit.from+' au '+audit.to+' · Journal local : '+audit.local+' · Concordances identité + net : '+audit.matched+' · Lignes Wafa sans correspondance identité + net : '+audit.missing+' · Lignes locales sans correspondance identité + net : '+audit.extra+' · Flux nets identifiés : '+fmt(flows.reduce((n,f)=>n+f.net,0))+' DH. Contrôle uniquement : aucune donnée modifiée.';
   renderHistoryAuditV373(state.operations||[],rows);
   renderCrossSourceV376(state.operations||[],rows);
   renderHistoryDiagnosticV377(state.operations||[],rows);
   const plan=planHistoryUpdateV378(state.operations||[],rows);
-  const reviewedBase=planReviewedHistoryV378(state.operations||[],rows);
-  const reviewedFees=planFeeHistoryV379(reviewedBase.operations,rows);
-  const reviewedPlan={removed:reviewedBase.removed+reviewedFees.removed};
+  const reviewedPlan=planConsolidatedHistoryV385(state.operations||[],rows);
   document.getElementById('wafaReviewedV378').disabled=!reviewedPlan.removed;
-  document.getElementById('wafaReviewedV378').textContent='Fusionner '+reviewedPlan.removed+' doublon(s) PDF / Edge vérifié(s)';
+  document.getElementById('wafaReviewedV378').textContent=reviewedPlan.removed?('Appliquer corrections + fusionner '+reviewedPlan.removed+' copies PDF vérifiées'):'Aucune fusion vérifiée disponible';
   pendingHistoryCaptureV374={data,baseline:JSON.stringify(state.operations)};
   document.getElementById('wafaHistoryApplyV374').disabled=!plan.corrected&&!plan.added&&!plan.removed;
+  status.textContent+=' Capture originale : '+new Date(data.capturedAt).toLocaleString('fr-FR')+' (heure locale).'+(Date.now()-Date.parse(data.capturedAt)>30*60*1000?' Historique archivé : ne garantit pas les opérations récentes.':'');
   status.textContent+=' Corrections sûres proposées : '+plan.corrected+' · Ajouts : '+plan.added+' · Copies identiques : '+plan.removed+' · Groupes à examiner : '+plan.blocked+'.';
-  input.value='';
-  if(autoApply&&(plan.corrected||plan.added||plan.removed))applySafeHistoryV374();
+  if(autoApply)status.textContent+=' Validation manuelle requise avant toute correction.';
  }catch(e){document.getElementById('wafaHistoryAuditV373').textContent='';document.getElementById('wafaCrossSourceV376').textContent='';document.getElementById('wafaDiagnosticV377').textContent='';status.textContent='Contrôle impossible : '+e.message;}
 }
 function planWafaBridgeJournal(data){
@@ -6392,6 +6541,7 @@ gdAutoMsg(gdAuto.checked?'Reconnectez Google Drive.':'Synchronisation automatiqu
 // Legacy direct Google Drive synchronization disabled; existing backups retained.
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 (()=>{const el=id=>document.getElementById(id),msg=t=>el('sbAuthStatus').textContent=t;let client,recovering=false;
+if(location.protocol!=='https:'||location.origin!=='https://lhoussailjaja-create.github.io'){msg('Ouvrez la page officielle HTTPS pour utiliser Supabase.');el('dashSupabaseConnectionV365').textContent='Supabase : accès réservé à la page officielle HTTPS';return;}
 try{client=window.supabase.createClient('https://hjjigjujfaqjhqwmiqxl.supabase.co','sb_publishable_78s5mXp3xmC5HhIWVC2KzQ_K9EfZg4z',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){msg('Connexion indisponible.');const host=el('dashSupabaseConnectionV365');if(host)host.textContent='Supabase : Connexion indisponible';return;}
 const show=(session)=>{el('sbAdvanced').hidden=!session||recovering;if(!session||recovering)el('sbAdvanced').open=false;el('sbLogin').hidden=!!session||recovering;el('sbRecovery').hidden=!recovering;el('sbLogout').hidden=!session||recovering;el('sbDriveTest').hidden=!session||recovering;el('sbDriveLatest').hidden=!session||recovering;el('sbDriveRestore').hidden=!session||recovering;el('sbDriveSave').hidden=!session||recovering;if(!session)el('sbDriveTestStatus').textContent='';};
 client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovering=true;show(session);msg('Choisissez votre nouveau mot de passe.');el('sbAuthPanel').scrollIntoView();if(typeof go==='function')go('parametres');return;}show(session);if(!recovering)msg(session?'Connecté à Supabase.':'Non connecté.');});
@@ -6407,7 +6557,7 @@ el('sbDriveLatest').onclick=async()=>{const btn=el('sbDriveLatest'),status=el('s
 
 // Synchronisation Supabase : aucune écriture sans base commune.
 const autoKey=KEY+'_sbAuto', baseKey=KEY+'_sbAutoBaseDirectV1';
-const auto=document.createElement('input');auto.type='checkbox';auto.checked=localStorage.getItem(autoKey)!=='0';
+const auto=document.createElement('input');auto.type='checkbox';auto.checked=localStorage.getItem(autoKey)!=='0';auto.id='sbAutoSyncV385';
 const autoLabel=document.createElement('label');autoLabel.className='small';autoLabel.append(auto,document.createTextNode(' Synchronisation automatique via Supabase'));
 const autoStatus=document.createElement('p');autoStatus.className='small';autoStatus.setAttribute('role','status');
 const pullButton=document.createElement('button');pullButton.type='button';pullButton.className='btn primary';pullButton.textContent='Récupérer le portefeuille Supabase';pullButton.onclick=()=>el('sbDriveRestore').onclick();
@@ -6567,7 +6717,7 @@ async function sbAutoTick(){
  location.reload();return;
  }
  if(hash!==base.hash&&rh===base.hash){
- if(!unchanged())return;
+ if(!auto.checked||!unchanged())return;
  const saved=await invoke({action:'save',expectedId:remote.file.id,data:snapshot});
  if(!saved.file?.id)throw Error('Confirmation absente.');
  mark(saved.file.id,hash);
