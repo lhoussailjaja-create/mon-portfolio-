@@ -1868,7 +1868,9 @@ function rememberPublishedStockCloses(data){
 }
 async function loadPublishedCloses(automatic,report){
  const savedBeforeFetch=localStorage.getItem(KEY);
- const [,stocks]=await Promise.allSettled([refreshPublishedMasi(),readPublishedMarketFile('clotures-actions.json')]);
+ const masiTask=refreshPublishedMasi();
+ void Promise.resolve(masiTask).catch(()=>{});
+ const [stocks]=await Promise.allSettled([readPublishedMarketFile('clotures-actions.json')]);
  if(stocks.status==='fulfilled'){rememberPublishedStockCloses(stocks.value);renderPositionResults();}
  const session=Object.keys(publishedStockCloses).sort().at(-1);
  let message='Clôtures officielles indisponibles.';
@@ -6057,6 +6059,8 @@ async function refreshPeaQuotes(file,automatic=false){
  if(button.disabled)return;
  peaOfficialStatusV34=null;peaVerificationTimeV34=null;
  button.disabled=choose.disabled=true;status.textContent=automatic?'Actualisation automatique en cours…':'Lecture et validation des cours…';
+ const originalLabel=button.textContent;button.textContent='Actualisation en cours…';button.setAttribute('aria-busy','true');
+ await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
  let reportPlan,officialReport,cloudReport,fundReport;
  const beforeRun=automatic?null:state.positions.map(p=>({...p}));const outsideBefore=automatic?null:outsideMarketPlanV389(cloudMarketA6?planCloudReportA13():null).quotes;const runErrors=[];
  const summary=document.getElementById('quoteRunSummaryV386');if(beforeRun&&summary){summary.hidden=false;summary.textContent='Actualisation en cours…';}
@@ -6068,6 +6072,8 @@ async function refreshPeaQuotes(file,automatic=false){
    await readPublishedMarketFile('clotures-actions.json').then(rememberPublishedStockCloses).catch(()=>{});
   }else{
    const officialStatus=await loadPublishedCloses(automatic,report);
+   status.textContent='Cours traités · lecture des sources complémentaires…';
+   await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
    if(window.refreshCloudMarketA12){
     const priorRead=cloudMarketReadAtA6;
     await window.refreshCloudMarketA12();
@@ -6079,13 +6085,13 @@ async function refreshPeaQuotes(file,automatic=false){
  }catch(e){runErrors.push(e.message);status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
   try{
-   try{renderPeaStockQuoteDetails(reportPlan);renderOutsidePeaQuotes(reportPlan);renderHoldingsTicker();renderAnalysis();}catch(e){runErrors.push("Affichage actions : "+e.message);}
+   try{renderPeaStockQuoteDetails(reportPlan);renderOutsidePeaQuotes(reportPlan);renderHoldingsTicker();if(document.getElementById('analyse').classList.contains('active'))renderAnalysis();}catch(e){runErrors.push("Affichage actions : "+e.message);}
    try{await loadPublishedFundValues(automatic,result=>{fundReport=result;},fundPreload);}catch(e){runErrors.push("VL : "+e.message);}
   }
   finally{
    try{if(peaOfficialStatusV34!==null){peaVerificationTimeV34=peaQuoteActionTime();renderPeaLiveStatusV34();}
    else status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';}catch(e){runErrors.push("Statut : "+e.message);}
-   button.disabled=choose.disabled=false;
+   button.disabled=choose.disabled=false;button.textContent=originalLabel;button.removeAttribute('aria-busy');
    document.getElementById('peaQuoteFile').value='';
    if(beforeRun){if(!officialReport&&!cloudReport)runErrors.push('Aucune lecture action confirmée');if(!fundReport?.applied)runErrors.push('Lecture ou application des VL non confirmée');if(fundReport?.partial)runErrors.push('Une source OPCVM indisponible');try{renderQuoteRunV386(beforeRun,officialReport,cloudReport,fundReport,runErrors,outsideBefore);}catch(e){if(summary){summary.hidden=false;summary.textContent="Résumé indisponible : "+e.message+". "+runErrors.join(" · ");}}}
   }
