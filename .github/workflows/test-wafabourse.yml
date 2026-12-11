@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import urllib.request as u, http.cookiejar, json, ssl, datetime
+          import urllib.request as u, urllib.error, http.cookiejar, json, ssl, datetime
           base='https://www.wafabourse.com'
           page=base+'/fr/market-tracking/instruments-financiers'
           opener=u.build_opener(u.HTTPCookieProcessor(http.cookiejar.CookieJar()),u.HTTPSHandler(context=ssl.create_default_context()))
@@ -50,17 +50,6 @@ jobs:
           if not quotes: raise SystemExit('ECHEC: aucune cotation reconnue')
           for q in quotes[:10]: print({k:v for k,v in q.items() if k in ('Symbol','Cours','Variation','Seance','DateCours','DateCotation')})
           print('Champs disponibles:',sorted(set().union(*(q.keys() for q in quotes))))
-          print('TEST 2 - Controle des dates')
-          for symbol in ['AKT', 'IAM', 'MSA', 'TMA', 'AGM']:
-              payload = {'ACTIONS': [{'ACTION': {'NAME': 'VALEUR-GRAPH', 'TYPE': 'SELECT', 'VALUE': 'VALEUR-GRAPH'}, 'PARAMS': [{'NAME': 'Symbol_', 'TYPE': 'S', 'VALUE': symbol}]}]}
-              result = json.loads(request('/api/proxy/data/JNNJ', json.dumps(payload).encode(), {'Content-Type': 'application/json', 'x-proxy-token': token}))
-              block = result[0]['VALEUR-GRAPH']
-              data = block.get('Data', [])
-              if not block.get('Valid') or not data:
-                  print(symbol, 'NON VALIDE')
-                  raise SystemExit(1)
-              last = max(data, key=lambda x: datetime.datetime.strptime(x['Seance'], '%d/%m/%Y %H:%M:%S'))
-              print(symbol, 'Date:', last['Seance'], 'Cours:', last['Cours'], 'Volume:', last.get('Volume'))
           from zoneinfo import ZoneInfo
           from pathlib import Path
           from decimal import Decimal, InvalidOperation
@@ -83,9 +72,14 @@ jobs:
               return sorted(block['Data'], key=session_date)
           report = []
           symbols = sorted({q['Symbol'] for q in quotes if isinstance(q.get('Symbol'), str) and q['Symbol'].strip()})
-          print('TEST 4 - Symboles uniques:', len(symbols), 'sur', len(quotes), 'lignes')
+          print('TEST 4.1 - Symboles uniques:', len(symbols), 'sur', len(quotes), 'lignes')
+          stop_reason = None
           for symbol in symbols:
               entry = {'symbol': symbol, 'status': 'blocked', 'quote_date': None, 'price_mad': None, 'session_date': None, 'volume_mad': None}
+              if stop_reason:
+                  entry.update(reason=stop_reason, status='not_attempted')
+                  report.append(entry)
+                  continue
               try:
                   matches = [q for q in quotes if q['Symbol'] == symbol]
                   if len(matches) != 1:
@@ -109,24 +103,34 @@ jobs:
                       entry['status'] = 'historical_trade'
                   else:
                       entry['status'] = 'dated_trade_today'
+              except urllib.error.HTTPError as exc:
+                  entry['reason'] = 'HTTP ' + str(exc.code)
+                  entry['http_status'] = exc.code
+                  retry = exc.headers.get('Retry-After', '')
+                  if retry.isdigit(): entry['retry_after_seconds'] = int(retry)
+                  print(symbol, entry['reason'], 'Retry-After:', retry if retry.isdigit() else 'non chiffre / absent', flush=True)
+                  if exc.code in (401, 403, 429, 503):
+                      stop_reason = 'Collecte suspendue apres HTTP ' + str(exc.code)
+              except ValueError as exc:
+                  entry['reason'] = str(exc) if str(exc) in ('Historique absent','Ticker absent ou ambigu','Date future','Aucune transaction historique verifiable') else 'Valeur ou date invalide'
               except Exception as exc:
                   entry['reason'] = type(exc).__name__
               report.append(entry)
               print(json.dumps(entry, ensure_ascii=False), flush=True)
-              time.sleep(1.5)
+              time.sleep(3)
           output = {'schema_version': 1, 'source': 'Wafabourse', 'test_only': True, 'retrieved_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'local_date': today.isoformat(), 'quotes': report}
-          Path('wafabourse-test-04.json').write_text(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
+          Path('wafabourse-test-041.json').write_text(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
           from collections import Counter
-          print('BILAN TEST 4:', dict(Counter(x['status'] for x in report)), flush=True)
-          if len(report) != len(quotes) or any(x['status'] == 'blocked' for x in report):
-              raise SystemExit('TEST 4: donnees bloquees, consulter artefact')
-          print('FIN TEST 4 - JSON de test uniquement, aucune publication')
+          print('BILAN TEST 4.1:', dict(Counter(x['status'] for x in report)), flush=True)
+          if len(report) != len(quotes) or any(x['status'] in ('blocked', 'not_attempted') for x in report):
+              raise SystemExit('TEST 4.1: donnees bloquees, consulter artefact')
+          print('FIN TEST 4.1 - JSON de test uniquement, aucune publication')
           PY
       - name: Conserver le JSON de test
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wafabourse-test-03
-          path: wafabourse-test-03.json
+          name: wafabourse-test-041
+          path: wafabourse-test-041.json
           if-no-files-found: warn
           retention-days: 7
