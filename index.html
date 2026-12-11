@@ -1920,14 +1920,23 @@ function renderMasiComparison(rows){
  const closes={...state.masiCloses,...verified,...publishedMasiCloses};
  for(const d of masiArchiveConflictsV362)delete closes[d];
  const formatDate=date=>date.split('-').reverse().join('/');
- const full=portfolioMasiSeries(rows,state.dividends,closes,journalFlows);
- if(full.invalid){host.textContent='Comparaison suspendue : performance non confirmée ou dates sources non exploitables.';return;}
- const pending=full.missing.length?
-  'En attente des clôtures officielles du MASI pour le '+full.missing.map(formatDate).join(', ')+'. Actualisation automatique.':'';
- let available=rows.length;
- while(available>0&&full.missing.includes(snapshotMasiSessionV36(rows[available-1])))available--;
- const result=available===rows.length?full:
-  available>=2?portfolioMasiSeries(rows.slice(0,available),state.dividends,closes,journalFlows):{};
+ // Comparer uniquement un segment continu, sans franchir un flux non confirmé.
+ const segments=[]; let segment=[];
+ const usable=row=>{const d=snapshotMasiSessionV36(row);return !!d&&Number.isFinite(closes[d])&&closes[d]>0;};
+ for(const row of rows){
+  if(!usable(row)){if(segment.length>=2)segments.push(segment);segment=[];continue;}
+  const prev=segment.at(-1);
+  if(prev&&(snapshotMasiSessionV36(row)<snapshotMasiSessionV36(prev)||intervalExternalFlowV37(prev,row)===null)){
+   if(segment.length>=2)segments.push(segment);segment=[];
+  }
+  segment.push(row);
+ }
+ if(segment.length>=2)segments.push(segment);
+ const candidates=segments.map(part=>({part,result:portfolioMasiSeries(part,state.dividends,closes,journalFlows)})).filter(x=>x.result.points?.length>=2&&x.result.points.every(p=>Number.isFinite(p.pea)&&Number.isFinite(p.masi)));
+ const chosen=candidates.sort((a,b)=>b.part.length-a.part.length||b.part.at(-1).date.localeCompare(a.part.at(-1).date))[0];
+ const result=chosen?.result||{};
+ const missing=[...new Set(rows.map(snapshotMasiSessionV36).filter(d=>d&&(!Number.isFinite(closes[d])||closes[d]<=0)))];
+ const pending=[chosen&&chosen.part.length<rows.length?'Comparaison partielle : seules les périodes continues avec flux confirmés et clôtures disponibles sont incluses.':!chosen?'Comparaison suspendue : aucun intervalle confirmé avec clôtures disponibles. Vérifier les flux du Journal.':'',missing.length?'Clôtures MASI manquantes : '+missing.map(formatDate).join(', ')+'.':''].filter(Boolean).join(' ');
  if(!result.points){
   host.textContent=[pending,masiArchiveStatusV362].filter(Boolean).join(' ');
   return;
