@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '30 8 * * 1-5'
   workflow_dispatch:
+    inputs:
+      publier:
+        description: Autoriser la publication apres validation
+        type: boolean
+        default: false
   push:
     paths:
       - '.github/workflows/vl-opcvm.yml'
@@ -16,9 +21,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer le lecteur Excel
+        run: python -m pip install openpyxl==3.1.5
       - name: Lire les valeurs liquidatives
-        run: python3 scripts/collecter_vl_opcvm.py
+        run: python scripts/collecter_vl_opcvm.py
       - name: Publier les nouvelles valeurs
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publier == true) || (github.event_name == 'schedule' && vars.ASFIM_PUBLICATION == 'true') }}
         run: |
           git add vl-opcvm.json
           git diff --cached --quiet && exit 0
