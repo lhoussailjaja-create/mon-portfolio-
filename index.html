@@ -913,6 +913,7 @@ function go(id){
  const inPortfolioSubpage=portfolioSubpages.has(id);
  if(inPortfolioSubpage&&!portfolioSubpages.has(current))portfolioReturnScroll=current==='accueil'?window.scrollY:0;
  if(id==='analyse')document.getElementById('analysisDiagnostic').open=false;
+ if(typeof startupTasksV3810!=='undefined'&&startupTasksV3810.length){const task=id==='analyse'?renderAnalysis:id==='journal'?renderPortfolioJournal:null;if(task&&startupTasksV3810.includes(task)){startupTasksV3810.splice(startupTasksV3810.indexOf(task),1);task();}}
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===id));
  const parent=inPortfolioSubpage?'accueil':id;
  document.querySelectorAll('.nav').forEach(button=>{
@@ -4976,16 +4977,12 @@ function renderPositionDetail(){
  host.innerHTML='<div class="metric-value">'+esc(money(r.quote))+' <small class="'+tone(daily)+'" style="font-size:12px">'+esc(pct(daily))+'</small></div><p class="small">'+esc(date?formatPositionDate(date):'Date indisponible')+(held.some(x=>x.marketUpdateMode==='supabase_observed')?' · Cours indicatif non certifié':'')+'</p>'+chart+'<div class="pd-grid">'+cells.map(metric).join('')+'</div><div class="pd-section"><b>Cours face au PRMP</b><p>'+esc(money(r.quote))+' / '+esc(money(prmp))+'</p></div><div class="pd-section"><b>Dividendes confirmés / prévisionnels enregistrés</b>'+ (divs.length?divs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<p class="small">'+esc(formatPositionDate(x.date))+' · '+esc(x.status)+' · '+esc(money(Number(x.amount)))+'</p>').join(''):'<p class="small">Aucun dividende enregistré.</p>')+'</div><div class="pd-section"><b>Diagnostic financier</b><p class="small">'+diagnostic+'</p><button type="button" class="btn" onclick="document.getElementById(\'positionDetailDialog\').close();go(\'analyse\');document.getElementById(\'analysisDiagnostic\').open=true">Voir Diagnostic</button></div>';
 }
 
-function render(){
+function render(startup=false){
  renderFundQuoteDetails();
  renderHoldingsTicker();
  const results=positionResults();
  renderPositionResults(results);
- renderAnalysis();
- renderDividendCalendar();
- renderSnapshotManager();
- renderPortfolioJournal();
- populateDividendPositions();
+ if(!startup){renderAnalysis();renderDividendCalendar();renderSnapshotManager();renderPortfolioJournal();populateDividendPositions();}
  const syncNotice=document.getElementById('wafaSyncStatus');
  if(syncNotice&&state.importIssues&&state.importIssues.length){const n=state.importIssues.length;syncNotice.innerHTML='<p class="small">Correction automatique : '+n+' ancienne(s) ligne(s) numérique(s) sans nom de valeur ont été retirées de la liste active et archivées dans les données locales. Aucune opération, dividende ou position valide n’a été supprimé.</p>';}
  const totalPositions=state.positions.reduce((sum,position)=>sum+portfolioPositionValue(position),0);
@@ -4995,7 +4992,7 @@ function render(){
  renderDashboardMetrics(received);
  document.getElementById('dReceived').textContent=fmt(received)+' DH';document.getElementById('dForecast').textContent=fmt(forecast)+' DH';document.getElementById('dCount').textContent=confirmedDividends.length;
  const dr=document.getElementById('divRows');dr.innerHTML=confirmedDividends.length?confirmedDividends.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.date||'—')}</td><td>${fmt(Number(d.amount)||0)} DH</td><td><span class="tag">${esc(d.status)}</span></td><td>${esc(d.confirmationSource||'—')}</td><td><button class="btn danger" onclick="deleteDividend('${d.id}')">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucun dividende confirmé enregistré.</td></tr>';
- const dashReceived=document.getElementById('dashDividends');if(dashReceived)dashReceived.textContent=fmt(received)+' DH';const passive=document.getElementById('dashPassive');if(passive)passive.textContent=fmt(received)+' DH';const dashForecast=document.getElementById('dashForecast');if(dashForecast)dashForecast.textContent=fmt(forecast)+' DH';const pc=document.getElementById('dashPositionCount');if(pc)pc.textContent=state.positions.length;const ls=document.getElementById('lastSnapshot');if(ls)ls.textContent=state.snapshots.length?state.snapshots[state.snapshots.length-1].date:'Non disponible';renderChart();renderHeatmap(results);renderDividendAnalytics();
+ const dashReceived=document.getElementById('dashDividends');if(dashReceived)dashReceived.textContent=fmt(received)+' DH';const passive=document.getElementById('dashPassive');if(passive)passive.textContent=fmt(received)+' DH';const dashForecast=document.getElementById('dashForecast');if(dashForecast)dashForecast.textContent=fmt(forecast)+' DH';const pc=document.getElementById('dashPositionCount');if(pc)pc.textContent=state.positions.length;const ls=document.getElementById('lastSnapshot');if(ls)ls.textContent=state.snapshots.length?state.snapshots[state.snapshots.length-1].date:'Non disponible';renderChart();renderHeatmap(results);if(!startup)renderDividendAnalytics();
  if(document.getElementById('positionDetailDialog').open)renderPositionDetail();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -5641,11 +5638,19 @@ function calculateDividendProjection(){
 
 // Initialisation déplacée après les constantes et fonctions du contrôleur de dividendes
 // pour éviter l'accès aux constantes avant leur initialisation (Temporal Dead Zone).
-render();
-renderMarketDividends();
-renderMarketNotifications();
-renderOfficialDividendHistory();
-renderDividendAnalytics();
+// Premier affichage local, puis répartir les modules secondaires entre les frames.
+render(true);
+const startupTasksV3810=[
+ renderAnalysis,renderDividendCalendar,renderSnapshotManager,renderPortfolioJournal,populateDividendPositions,
+ renderMarketDividends,renderMarketNotifications,renderOfficialDividendHistory,renderDividendAnalytics
+];
+function runStartupTasksV3810(){
+ const task=startupTasksV3810.shift();
+ if(!task)return;
+ try{task();}catch(e){console.error('Initialisation du module',e);}
+ if(startupTasksV3810.length)setTimeout(runStartupTasksV3810,0);
+}
+requestAnimationFrame(()=>setTimeout(runStartupTasksV3810,0));
 setTimeout(()=>{refreshAnalysisPublications();refreshAnalysisMarketBulletin();},1200);
 let lastVisiblePeaQuoteCheck=0;
 function refreshVisiblePeaQuotes(){
