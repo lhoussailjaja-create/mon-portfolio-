@@ -60,7 +60,8 @@ def download(day):
 
 def collect(today):
     batches=[]; kinds=set()
-    # Last ten calendar days, weekdays only. Stop after both publication types.
+    # Recheck every business date, including holes in the archive.
+    # Scheduled runs retry missing/empty files without inventing NAVs.
     for n in range(10):
         day=today-timedelta(days=n)
         if day.weekday()>=5: continue
@@ -69,10 +70,33 @@ def collect(today):
         except Exception as exc:
             print(f'::warning::ASFIM {day}: {exc}'); continue
         batches.append(batch); kinds.add(batch[1])
-        if len(kinds)==2: break
-    if not batches: raise SystemExit('ASFIM indisponible: archive conservee')
+    if not batches: print('::warning::ASFIM indisponible: anciennes VL conservees')
     if len(kinds)!=2: print('::warning::Une periodicite de publication manque')
     return batches
+
+def mark_freshness(archive, batches, today):
+    checked_at=datetime.now(ZoneInfo('Africa/Casablanca')).isoformat()
+    # Require at least the preceding working day's daily NAV, or the
+    # preceding Friday's weekly NAV. Same-day publication is not assumed.
+    daily=today-timedelta(days=1)
+    while daily.weekday()>=5: daily-=timedelta(days=1)
+    weekly=today-timedelta(days=1)
+    while weekly.weekday()!=4: weekly-=timedelta(days=1)
+    seen={}
+    for day,kind,records in batches:
+        for isin,(_,period,value) in records.items():
+            seen.setdefault(isin,{})[day.isoformat()]=value
+    for item in archive.values():
+        period=item.get('periodicity')
+        expected=(daily if period=='QUOTIDIENNE' else weekly).isoformat()
+        values=item.get('values',{})
+        verified=[d for d,v in seen.get(item.get('isin'),{}).items()
+                  if d in values and math.isclose(values[d],v,rel_tol=0,abs_tol=0.000001)]
+        latest=max(verified,default=None)
+        status='verified' if latest and latest>=expected else 'pending' if batches else 'unavailable'
+        item['asfim_check']={'checked_at':checked_at,'expected_date':expected,
+                             'latest_verified_date':latest,'status':status}
+    return archive
 
 def merge(archive, batches, today):
     index={}
@@ -123,6 +147,7 @@ def main():
     batches=[read_xlsx(p.read_bytes(),today) for p in args.file] if args.file else collect(today)
     archive=json.loads(args.archive.read_text(encoding='utf-8')) if args.archive.exists() else {}
     result=merge(archive,batches,today)
+    if not args.file: mark_freshness(result,batches,today)
     output=args.output or args.archive
     temp=output.with_suffix('.tmp')
     temp.write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf-8')
