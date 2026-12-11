@@ -1,127 +1,131 @@
-"""Collect dated NAVs without silently replacing conflicting or newer values."""
+"""ASFIM NAV collector. Keep existing name-keyed archive and all historical NAVs."""
+import argparse
+import io
 import json
 import math
 import re
-import unicodedata
-from datetime import date, datetime
-from html.parser import HTMLParser
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
+from openpyxl import load_workbook
 
+BASE = 'https://asfim.ma/api/fundshare.php?endpoint=performances%2Fexport&date='
 ARCHIVE = Path('vl-opcvm.json')
-BANK = 'https://attijarinet.attijariwafa.com/particulier/public/valeurliquidative'
-FUNDS = {
-    'ATTIJARI ACTIONS': ('attijari-actions-75', 3),
-    'ATTIJARI AL MOUCHARAKA': ('attijari-al-moucharaka-76', 10),
-    'ATTIJARI DIVIDEND FUND': ('attijari-dividend-fund-79', 10),
-    'WG LOW VOLATILITY FACTOR FUND': ('wg-low-volatility-factor-fund-613', 10),
-}
 
-def fetch(url):
-    with urlopen(Request(url, headers={'User-Agent':'MonPortfolio/1.1', 'Cache-Control':'no-cache'}), timeout=20) as response:
-        return response.read(4_000_000).decode(response.headers.get_content_charset() or 'utf-8')
+def read_xlsx(data, today, expected=None):
+    wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    try:
+        rows = iter(wb.active.values)
+        title = str(next(rows)[0])
+        match = re.fullmatch(r'Tableau des performances (quotidiennes|hebdomadaires) au (\d{2}-\d{2}-\d{4})', title.strip(), re.I)
+        if not match:
+            raise ValueError('Titre ASFIM non reconnu')
+        day = datetime.strptime(match[2], '%d-%m-%Y').date()
+        if day > today or (expected is not None and day != expected):
+            raise ValueError('Date XLSX incoherente')
+        headers = [str(x).strip().upper() for x in next(rows)]
+        cols = [headers.index(k) for k in ('CODE ISIN','OPCVM','PÉRIODICITÉ VL','VL')]
+        records = {}; rejected = 0
+        for row in rows:
+            isin, name, period, value = (row[i] for i in cols)
+            if not isin and not name: continue
+            isin, name, period = (str(x or '').strip().upper() for x in (isin,name,period))
+            if not re.fullmatch(r'MA[A-Z0-9]{10}',isin) or not name or period not in ('QUOTIDIENNE','HEBDOMADAIRE') or type(value) not in (int,float) or not math.isfinite(value) or value <= 0:
+                rejected += 1; continue
+            if match[1].lower() == 'quotidiennes' and period != 'QUOTIDIENNE':
+                raise ValueError('Periodicite incoherente')
+            record = (name, period, value)
+            if isin in records and records[isin] != record:
+                raise ValueError('ISIN contradictoire: '+isin)
+            records[isin] = record
+        if not records: raise ValueError('Aucune VL exploitable')
+        if len({r[0] for r in records.values()}) != len(records):
+            raise ValueError('Noms ambigus: archive non modifiee')
+        print(f'{day}: {len(records)} OPCVM; {rejected} lignes rejetees; {match[1]}')
+        return day, match[1].lower(), records
+    finally:
+        wb.close()
 
-def valid(value):
-    return type(value) in (int,float) and math.isfinite(value) and value > 0
+def download(day):
+    url = BASE + day.isoformat()
+    req = Request(url, headers={'User-Agent':'MonPortfolio/3.0','Accept':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Referer':'https://asfim.ma/publications/tableaux-des-performances/'})
+    with urlopen(req, timeout=15) as response:
+        if not response.geturl().startswith('https://asfim.ma/'):
+            raise ValueError('Redirection non autorisee')
+        data = response.read(8_000_001)
+        if len(data)>8_000_000 or not data.startswith(b'PK\x03\x04'):
+            raise ValueError('Reponse non XLSX')
+        return data
 
-def read_nav(html, name, today):
-    text = unicodedata.normalize('NFC', html.replace(r'\"','"'))
-    label = re.escape('Évolution de la valeur liquidative — ' + name)
-    matches = re.findall(rf'"points":(\[\{{[^\[\]]*\}}\]),"defaultRange":"[^"]+","label":"{label}"', text)
-    if len(set(matches)) != 1:
-        raise ValueError('Graphique VL introuvable ou ambigu')
-    points = {}
-    for point in json.loads(matches[0]):
-        day = date.fromisoformat(point['date']); value = point['value']
-        if day <= today and valid(value):
-            key = day.isoformat()
-            if key in points and points[key] != value:
-                raise ValueError('VL contradictoires dans le graphique')
-            points[key] = value
-    if not points:
-        raise ValueError('Aucune VL valide')
-    return dict(sorted(points.items())[-2:])
+def collect(today):
+    batches=[]; kinds=set()
+    # Last ten calendar days, weekdays only. Stop after both publication types.
+    for n in range(10):
+        day=today-timedelta(days=n)
+        if day.weekday()>=5: continue
+        try:
+            batch=read_xlsx(download(day),today,day)
+        except Exception as exc:
+            print(f'::warning::ASFIM {day}: {exc}'); continue
+        batches.append(batch); kinds.add(batch[1])
+        if len(kinds)==2: break
+    if not batches: raise SystemExit('ASFIM indisponible: archive conservee')
+    if len(kinds)!=2: print('::warning::Une periodicite de publication manque')
+    return batches
 
-class Rows(HTMLParser):
-    def __init__(self):
-        super().__init__(); self.rows=[]; self.row=None; self.cell=None
-    def handle_starttag(self, tag, attrs):
-        if tag=='tr': self.row=[]
-        elif tag in ('td','th') and self.row is not None: self.cell=[]
-    def handle_data(self, data):
-        if self.cell is not None: self.cell.append(data)
-    def handle_endtag(self, tag):
-        if tag in ('td','th') and self.cell is not None and self.row is not None:
-            self.row.append(' '.join(''.join(self.cell).split())); self.cell=None
-        elif tag=='tr' and self.row is not None:
-            self.rows.append(self.row); self.row=None; self.cell=None
-
-def bank_points(html, today):
-    parser=Rows(); parser.feed(html); out={}; conflicts=set()
-    for row in parser.rows:
-        for i, cell in enumerate(row):
-            name=re.sub(r'^(FCP|SICAV)\s+', '', cell.upper()).strip()
-            if name not in FUNDS or i+3>=len(row): continue
-            try:
-                day=datetime.strptime(row[i+2], '%d.%m.%Y').date()
-                raw=row[i+3].replace(' ','').replace(',', '.')
-                if not re.fullmatch(r'\d+(?:\.\d+)?',raw): continue
-                value=float(raw)
-                if day>today or not valid(value): continue
-            except ValueError: continue
-            key=day.isoformat(); points=out.setdefault(name,{})
-            if key in points and points[key]!=value: conflicts.add(name)
-            points[key]=value
-    return {k:v for k,v in out.items() if k not in conflicts}
-
-def merge(old, observations):
-    history=dict(old.get('values',{})); sources=dict(old.get('sources_by_date',{})); conflicts=[]
-    for day, value in history.items():
-        if old.get('source'): sources.setdefault(day,old['source'])
-    candidates={}
-    for source, points in observations:
-        for day,value in points.items(): candidates.setdefault(day,[]).append((source,value))
-    for day, values in sorted(candidates.items()):
-        amounts=[v for _,v in values]+([history[day]] if day in history else [])
-        if max(amounts)-min(amounts)>0.000001:
-            conflicts.append(day); continue
-        if day not in history:
-            history[day]=values[0][1]; sources[day]=values[0][0]
-    history=dict(sorted(history.items())[-90:]); latest=max(history,default=None)
-    result=dict(old); result['values']=history
-    result['sources_by_date']={k:sources[k] for k in history if k in sources}
-    if latest and latest in sources: result['source']=sources[latest]
-    return result, conflicts
+def merge(archive, batches, today):
+    index={}
+    for name, item in archive.items():
+        if item.get('isin'):
+            if item['isin'] in index: raise ValueError('ISIN archive en double')
+            index[item['isin']]=name
+    changes=0; conflicts=0; seen=set()
+    for day, kind, records in sorted(batches,key=lambda b:b[0]):
+        key=day.isoformat(); url=BASE+key
+        for isin,(name,period,value) in records.items():
+            old_name=index.get(isin,name)
+            if old_name != name:
+                # Keep existing name key for compatibility with portfolio positions.
+                name=old_name
+            item=archive.setdefault(name,{'values':{}})
+            if item.get('isin',isin)!=isin:
+                raise ValueError('Collision de nom: '+name)
+            index[isin]=name; seen.add(isin)
+            values=item.setdefault('values',{}); sources=item.setdefault('sources_by_date',{})
+            for d in values:
+                if item.get('source'): sources.setdefault(d,item['source'])
+            if key in values and not math.isclose(values[key],value,rel_tol=0,abs_tol=0.000001):
+                conflicts+=1; print(f'::warning::Conflit {name} {key}: archive={values[key]}, ASFIM={value}'); continue
+            if key not in values: changes+=1
+            values[key]=value; sources[key]=url
+            item.update(isin=isin,periodicity=period,source=sources.get(max(values),item.get('source',url)))
+    stale=0
+    for name,item in archive.items():
+        values=item.get('values',{})
+        if not values: continue
+        latest=max(values); age=(today-date.fromisoformat(latest)).days
+        threshold=3 if item.get('periodicity')=='QUOTIDIENNE' else 10
+        if age>threshold or item.get('isin') not in seen: stale+=1
+    print(f'BILAN fonds={len(archive)} vus={len(seen)} nouvelles_VL={changes} conflits={conflicts} a_verifier={stale}')
+    return archive
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--file',action='append',type=Path,default=[])
+    parser.add_argument('--archive',type=Path,default=ARCHIVE)
+    parser.add_argument('--output',type=Path)
+    args=parser.parse_args()
+    if args.file and (not args.output or args.output.resolve()==args.archive.resolve()):
+        parser.error('Test local: --output distinct obligatoire')
     today=datetime.now(ZoneInfo('Africa/Casablanca')).date()
-    archive=json.loads(ARCHIVE.read_text()) if ARCHIVE.exists() else {}
-    try: bank=bank_points(fetch(BANK),today)
-    except (OSError,ValueError) as exc:
-        bank={}; print(f'::warning::Attijarinet indisponible: {exc}')
-    counts={'nouvelle':0,'inchangee':0,'a_verifier':0}; successes=0
-    for name,(slug,threshold) in FUNDS.items():
-        url=f'https://opcvm.ma/fonds/{slug}/'; observations=[]
-        if name in bank: observations.append((BANK,bank[name]))
-        try: observations.append((url,read_nav(fetch(url),name,today)))
-        except (OSError,ValueError,KeyError,TypeError) as exc: print(f'::warning::{name}: {exc}')
-        old=archive.get(name,{}); previous=max(old.get('values',{}),default='')
-        if observations: successes+=1
-        result,conflicts=merge(old,observations); latest=max(result['values'],default='')
-        seen=max((d for _,p in observations for d in p),default='')
-        age=(today-date.fromisoformat(latest)).days if latest else None
-        suspect=not latest or not observations or seen<latest or bool(conflicts) or age>threshold
-        if suspect:
-            status='A_VERIFIER'; counts['a_verifier']+=1
-            print(f'::warning::{name}: {status}; archive={latest or "absente"}; source={seen or "absente"}; age={age}; conflits={conflicts}; seuil indicatif={threshold} jours')
-        else:
-            status='NOUVELLE' if latest>previous else 'INCHANGEE'; counts[status.lower()]+=1
-            print(f'{name}: {status}; VL={latest}; age={age} jours; source={result.get("source")}')
-        if result['values']: archive[name]=result
-    print('BILAN '+json.dumps(counts,ensure_ascii=False))
-    if not successes: raise SystemExit('Aucune source exploitable; archive conservee.')
-    temp=ARCHIVE.with_suffix('.tmp'); temp.write_text(json.dumps(archive,ensure_ascii=False,indent=2,sort_keys=True)+'\n'); temp.replace(ARCHIVE)
-    # A warning is not a confirmation of latest publication. Keep partial valid data publishable.
+    # Local fixtures are historical and never published automatically.
+    batches=[read_xlsx(p.read_bytes(),today) for p in args.file] if args.file else collect(today)
+    archive=json.loads(args.archive.read_text(encoding='utf-8')) if args.archive.exists() else {}
+    result=merge(archive,batches,today)
+    output=args.output or args.archive
+    temp=output.with_suffix('.tmp')
+    temp.write_text(json.dumps(result,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+    temp.replace(output)
 
 if __name__=='__main__': main()
