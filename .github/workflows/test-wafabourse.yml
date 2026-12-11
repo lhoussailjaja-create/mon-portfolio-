@@ -1,6 +1,11 @@
 name: TEST Wafabourse public - lecture seule
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - test-wafabourse
+    paths:
+      - '.github/workflows/test-wafabourse.yml'
 permissions:
   contents: read
 jobs:
