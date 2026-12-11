@@ -10,6 +10,7 @@ on:
         type: boolean
         default: false
   push:
+    branches: [main]
     paths:
       - '.github/workflows/vl-opcvm.yml'
       - 'scripts/collecter_vl_opcvm.py'
@@ -19,7 +20,7 @@ concurrency: vl-opcvm
 jobs:
   valeurs-liquidatives:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,7 +31,7 @@ jobs:
       - name: Lire les valeurs liquidatives
         run: python scripts/collecter_vl_opcvm.py
       - name: Publier les nouvelles valeurs
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publier == true) || (github.event_name == 'schedule' && vars.ASFIM_PUBLICATION == 'true') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publier == true) || ((github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && vars.ASFIM_PUBLICATION == 'true') }}
         run: |
           git add vl-opcvm.json
           git diff --cached --quiet && exit 0
