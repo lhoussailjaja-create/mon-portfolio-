@@ -1683,18 +1683,19 @@ function journalIntervalNetV3810(previous,current,operations,flows,isPending,val
  if(entries.some(f=>!Number.isFinite(f.net)))return null;
  return entries.reduce((sum,f)=>sum+Math.round(f.net*100),0)/100;
 }
-function intervalExternalFlowV37(previous,current){
+function intervalExternalFlowV37(previous,current,journalFlows){
  const operations=state.operations||[];
- return journalIntervalNetV3810(previous,current,operations,journalSnapshotFlows(operations),isPendingDeposit,validMasiDate);
+ return journalIntervalNetV3810(previous,current,operations,journalFlows??journalSnapshotFlows(operations),isPendingDeposit,validMasiDate);
 }
 function chartPerformance(rows,dividends,withDividends,journalFlows){
  if(rows.length<2||rows.some(row=>!Number.isFinite(Number(row.total))||Number(row.total)<=0))return null;
+ journalFlows=journalFlows??journalSnapshotFlows(state.operations||[]);
  const payments=dividends.filter(d=>dividendIsConfirmed(d)&&d.status==='Perçu');
  let external=0,received=0;
  const values=[0];
  for(let i=1;i<rows.length;i++){
   const previous=rows[i-1],current=rows[i];
-  const net=intervalExternalFlowV37(previous,current);
+  const net=intervalExternalFlowV37(previous,current,journalFlows);
   if(net===null||current.date<=previous.date)return null;
   external+=net;
   if(!withDividends){
@@ -1932,7 +1933,7 @@ function renderMasiComparison(rows){
  for(const row of rows){
   if(!usable(row)){if(segment.length>=2)segments.push(segment);segment=[];continue;}
   const prev=segment.at(-1);
-  if(prev&&(snapshotMasiSessionV36(row)<snapshotMasiSessionV36(prev)||intervalExternalFlowV37(prev,row)===null)){
+  if(prev&&(snapshotMasiSessionV36(row)<snapshotMasiSessionV36(prev)||intervalExternalFlowV37(prev,row,journalFlows)===null)){
    if(segment.length>=2)segments.push(segment);segment=[];
   }
   segment.push(row);
@@ -2888,9 +2889,10 @@ function dailySnapshotVariation(snapshots,today){
 }
 function snapshotPeriodFlows(previous,latest){
  const rows=datedSnapshotRows(state.snapshots).filter(row=>row.date>=previous.date&&row.date<=latest.date);
+ const journalFlows=journalSnapshotFlows(state.operations||[]);
  let net=0,complete=rows.length>=2&&rows[0].date===previous.date&&rows.at(-1).date===latest.date;
  for(let i=1;i<rows.length;i++){
-  const flow=intervalExternalFlowV37(rows[i-1],rows[i]);
+  const flow=intervalExternalFlowV37(rows[i-1],rows[i],journalFlows);
   if(flow===null)complete=false;else net+=flow;
  }
  return {net:complete?net:null,complete,rows};
