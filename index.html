@@ -573,6 +573,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <div id="manualQuotePreview" class="tablewrap"></div>
 </details>
 <div class="actions position-actions"><button type="button" class="btn primary" id="peaQuoteRefresh" onclick="refreshPeaQuotes()">Actualiser les cours et les VL</button><button type="button" class="btn" id="peaQuoteChoose" onclick="document.getElementById('peaQuoteFile').click()">Choisir le JSON</button><button type="button" class="btn" onclick="downloadLatestPeaQuotes(this)">Télécharger le JSON des derniers cours</button><input hidden id="peaQuoteFile" type="file" onchange="if(this.files[0])refreshPeaQuotes(this.files[0])"></div>
+<section id="quoteRunSummaryV386" class="card" hidden style="margin-top:12px" aria-live="polite"></section>
 <div class="card hidden" id="positionForm"><h3>Nouvelle position</h3><div class="formrow"><div class="field"><label>Valeur</label><input id="pName" placeholder="Nom de l'action ou OPCVM"></div><div class="field"><label>Catégorie</label><select id="pType"><option>Action</option><option>OPCVM</option><option>À classifier</option></select></div><div class="field"><label>Quantité</label><input id="pQty" type="number" min="0" step="0.001"></div><div class="field"><label>Cours / VL (DH)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div class="field"><label>PRMP (DH)</label><input id="pCmp" type="number" min="0" step="0.01"></div><div class="field"><label>Frais d'achat (DH)</label><input id="pBuyFees" type="number" min="0" step="0.01" placeholder="Optionnel"></div><div class="field"><label>Date de mise à jour</label><input id="pUpdated" type="date"></div></div><button class="btn primary" onclick="addPosition()">Enregistrer la ligne</button></div></details>
 <details class="card" id="peaQuotePanel"><summary class="btn">Cours actions PEA</summary><p class="small" id="peaQuoteStatus" aria-live="polite">Chargement de la dernière clôture officielle des actions.</p><div id="peaStockQuoteDetails" hidden>
 <p class="small" id="peaStockQuoteSummary" aria-live="polite"></p>
@@ -1830,18 +1831,24 @@ function refreshPublishedMasi(){
 let publishedStockCloses={};
 let outsideCloudPrevious=new Map();
 let outsideCloudPreviousDate=null;
-async function readPublishedMarketFile(name){
+const marketFileInFlightV3810=new Map();
+function readPublishedMarketFile(name){
+ if(marketFileInFlightV3810.has(name))return marketFileInFlightV3810.get(name);
+ const task=(async()=>{
   const source='https://raw.githubusercontent.com/lhoussailjaja-create/mon-portfolio-/main/'+name;
   const locations=location.protocol==='file:'?[source]:[source,'./'+name];
-  for(const url of locations){
-   try{
-    const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});
-    if(response.ok)return await response.json();
-   }catch(error){
-    console.warn('Lecture des clôtures indisponible',error);
-   }
-  }
+  // Prefer the repository, but start the fallback concurrently to avoid serial timeouts.
+  const reads=locations.map(async url=>{
+   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   return response.json();
+  });
+  // Attach rejection handlers immediately; keep repository priority to avoid stale Pages data.
+  const settled=reads.map(p=>p.then(value=>({ok:true,value}),()=>({ok:false})));
+  for(const pending of settled){const result=await pending;if(result.ok)return result.value;}
   throw Error('Clôtures indisponibles');
+ })().finally(()=>marketFileInFlightV3810.delete(name));
+ marketFileInFlightV3810.set(name,task);return task;
 }
 function rememberPublishedStockCloses(data){
  if(data&&typeof data==='object'&&!Array.isArray(data)){
@@ -1885,7 +1892,7 @@ async function loadPublishedCloses(automatic,report){
  renderChart();
  renderHoldingsTicker();
  if(heatmapMode==='daily')renderHeatmap();
- return automatic&&!message.startsWith('Cours déjà à jour')&&!message.startsWith('Aucun cours officiel plus récent appliqué')?
+ return automatic&&!message.startsWith('Cours conforme à l’archive disponible')&&!message.startsWith('Aucun cours officiel plus récent appliqué')?
   'Actualisation automatique non effectuée. '+message+' Appuyez sur « Actualiser les cours et les VL » pour réessayer.':message;
 }
 function closingQuoteNotice(positions,session,changed){
@@ -1898,7 +1905,7 @@ function closingQuoteNotice(positions,session,changed){
   timeZone:'Africa/Casablanca',dateStyle:'short',timeStyle:'short'
  }).format(new Date(latest.marketUpdatedAt));
  const method=latest.marketUpdateMode==='automatic'?' automatique':latest.marketUpdateMode==='manual'?' manuelle':'';
- const prefix=changed?'Actualisation'+method+' effectuée':'Cours déjà à jour. Dernière actualisation'+method;
+ const prefix=changed?'Actualisation'+method+' effectuée':'Cours conforme à l’archive disponible (fraîcheur à contrôler). Dernière actualisation'+method;
  return prefix+' le '+dateTime+' (heure du Maroc). '+date+(changed?' '+changed+' ligne(s) actualisée(s).':'');
 }
 function renderMasiComparison(rows){
@@ -2347,6 +2354,15 @@ function latestPublishedFundValue(fund,today){
   validMasiDate(date)&&date<=today&&Number.isFinite(value)&&value>0
  ).sort(([a],[b])=>a.localeCompare(b)).at(-1);
 }
+function fundSourceV3810(fund,date){
+ const url=fund?.sources_by_date?.[date]||(fund?.wafaDates?.includes(date)?'':fund?.source)||'';
+ try{const u=new URL(url);
+  if(u.protocol==='https:'&&u.hostname==='asfim.ma'&&u.pathname==='/api/fundshare.php'&&u.searchParams.get('endpoint')==='performances/export'&&u.searchParams.get('date')===date)return {label:'ASFIM',source:'VL publiée · ASFIM',url};
+ }catch(e){}
+ if(/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(url))return {label:'OPCVM.ma',source:'VL publiée · OPCVM.ma',url};
+ if(fund?.wafaDates?.includes(date))return {label:'Wafabourse',source:'VL observée · Wafabourse',url:'https://clients.wafabourse.com/ordres/opcvm/'};
+ return null;
+}
 function fundQuoteStatus(published,date,value){
  if(!published)return 'Publication non disponible';
  if(!date||!(value>0)||published[0]>date)return 'VL plus récente disponible';
@@ -2362,13 +2378,13 @@ function renderFundQuoteDetails(){
  document.getElementById('peaFundDisclosure').hidden=!funds.length;
  host.innerHTML=funds.length?'<div class="tablewrap" tabindex="0" role="region" aria-label="Valeurs liquidatives des OPCVM"><table aria-label="Comparaison des VL"><thead><tr><th scope="col">OPCVM</th><th scope="col">VL en portefeuille</th><th scope="col">Dernière VL publiée</th><th scope="col">Statut</th></tr></thead><tbody>'+funds.map(position=>{
   const published=latestPublishedFundValue(publishedFundFor(position.name),today);
-  const isPublished=['VL publiée · OPCVM.ma','VL observée · Wafabourse'].includes(position.marketQuoteSource);
+  const isPublished=['VL publiée · ASFIM','VL publiée · OPCVM.ma','VL observée · Wafabourse'].includes(position.marketQuoteSource);
   const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
   const value=parseWafaNumber(position.price);
   const current=value>0?fmt(value)+' DH':'—';
   const currentDate=date?(isPublished?'VL du ':'Relevé du ')+formatPositionDate(date):'';
   const latest=published?fmt(published[1])+' DH':'—';
-  const latestDate=published?'VL du '+formatPositionDate(published[0])+(publishedFundFor(position.name)?.wafaDates?.includes(published[0])?' · Wafabourse':' · OPCVM.ma'):'';
+  const latestDate=published?'VL du '+formatPositionDate(published[0])+(' · '+(fundSourceV3810(publishedFundFor(position.name),published[0])?.label||'Source à vérifier')):'';
   const status=published&&publishedFundFor(position.name)?.conflicts?.includes(published[0])?'Divergence à vérifier':fundQuoteStatus(published,date,value);
   const stamp=Date.parse(position.marketUpdatedAt);
   const update=isPublished&&Number.isFinite(stamp)?'<br>Appliquée le '+esc(clock.format(new Date(stamp)))+' (heure du Maroc)':'';
@@ -2386,25 +2402,25 @@ function planPublishedFundValues(positions,archive,today,automatic=true){
   if(!latest)return position;
   const [date,value]=latest;
   if(fund.conflicts?.includes(date))return position;
-  const wafa=fund.wafaDates?.includes(date);
-  if(!wafa&&!/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(fund.source))return position;
-  const source=wafa?'VL observée · Wafabourse':'VL publiée · OPCVM.ma';
+  const proof=fundSourceV3810(fund,date);
+  if(!proof)return position;
+  const source=proof.source,wafa=proof.label==='Wafabourse';
   const storedDate=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
   if(storedDate&&date<storedDate&&!(wafa&&!positionDateIso(position.marketQuoteDate)&&Math.abs(parseWafaNumber(position.price)-value)<0.005))return position;
   if(date===positionDateIso(position.marketQuoteDate)&&position.marketQuoteSource===source&&
    Math.abs(parseWafaNumber(position.price)-value)<0.005)return position;
-  const quote={price_mad:value,quote_date:date,source,source_url:wafa?'https://clients.wafabourse.com/ordres/opcvm/':fund.source,update_mode:automatic?'automatic':'manual'};
+  const quote={price_mad:value,quote_date:date,source,source_url:proof.url,update_mode:automatic?'automatic':'manual'};
   changes.push({id:position.id,name:position.name,before:position,quote});
   return positionWithQuote(position,quote);
  });
  return {changes,next};
 }
-async function loadPublishedFundValues(automatic=true){
+async function loadPublishedFundValues(automatic=true,report=null,preload=null){
  const status=document.getElementById('peaFundQuoteStatus');
  status.textContent='Lecture des VL publiées…';
  try{
   const before=localStorage.getItem(KEY);
-  const [publicResult,wafaResult]=await Promise.allSettled([readPublishedMarketFile('vl-opcvm.json'),typeof window.readWafaOpcvmArchive==='function'?window.readWafaOpcvmArchive():Promise.resolve([])]);
+  const [publicResult,wafaResult]=await Promise.allSettled([preload?preload.then(r=>{if(r.status==='rejected')throw r.reason;return r.value;}):readPublishedMarketFile('vl-opcvm.json'),typeof window.readWafaOpcvmArchive==='function'?Promise.race([window.readWafaOpcvmArchive(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Délai lecture Wafa')),5000))]):Promise.resolve([])]);
   const archive=publicResult.status==='fulfilled'?publicResult.value||{}:{};
   const wafaRows=wafaResult.status==='fulfilled'?wafaResult.value:[];
   if(publicResult.status==='rejected'&&!wafaRows.length)throw Error('Aucune source disponible');
@@ -2436,6 +2452,7 @@ async function loadPublishedFundValues(automatic=true){
      ' · Vérification le '+peaQuoteActionTime()+' (heure du Maroc).';
    }
   }
+  if(report)report({archive:publishedFundValues,applied:before===localStorage.getItem(KEY)||!status.textContent.startsWith('VL non appliquées'),partial:publicResult.status==='rejected'||wafaResult.status==='rejected'});
   renderFundQuoteDetails();
   if(heatmapMode==='daily')renderFundChanges(true);
  }catch(error){
@@ -2465,9 +2482,8 @@ function renderFundChanges(daily){
    latest?'Une seule VL relevée le '+formatPositionDate(latest[0]):'Aucune VL datée';
   const tone=result===null||result===0?'neutral':result>0?'positive':'negative';
   const amount=result===null?'—':(result>0?'+':'')+fmt(result)+' DH';
-  const source=usePublished&&/^https:\/\/opcvm\.ma\/fonds\/[a-z0-9-]+\/$/.test(published.source)?
-   '<a href="'+esc(published.source)+'" target="_blank" rel="noopener noreferrer">OPCVM.ma</a>':
-   latest?'Relevé':'—';
+  const proof=usePublished&&latest?fundSourceV3810(published,latest[0]):null;
+  const source=proof?'<a href="'+esc(proof.url)+'" target="_blank" rel="noopener noreferrer">'+esc(proof.label)+'</a>':latest?'Relevé':'—';
   return '<tr><td>'+esc(position.name)+'</td><td>'+esc(interval)+'</td><td>'+formatPurchaseValue(positionPurchaseValue(position))+'</td><td>'+
    (latest?fmt(latest[1])+' DH':'—')+'</td><td class="'+tone+'">'+esc(amount)+'</td><td>'+source+'</td></tr>';
  }).join('');
@@ -2608,12 +2624,16 @@ function renderHoldingsTicker(){
  const combinedQuotes=useCloud?[...cloudMarketA6.quotes.map(q=>({...q,cloudObserved:true})),...market.quotes.filter(q=>!cloudSymbols.has(q.symbol)&&!cloudMarketA6.quotes.some(c=>cloudIdentityA6(c).some(k=>cloudIdentityA6(q).includes(k)))).map(q=>({...q,cloudObserved:false}))]:(freshWafa?mergeWafaTickerQuotes(market.quotes,wafaMarket.quotes):market.quotes);
  // Official listed instruments absent from the published market scan; display only.
  const officialMissing=[{symbol:'DLM',name:'Delattre Levivier Maroc'},{symbol:'SAM',name:'Samir'}];
+ const officialV389=officialMarketQuotesV389();
  const bySymbol=new Map(), quotes=[];
  for(const q of [...combinedQuotes,...officialMissing.map(q=>({...q,price:null,change:null,registryOnly:true}))]){
   const key=q.symbol?String(q.symbol).toUpperCase():closingStockKey(q.name);
   if(bySymbol.has(key))continue;
   if(q.registryOnly&&combinedQuotes.some(c=>closingStockKey(c.name)===closingStockKey(q.name)))continue;
-  bySymbol.set(key,q);quotes.push(q);
+  const official=officialV389.get(marketIdentityV389(q.name,q.symbol));
+  const prior=official&&previousPublishedStockClose(q.name,official.quote_date);
+  const display=official?{...q,price:official.price_mad,change:prior?.price>0?(official.price_mad/prior.price-1)*100:null,officialDate:official.quote_date,cloudObserved:false,wafa:false}:q;
+  bySymbol.set(key,display);quotes.push(display);
  }
  const updated=useCloud?0:quotes.filter(quote=>quote.wafa).length;
  const session=useCloud?cloudMarketA6.sessionDate:market.session;
@@ -2624,7 +2644,7 @@ function renderHoldingsTicker(){
   const {name,price,change}=quote;
   const variation=Number.isFinite(change)?(change>0?'+':'')+fmt(change)+' %':'—';
   const tone=change>0?'positive':change<0?'negative':'neutral';
-  const label=quote.registryOnly?quote.symbol+' · '+quote.name:(quote.symbol&&quoteKey(quote.symbol)!==quoteKey(name)?quote.symbol+' · '+name:name)+(useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
+  const label=quote.registryOnly?quote.symbol+' · '+quote.name:(quote.symbol&&quoteKey(quote.symbol)!==quoteKey(name)?quote.symbol+' · '+name:name)+(quote.officialDate?' · '+formatPositionDate(quote.officialDate)+' (officiel)':useCloud?(quote.cloudObserved?' · Wafa '+formatPositionDate(cloudMarketA6.sessionDate)+' (indicatif)':' · '+(market.session?formatPositionDate(market.session):'date inconnue')):'');
   return `<li class="holdings-ticker-chip"${quote.wafa?' title="Cours lu sur Wafa Bourse"':''}><strong>${positionCompanyLogo(name,quote.symbol)}${esc(label)}</strong><span>${Number(price)>0?fmt(Number(price))+' DH':'Cours indisponible'}</span><b class="${tone}">${variation}</b></li>`;
  }).join('');
  const [list,copy]=track.children;
@@ -3763,6 +3783,11 @@ function marketHoldingInfo(row,metrics){
  const weight=row.price>0&&metrics.titles>0?100*(holdingValue+row.price)/(metrics.titles+row.price):null;
  return {holdings,weight};
 }
+function marketOfficialDisplayV389(row,date){
+ const q=officialMarketQuotesV389().get(marketIdentityV389(row.name,row.symbol));
+ const old=row.price>0?fmt(row.price)+' DH · '+formatPositionDate(date):'Cours indisponible';
+ return q?esc(fmt(q.price_mad)+' DH · '+formatPositionDate(q.quote_date)+' (officiel)')+(q.quote_date!==date||q.price_mad!==row.price?'<br><small>Base des ratios : '+esc(old)+'</small>':''):esc(old);
+}
 function renderMarketReview(rows,date,query,stale,metrics){
  const filter=document.getElementById('marketReviewFilter').value;
  const candidates=rows.filter(row=>!query||quoteKey([row.name,row.symbol,row.sector].join(' ')).includes(query))
@@ -3782,7 +3807,7 @@ function renderMarketReview(rows,date,query,stale,metrics){
   const bpa=withDate(figure(row.eps,'DH'),row.year);
   const debtLink=debt?marketLinkedText(debt.url,/^https:\/\/(?:www\.ammc\.ma|lematin\.ma)\//,debt.date):'';
   const cash=row.price>0&&Number.isFinite(metrics.cash)?(row.price<=metrics.cash?'Dans les espèces disponibles':'Au-dessus des espèces disponibles'):'Budget à vérifier';
-  return `<tr><th scope="row">${esc(row.name)}<br><small>${row.price>0?fmt(row.price)+' DH · '+formatPositionDate(date):'Cours indisponible'}</small></th>
+  return `<tr><th scope="row">${esc(row.name)}<br><small>${marketOfficialDisplayV389(row,date)}</small></th>
    <td>${row.per>0?withDate(fmt(row.per,1)+'×'+(marketScan.ratios_available?'':' (cache)'),row.year):'—'}</td>
    <td>${source}${!gate.allowed?'<br><small>Signal factuel uniquement ; opportunité non validée.</small>':''}</td>
    <td>${bpa}</td>
@@ -3850,7 +3875,7 @@ function renderMarketOpportunities(metrics=portfolioMetrics()){
   }).join('');
   return `<tr>
    <td>${esc(row.name)}<br><span class="small">${esc(row.symbol)} · ${esc(row.sector||'Secteur indisponible')}${holdings.length?' · En PEA':''}</span></td>
-   <td>${row.price>0?fmt(row.price)+' DH<br><small>'+formatPositionDate(date)+'</small>':'—'}</td>
+   <td>${marketOfficialDisplayV389(row,date)}</td>
    <td>${format(row.month)}</td>
    <td>${Number.isFinite(row.net_income)?'RN '+row.year+' : '+fmt(row.net_income/1000000,1)+' M DH<br>':''}${Number.isFinite(row.growth)?'Var. RN : '+format(row.growth)+'<br>':''}PER : ${row.per>0?fmt(row.per,1)+'×':'—'}</td>
    <td>${Number.isFinite(row.volume)?fmt(row.volume,0)+' DH':'—'}</td>
@@ -5609,9 +5634,9 @@ function refreshVisiblePeaQuotes(){
  if(document.hidden||document.getElementById('peaQuoteRefresh').disabled||
   Date.now()-lastVisiblePeaQuoteCheck<30000)return;
  lastVisiblePeaQuoteCheck=Date.now();
- refreshPeaQuotes(null,true);
+ refreshPeaQuotes(null,true).catch(error=>{console.error("Actualisation automatique",error);const status=document.getElementById("peaQuoteStatus");if(status)status.textContent="Actualisation automatique interrompue : "+error.message;});
 }
-refreshVisiblePeaQuotes();
+window.addEventListener("load",refreshVisiblePeaQuotes,{once:true});
 document.addEventListener('visibilitychange',refreshVisiblePeaQuotes);
 window.addEventListener('pageshow',refreshVisiblePeaQuotes);
 window.addEventListener('online',refreshVisiblePeaQuotes);
@@ -5676,8 +5701,8 @@ function planPeaQuotes(data,strict=false,keyFor=quoteKey){
    if(strict)throw Error('Cours antérieur au cours enregistré : '+p.name);
    return p;
   }
-  if(!strict&&p.marketUpdateMode==='supabase_observed'&&p.marketQuoteDate===q.quote_date)return p;
-  if(p.marketQuoteDate===q.quote_date&&p.price===q.price_mad)return p;
+  if(!strict&&p.marketUpdateMode==='supabase_observed'&&p.marketQuoteDate===q.quote_date&&q.source!=='Clôture officielle · Bourse de Casablanca')return p;
+  if(p.marketQuoteDate===q.quote_date&&p.price===q.price_mad&&p.marketQuoteSource===q.source)return p;
   changes.push({id:p.id,name:p.name,before:p,quote:q});
   return positionWithQuote(p,q);
  });
@@ -5705,17 +5730,52 @@ function openOutsideAction(name,symbol,quote,previous){
  document.getElementById('outsideActionContent').innerHTML='<div class="pea-stock-company">'+positionCompanyLogo(name,symbol)+'<strong>'+esc(name)+'</strong></div><dl style="margin:12px 0">'+items.map(([label,value])=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)"><dt style="white-space:normal;overflow-wrap:anywhere;color:var(--muted)">'+esc(label)+'</dt><dd style="margin:0;text-align:right;white-space:normal;overflow-wrap:anywhere;color:var(--text);font-weight:700">'+esc(value)+'</dd></div>').join('')+'</dl><p class="small">Variation entre les cours disponibles, pas nécessairement quotidienne. Valorisation indicative si source Wafabourse.</p>';
  if(!d.open)d.showModal();
 }
+// V3.8.9 : rapprochement univoque des identités et priorité à la clôture officielle.
+function marketIdentityV389(name,symbol=''){
+ const key=closingStockKey(name), sk=closingStockKey(symbol);
+ const matches=(marketScan?.rows||[]).filter(r=>[r.name,r.symbol,...(marketTickerAliases[r.symbol]||[]),...(marketPositionNames[r.symbol]||[])].filter(Boolean).map(closingStockKey).some(k=>k===key||(symbol&&k===sk)));
+ return matches.length===1?closingStockKey(matches[0].name):key;
+}
+function officialMarketQuotesV389(){
+ const out=new Map(),today=tradeEntryToday();
+ for(const day of Object.keys(publishedStockCloses).filter(d=>d<=today).sort()){
+  const seen=new Map();
+  for(const [name,price] of Object.entries(publishedStockCloses[day])){
+   const k=marketIdentityV389(name);if(!seen.has(k))seen.set(k,new Set());seen.get(k).add(price);
+  }
+  for(const [k,values] of seen)if(values.size===1)out.set(k,{price_mad:[...values][0],quote_date:day,source:'Clôture officielle · Bourse de Casablanca'});
+ }
+ return out;
+}
+function outsideMarketPlanV389(plan){
+ const quotes=officialMarketQuotesV389();
+ const held=new Set(state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0).map(p=>marketIdentityV389(p.name)));
+ for(const [name,q] of plan?.quotes||[]){const k=marketIdentityV389(name,q.symbol);if(!quotes.has(k))quotes.set(k,q);}
+ for(const [k] of quotes)if(held.has(k))quotes.delete(k);
+ return {quotes};
+}
+function outsideSummaryV389(before,officialRead){
+ const ref=quoteFreshnessReferenceV388(),archive=Object.keys(publishedStockCloses).filter(d=>d<=ref.today).sort().at(-1),target=[ref.expected,archive||''].sort().at(-1);
+ const rows=[...outsideMarketPlanV389(cloudMarketA6?planCloudReportA13():null).quotes].sort(([a],[b])=>a.localeCompare(b,'fr'));
+ const current=rows.filter(([,q])=>officialRead&&q.source==='Clôture officielle · Bourse de Casablanca'&&q.quote_date===target).length;
+ const changed=rows.filter(([k,q])=>before.has(k)&&before.get(k).price_mad!==q.price_mad).length;
+ const added=rows.filter(([k])=>!before.has(k)).length;
+ const cell=x=>'<td>'+esc(x)+'</td>';
+ return '<details style="margin-top:10px"><summary class="btn" style="white-space:normal">Cours hors PEA — '+current+'/'+rows.length+' clôtures au repère · '+changed+' prix modifiés · '+added+' nouvelles lignes · '+(rows.length-current)+' à vérifier</summary><div class="tablewrap"><table><thead><tr><th>Valeur</th><th>Avant</th><th>Après</th><th>Date</th><th>Source</th><th>Fraîcheur</th></tr></thead><tbody>'+rows.map(([k,q])=>'<tr>'+cell(k)+cell(before.has(k)?fmt(before.get(k).price_mad)+' DH':'—')+cell(fmt(q.price_mad)+' DH')+cell(q.quote_date)+cell(q.source||'—')+'<td class="'+(officialRead&&q.quote_date===target&&q.source==='Clôture officielle · Bourse de Casablanca'?'positive':'negative')+'">'+(officialRead&&q.quote_date===target&&q.source==='Clôture officielle · Bourse de Casablanca'?'Conforme au repère':'À vérifier')+'</td></tr>').join('')+'</tbody></table></div><p class="small">Périmètre : valeurs présentes dans les archives ou le flux lu ; ne garantit pas l’exhaustivité de la cote.</p></details>';
+}
 function renderOutsidePeaQuotes(plan){
+ plan=outsideMarketPlanV389(plan);
  const panel=document.getElementById('outsidePeaQuotes');
  const rows=document.getElementById('outsidePeaRows');
- const held=new Set(state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0).map(p=>closingStockKey(p.name)));
+ const held=new Set(state.positions.filter(p=>p.type==='Action'&&Number(p.qty)>0).map(p=>marketIdentityV389(p.name)));
  rows.replaceChildren();
  const quotes=Array.from(plan?.quotes||[]).sort(([a],[b])=>a.localeCompare(b,'fr'));
  for(const [name,quote] of quotes){
   if(held.has(name))continue;
-  const officialPrevious=previousPublishedStockClose(name,quote.quote_date);
+  const priorDays=Object.keys(publishedStockCloses).filter(d=>d<quote.quote_date).sort().reverse();
+  let officialPrevious=null;for(const d of priorDays){const values=[...new Set(Object.entries(publishedStockCloses[d]).filter(([n])=>marketIdentityV389(n)===name).map(([,v])=>v))];if(values.length===1){officialPrevious={date:d,price:values[0],source:'Clôture officielle'};break;}}
   const observedPrevious=outsideCloudPreviousDate===quote.quote_date?outsideCloudPrevious.get(quote.symbol):null;
-  const previous=observedPrevious&&(!officialPrevious||observedPrevious.date>officialPrevious.date)?observedPrevious:officialPrevious;
+  const previous=officialPrevious||observedPrevious;
   const row=rows.insertRow();
   const market=(marketScan?.rows||[]).find(x=>x.symbol===quote.symbol||[x.name,x.symbol,...(marketTickerAliases[x.symbol]||[])].some(n=>closingStockKey(n)===closingStockKey(name)));
   const symbol=quote.symbol||market?.symbol||'';
@@ -5727,7 +5787,7 @@ function renderOutsidePeaQuotes(plan){
   for(const value of values)row.insertCell().textContent=value;
  }
  const status=document.getElementById('outsidePeaStatus');
- status.textContent=plan?rows.rows.length+' action(s) synchronisée(s) hors PEA.':'Cours hors PEA indisponibles pour cette vérification.';
+ status.textContent=rows.rows.length+' action(s) hors PEA · clôtures officielles prioritaires ; données indicatives en absence de clôture.';
  panel.querySelector('.tablewrap').hidden=!rows.rows.length;
  filterOutsidePeaQuotes();
 }
@@ -5914,13 +5974,78 @@ function renderPeaLiveStatusV34(){
  'Supabase : '+cloudMarketStatusA6+' Archive officielle : '+peaOfficialStatusV34+
  (peaVerificationTimeV34?' Vérification le '+peaVerificationTimeV34+'.':'');
 }
+// V3.8.8 : contrôle distinct de la concordance, sans modification des positions.
+function quoteFreshnessReferenceV388(now=new Date()){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
+ const today=parts.year+'-'+parts.month+'-'+parts.day;
+ const d=new Date(today+'T00:00:00Z');
+ // Repère prudent de fin de journée, pas un calendrier officiel de séances.
+ if(Number(parts.hour)<18)d.setUTCDate(d.getUTCDate()-1);
+ while([0,6].includes(d.getUTCDay()))d.setUTCDate(d.getUTCDate()-1);
+ return {today,expected:d.toISOString().slice(0,10)};
+}
+function quoteFreshnessV388(p,ref,archiveDay,fund,status){
+ const date=positionDateIso(p.marketQuoteDate)||positionDateIso(p.sourceDate);
+ if(!date||date>ref.today)return {level:'negative',text:'Date absente ou incohérente'};
+ if(p.type==='Action'){
+  const target=[ref.expected,archiveDay||''].sort().at(-1);
+  if(date<target)return {level:'negative',text:'Cours antérieur au repère '+target+' · séance à vérifier'};
+  if(!archiveDay||date>archiveDay||p.marketQuoteSource!=='Clôture officielle · Bourse de Casablanca')return {level:'neutral',text:'Clôture officielle à confirmer'};
+  if(!['changed','confirmed'].includes(status))return {level:'negative',text:'Lecture non confirmée'};
+  return {level:'positive',text:'Conforme au repère et à l’archive lue'};
+ }
+ if(p.type==='OPCVM'){
+  const age=Math.round((Date.parse(ref.today)-Date.parse(date))/86400000);
+  const latest=fund?.applied?latestPublishedFundValue(publishedFundFor(p.name,fund.archive),ref.today):null;
+  if(!latest||!['changed','confirmed'].includes(status))return {level:'negative',text:'VL non confirmée · '+age+' j'};
+  if(latest[0]>date)return {level:'negative',text:'VL plus récente dans la source · '+latest[0]};
+  return {level:'neutral',text:'Dernière VL lue · '+age+' j · périodicité non vérifiée'};
+ }
+ return {level:'neutral',text:'Fraîcheur non évaluée'};
+}
+function quoteRunClassV386(old,p,candidates){
+ const date=positionDateIso(p.marketQuoteDate)||positionDateIso(p.sourceDate);
+ const changed=Number(old.price)!==Number(p.price);
+ const match=candidates.some(q=>q&&q.quote_date===date&&Math.abs(q.price_mad-Number(p.price))<0.005);
+ if(match)return changed?'changed':'confirmed';
+ if(candidates.some(q=>q&&date&&q.quote_date<date))return 'older';
+ return 'unverified';
+}
+function renderQuoteRunV386(before,official,cloud,fund,errors,outsideBefore=new Map()){
+ const host=document.getElementById('quoteRunSummaryV386');if(!host)return;
+ const labels={changed:'Prix modifié',confirmed:'Prix inchangé confirmé',older:'Cours plus récent conservé',unverified:'Non confirmé / à vérifier'};
+ const price=v=>Number(v)>0?fmt(Number(v))+' DH':'—';
+ const groups={Action:[],OPCVM:[],Autre:[]};
+ const ref=quoteFreshnessReferenceV388(),archiveDay=Object.keys(publishedStockCloses).filter(d=>d<=ref.today).sort().at(-1);
+ for(const p of state.positions.filter(p=>Number(p.qty)>0)){
+  const old=before.find(x=>x.id===p.id&&x.name===p.name&&x.type===p.type);
+  const candidates=[];
+  if(p.type==='Action')for(const plan of [official,cloud]){if(plan){const q=plan.quotes.get(plan.keyFor(p.name));if(q)candidates.push(q);}}
+  if(p.type==='OPCVM'&&fund?.applied){const f=publishedFundFor(p.name,fund.archive),v=latestPublishedFundValue(f,tradeEntryToday());if(v&&!f.conflicts?.includes(v[0])&&fundSourceV3810(f,v[0]))candidates.push({quote_date:v[0],price_mad:v[1]});}
+  const status=old?quoteRunClassV386(old,p,candidates):'unverified';
+  (groups[p.type]||groups.Autre).push({p,old,status,fresh:quoteFreshnessV388(p,ref,archiveDay,fund,status)});
+ }
+ const all=Object.values(groups).flat(),count=(rows,k)=>rows.filter(r=>r.status===k).length;
+ const line=(rows)=>Object.keys(labels).map(k=>count(rows,k)+' '+labels[k].toLowerCase()).join(' · ');
+ const sections=Object.entries(groups).filter(([k,rows])=>rows.length||k!=='Autre').map(([k,rows])=>'<details style="margin-top:10px"><summary class="btn" style="white-space:normal;text-align:left">'+esc(k==='Action'?'Actions PEA':k==='OPCVM'?'VL OPCVM':'Autres positions')+' — '+(count(rows,'changed')+count(rows,'confirmed'))+'/'+rows.length+' vérifiées · '+esc(line(rows))+'</summary><div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Valeur</th><th>Avant</th><th>Après</th><th>Date utilisée</th><th>Source utilisée</th><th>Résultat</th><th>Fraîcheur</th></tr></thead><tbody>'+rows.map(({p,old,status,fresh})=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(old?price(old.price):'—')+'</td><td>'+esc(price(p.price))+'</td><td>'+esc(p.marketQuoteDate||p.sourceDate||'—')+'</td><td>'+esc(p.marketQuoteSource||p.source||'—')+'</td><td class="'+(['changed','confirmed'].includes(status)?'positive':'neutral')+'">'+esc(labels[status])+'</td><td class="'+fresh.level+'">'+esc(fresh.text)+'</td></tr>').join('')+'</tbody></table></div></details>').join('');
+ const late=all.filter(r=>r.fresh.level==='negative').length, pending=all.filter(r=>r.fresh.level==='neutral').length;
+ const warning=count(all,'unverified')+count(all,'older')+late+pending;
+ const freshness='<p class="'+(late?'negative':'neutral')+'"><b>Fraîcheur : '+late+' alerte(s) · '+pending+' à confirmer.</b> Repère actions : '+esc(ref.expected)+' · dernière clôture dans l’archive : '+esc(archiveDay||'indisponible')+'.</p><p class="small">Repère indicatif : jours ouvrés lundi–vendredi, après 18 h au Maroc ; jours fériés et calendrier de séances non vérifiés. Pour les OPCVM, aucune périodicité supposée : âge affiché et dernière VL lue, sans garantie de dernière publication.</p>';
+ host.innerHTML='<h3>Résultat de l’actualisation — positions détenues</h3><p class="small">'+esc(peaQuoteActionTime())+' (heure du Maroc)</p><p class="'+(warning||errors.length?'neutral':'positive')+'">'+esc(line(all))+'</p>'+freshness+(errors.length?'<p class="negative">'+esc(errors.join(' · '))+'</p>':'')+sections+outsideSummaryV389(outsideBefore,Boolean(official))+'<details style="margin-top:12px"><summary class="btn">Sources et contrôles</summary><p class="small">'+esc(document.getElementById('peaQuoteStatus')?.textContent||'')+'</p><p class="small">'+esc(document.getElementById('peaFundQuoteStatus')?.textContent||'')+'</p><p class="small">'+esc(errors.join(' · '))+'</p><p class="small">Les cours inchangés sont comptés comme confirmés uniquement si une source lue correspond au prix et à la date conservés. Concordance ne signifie pas fraîcheur. Une VL ancienne peut être la dernière disponible ; la périodicité et la publication externe restent à vérifier. Les cours Wafa marché restent indicatifs.</p></details><p class="small">État de synchronisation : <span id="quoteRunSyncV386"></span></p>';
+ const sync=()=>{const e=document.getElementById('quoteRunSyncV386');if(e)e.textContent=(document.getElementById('dashSupabaseConnectionV365')?.textContent||'')+' · '+(document.getElementById('dashPortfolioSyncStatus')?.textContent||'');};sync();
+ if(!window.quoteRunSyncObserverV386){window.quoteRunSyncObserverV386=new MutationObserver(sync);for(const id of ['dashSupabaseConnectionV365','dashPortfolioSyncStatus']){const e=document.getElementById(id);if(e)window.quoteRunSyncObserverV386.observe(e,{childList:true,subtree:true,characterData:true});}}
+ host.hidden=false;
+}
 async function refreshPeaQuotes(file,automatic=false){
  const status=document.getElementById('peaQuoteStatus'),button=document.getElementById('peaQuoteRefresh');const choose=document.getElementById('peaQuoteChoose');
  if(button.disabled)return;
  peaOfficialStatusV34=null;peaVerificationTimeV34=null;
  button.disabled=choose.disabled=true;status.textContent=automatic?'Actualisation automatique en cours…':'Lecture et validation des cours…';
- let reportPlan;
- const report=plan=>{reportPlan=plan;};
+ let reportPlan,officialReport,cloudReport,fundReport;
+ const beforeRun=automatic?null:state.positions.map(p=>({...p}));const outsideBefore=automatic?null:outsideMarketPlanV389(cloudMarketA6?planCloudReportA13():null).quotes;const runErrors=[];
+ const summary=document.getElementById('quoteRunSummaryV386');if(beforeRun&&summary){summary.hidden=false;summary.textContent='Actualisation en cours…';}
+ const report=plan=>{reportPlan=officialReport=plan;};
+ const fundPreload=readPublishedMarketFile('vl-opcvm.json').then(value=>({status:'fulfilled',value}),reason=>({status:'rejected',reason}));
  try{
   if(file){
    status.textContent=applyPeaQuotes(JSON.parse(await file.text()),report);
@@ -5928,24 +6053,25 @@ async function refreshPeaQuotes(file,automatic=false){
   }else{
    const officialStatus=await loadPublishedCloses(automatic,report);
    if(window.refreshCloudMarketA12){
+    const priorRead=cloudMarketReadAtA6;
     await window.refreshCloudMarketA12();
-    if(cloudMarketA6)reportPlan=planCloudReportA13();
+    if(cloudMarketA6){reportPlan=planCloudReportA13();if(cloudMarketReadAtA6!==priorRead&&cloudMarketReadAtA6)cloudReport=reportPlan;}
    }
    peaOfficialStatusV34=officialStatus;
    renderPeaLiveStatusV34();
   }
- }catch(e){status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
+ }catch(e){runErrors.push(e.message);status.textContent=automatic?'Actualisation automatique non effectuée. Appuyez sur « Actualiser les cours et les VL » pour réessayer.':'Actualisation non effectuée : '+e.message+' Vous pouvez sélectionner cours-pea.json avec le bouton « Choisir le JSON ».';}
  finally{
   try{
-   renderPeaStockQuoteDetails(reportPlan);
-   renderOutsidePeaQuotes(reportPlan);
-   await loadPublishedFundValues(automatic);
+   try{renderPeaStockQuoteDetails(reportPlan);renderOutsidePeaQuotes(reportPlan);renderHoldingsTicker();renderAnalysis();}catch(e){runErrors.push("Affichage actions : "+e.message);}
+   try{await loadPublishedFundValues(automatic,result=>{fundReport=result;},fundPreload);}catch(e){runErrors.push("VL : "+e.message);}
   }
   finally{
-   if(peaOfficialStatusV34!==null){peaVerificationTimeV34=peaQuoteActionTime();renderPeaLiveStatusV34();}
-   else status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';
+   try{if(peaOfficialStatusV34!==null){peaVerificationTimeV34=peaQuoteActionTime();renderPeaLiveStatusV34();}
+   else status.textContent+=' Vérification le '+peaQuoteActionTime()+'.';}catch(e){runErrors.push("Statut : "+e.message);}
    button.disabled=choose.disabled=false;
    document.getElementById('peaQuoteFile').value='';
+   if(beforeRun){if(!officialReport&&!cloudReport)runErrors.push('Aucune lecture action confirmée');if(!fundReport?.applied)runErrors.push('Lecture ou application des VL non confirmée');if(fundReport?.partial)runErrors.push('Une source OPCVM indisponible');try{renderQuoteRunV386(beforeRun,officialReport,cloudReport,fundReport,runErrors,outsideBefore);}catch(e){if(summary){summary.hidden=false;summary.textContent="Résumé indisponible : "+e.message+". "+runErrors.join(" · ");}}}
   }
  }
 }
@@ -6904,6 +7030,7 @@ function planCloudValuationA13(quotes,day){
   if(p.type!=='Action'||!(Number(p.qty)>0)||!q)return p;
   const old=[p.marketQuoteDate,p.sourceDate].map(positionDateIso).filter(Boolean).sort().at(-1);
   if(old&&day<old)return p;
+  if(p.marketQuoteSource==='Clôture officielle · Bourse de Casablanca'&&p.marketQuoteDate===day)return p;
   if(p.marketQuoteDate===day&&p.price===q.price_mad&&p.marketUpdateMode==='supabase_observed')return p;
   changes.push({id:p.id,name:p.name,before:p,quote:q});return positionWithQuote(p,q);
  });
