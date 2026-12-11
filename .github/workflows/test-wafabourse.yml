@@ -1,0 +1,49 @@
+name: TEST Wafabourse public - lecture seule
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Tester le flux public sans compte client
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request as u, http.cookiejar, json, ssl, datetime
+          base='https://www.wafabourse.com'
+          page=base+'/fr/market-tracking/instruments-financiers'
+          opener=u.build_opener(u.HTTPCookieProcessor(http.cookiejar.CookieJar()),u.HTTPSHandler(context=ssl.create_default_context()))
+          headers={'User-Agent':'Mozilla/5.0 (compatible; PortfolioDiagnostic/1.0)','Accept':'application/json','Referer':page,'Origin':base}
+          def request(path, data=None, extra=None):
+              h={**headers,**(extra or {})}
+              req=u.Request(base+path,data=data,headers=h)
+              with opener.open(req,timeout=25) as r:
+                  print(path, 'HTTP',r.status,flush=True)
+                  return r.read(2000000)
+          request('/fr/market-tracking/instruments-financiers',extra={'Accept':'text/html'})
+          raw=json.loads(request('/api/proxy/token'))
+          # Ne jamais afficher la valeur du jeton.
+          if isinstance(raw,str): token=raw
+          elif isinstance(raw,dict): token=next((raw[k] for k in ('token','proxyToken','accessToken','access_token') if isinstance(raw.get(k),str)),None)
+          else: token=None
+          if not token:
+              print('Structure du jeton non reconnue; champs:',list(raw) if isinstance(raw,dict) else type(raw).__name__)
+              raise SystemExit(1)
+          payload={'ACTIONS':[{'ACTION':{'NAME':'TICKER','TYPE':'SELECT','VALUE':'TICKER'},'PARAMS':[{'NAME':'NumseqMin_','TYPE':'I','VALUE':'0'},{'NAME':'NumseqMax_','TYPE':'I','VALUE':'0'}]}]}
+          result=json.loads(request('/api/proxy/data/JNNJ',json.dumps(payload).encode(),{'Content-Type':'application/json','x-proxy-token':token}))
+          def rows(obj):
+              if isinstance(obj,dict):
+                  if 'Symbol' in obj and 'Cours' in obj: yield obj
+                  for v in obj.values(): yield from rows(v)
+              elif isinstance(obj,list):
+                  for v in obj: yield from rows(v)
+          quotes=list(rows(result))
+          print('Cours trouvés:',len(quotes))
+          if not quotes: raise SystemExit('ECHEC: aucune cotation reconnue')
+          for q in quotes[:10]: print({k:v for k,v in q.items() if k in ('Symbol','Cours','Variation','Seance','DateCours','DateCotation')})
+          print('Champs disponibles:',sorted(set().union(*(q.keys() for q in quotes))))
+          print('SUCCES collecte anonyme; date de séance à valider séparément. Aucune publication.')
+          PY
