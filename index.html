@@ -913,7 +913,7 @@ function go(id){
  const inPortfolioSubpage=portfolioSubpages.has(id);
  if(inPortfolioSubpage&&!portfolioSubpages.has(current))portfolioReturnScroll=current==='accueil'?window.scrollY:0;
  if(id==='analyse')document.getElementById('analysisDiagnostic').open=false;
- if(typeof startupTasksV3810!=='undefined'&&startupTasksV3810.length){const task=id==='analyse'?renderAnalysis:id==='journal'?renderPortfolioJournal:null;if(task&&startupTasksV3810.includes(task)){startupTasksV3810.splice(startupTasksV3810.indexOf(task),1);task();}}
+
  document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===id));
  const parent=inPortfolioSubpage?'accueil':id;
  document.querySelectorAll('.nav').forEach(button=>{
@@ -924,6 +924,12 @@ function go(id){
  });
  const returning=portfolioSubpages.has(current)&&id==='accueil';
  window.scrollTo({top:returning?portfolioReturnScroll:0,behavior:'instant'});
+ // Afficher la section avant de lancer les calculs secondaires.
+ requestAnimationFrame(()=>setTimeout(()=>{
+  if(!document.getElementById(id)?.classList.contains('active'))return;
+  const task=id==='analyse'?renderAnalysis:id==='journal'?renderPortfolioJournal:null;
+  if(task&&startupTasksV3810.includes(task)){startupTasksV3810.splice(startupTasksV3810.indexOf(task),1);task();}
+ },0));
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function parseWafaNumber(v){if(v===null||v===undefined||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;let x=String(v).trim().replace(/\u00a0/g,' ').replace(/\s/g,'').replace(/DH|MAD|%/gi,'');if(!x)return null;if(x.includes(',')&&x.includes('.')){if(x.lastIndexOf(',')>x.lastIndexOf('.'))x=x.replace(/\./g,'').replace(',','.');else x=x.replace(/,/g,'')}else if(x.includes(','))x=x.replace(',','.');const n=Number(x);return Number.isFinite(n)?n:null}
@@ -5685,7 +5691,7 @@ function refreshVisibleAnalysis(){
   refreshMarketOpportunities();
  }
 }
-document.querySelector('.nav[data-page="analyse"]')?.addEventListener('click',refreshVisibleAnalysis);
+document.querySelector('.nav[data-page="analyse"]')?.addEventListener('click',()=>requestAnimationFrame(()=>setTimeout(refreshVisibleAnalysis,0)));
 document.addEventListener('visibilitychange',refreshVisibleAnalysis);
 setInterval(refreshVisibleAnalysis,5*60*1000);
 setTimeout(()=>refreshMarketDividends().catch(e=>{console.error(e);const el=document.getElementById('marketDividendStatus');if(el)el.textContent='Actualisation interrompue : '+e.message}),2400);
