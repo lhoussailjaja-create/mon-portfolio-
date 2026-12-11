@@ -11,7 +11,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Tester le flux public sans compte client
         shell: bash
@@ -82,7 +82,8 @@ jobs:
                   raise ValueError('Historique absent')
               return sorted(block['Data'], key=session_date)
           report = []
-          symbols = ['AKT', 'IAM', 'MSA', 'TMA', 'AGM']
+          symbols = sorted({q['Symbol'] for q in quotes if isinstance(q.get('Symbol'), str) and q['Symbol'].strip()})
+          print('TEST 4 - Symboles uniques:', len(symbols), 'sur', len(quotes), 'lignes')
           for symbol in symbols:
               entry = {'symbol': symbol, 'status': 'blocked', 'quote_date': None, 'price_mad': None, 'session_date': None, 'volume_mad': None}
               try:
@@ -101,7 +102,7 @@ jobs:
                   trade = traded[-1]
                   entry.update(quote_date=session_date(trade).isoformat(), price_mad=trade['Cours'])
                   if not positive(last.get('Volume')):
-                      entry['status'] = 'no_trade_confirmed'
+                      entry['status'] = 'no_trade_confirmed' if last.get('Volume') in (None, '', 0, '0') else 'blocked'
                   elif not positive(last.get('Cours')) or not positive(matches[0].get('Cours')) or Decimal(str(last['Cours'])) != Decimal(str(matches[0]['Cours'])):
                       entry['reason'] = 'Divergence cours historique / ticker'
                   elif date != today:
@@ -112,12 +113,14 @@ jobs:
                   entry['reason'] = type(exc).__name__
               report.append(entry)
               print(json.dumps(entry, ensure_ascii=False), flush=True)
-              time.sleep(0.5)
+              time.sleep(1.5)
           output = {'schema_version': 1, 'source': 'Wafabourse', 'test_only': True, 'retrieved_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'local_date': today.isoformat(), 'quotes': report}
-          Path('wafabourse-test-03.json').write_text(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
-          if any(x['status'] == 'blocked' for x in report):
-              raise SystemExit('TEST 3: donnees bloquees, consulter artefact')
-          print('FIN TEST 3 - JSON de test uniquement, aucune publication')
+          Path('wafabourse-test-04.json').write_text(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
+          from collections import Counter
+          print('BILAN TEST 4:', dict(Counter(x['status'] for x in report)), flush=True)
+          if len(report) != len(quotes) or any(x['status'] == 'blocked' for x in report):
+              raise SystemExit('TEST 4: donnees bloquees, consulter artefact')
+          print('FIN TEST 4 - JSON de test uniquement, aucune publication')
           PY
       - name: Conserver le JSON de test
         if: always()
