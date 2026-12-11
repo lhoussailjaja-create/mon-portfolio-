@@ -482,7 +482,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  <button type="button" class="btn portfolio-group-toggle" aria-controls="portfolioEvolution" aria-expanded="false" onclick="togglePortfolioGroup(this)">Évolution et valorisations</button>
  <div class="portfolio-group-content" id="portfolioEvolution">
 <div class="card chart-card">
- <div class="chart-head"><div><h3>Évolution du portefeuille</h3><p class="small">Historique basé exclusivement sur les snapshots enregistrés</p></div><button class="btn" onclick="openSnapshotForm()">＋ Enregistrer un snapshot</button><button type="button" class="btn" id="snapshotManagerToggle" aria-controls="snapshotManager" aria-expanded="false" onclick="toggleSnapshotManager()">Gérer les snapshots</button><button type="button" class="btn" id="snapshotFlowsToggle" aria-controls="snapshotFlowsForm" aria-expanded="false" onclick="toggleSnapshotFlows()">Renseigner les apports / retraits</button></div>
+ <div class="chart-head"><div><h3>Évolution du portefeuille</h3><p class="small">Historique basé exclusivement sur les snapshots enregistrés</p></div><button class="btn" onclick="openSnapshotForm()">＋ Enregistrer un snapshot</button><button type="button" class="btn" id="snapshotManagerToggle" aria-controls="snapshotManager" aria-expanded="false" onclick="toggleSnapshotManager()">Gérer les snapshots</button><button type="button" class="btn" id="snapshotFlowsToggle" aria-controls="snapshotFlowsForm" aria-expanded="false" onclick="toggleSnapshotFlows()">Flux automatiques du Journal</button></div>
  <form id="snapshotForm" class="hidden" onsubmit="event.preventDefault(); captureSnapshot()">
   <div class="formrow">
    <div class="field"><label for="snapshotDate">Date de valorisation</label><input id="snapshotDate" type="date" required></div>
@@ -498,9 +498,9 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
  </section>
  <form id="snapshotFlowsForm" class="hidden card snapshot-flows" onsubmit="saveSnapshotFlows(event)">
   <h4>Apports et retraits entre les valorisations</h4>
-  <p class="small">Confirmez uniquement les flux nets effectivement intégrés aux valorisations. Le Journal affiche les mouvements enregistrés, pas une preuve de leur intégration. Une case vide reste non confirmée. Ne saisissez 0 que si aucun flux intégré n’est confirmé.</p>
-  <div class="tablewrap"><table><thead><tr><th>Période</th><th>Flux intégré confirmé (DH)</th><th>Rapprochement Journal</th></tr></thead><tbody id="snapshotFlowsRows"></tbody></table></div>
-  <div class="actions snapshot-flow-actions"><button class="btn primary" id="snapshotFlowsSave" type="submit">Enregistrer les flux</button><button class="btn" type="button" onclick="toggleSnapshotFlows()">Fermer</button></div>
+  <p class="small">Flux calculés automatiquement depuis le Journal, sans saisie manuelle. Zéro signifie aucun mouvement externe identifié, et non une preuve de couverture exhaustive. Les dates d’intégration aux valorisations restent indicatives.</p>
+  <div class="tablewrap"><table><thead><tr><th>Période</th><th>Flux net du Journal (DH)</th><th>Rapprochement Journal</th></tr></thead><tbody id="snapshotFlowsRows"></tbody></table></div>
+  <div class="actions snapshot-flow-actions"><button class="btn primary" id="snapshotFlowsSave" type="submit" hidden disabled>Enregistrer les flux</button><button class="btn" type="button" onclick="toggleSnapshotFlows()">Fermer</button></div>
   <p class="small" id="snapshotFlowsStatus" role="status"></p>
  </form>
  <div class="chart-summary">
@@ -1594,19 +1594,17 @@ function journalReconciliationLabelV371(r){
  return (r.count?'Journal : '+fmt(r.observed)+' DH':'Journal : aucun flux identifié')+' · '+labels[r.status]+(r.waiting?' · '+r.waiting+' apport(s) en attente':'');
 }
 function renderSnapshotFlowRows(){
- const rows=chartSnapshots();
- const flows=journalSnapshotFlows(state.operations||[]),pending=(state.operations||[]).filter(isPendingDeposit);
+ const rows=chartSnapshots(),operations=state.operations||[],flows=journalSnapshotFlows(operations);
  const host=document.getElementById('snapshotFlowsRows');
- document.getElementById('snapshotFlowsSave').disabled=rows.length<2;
- host.innerHTML=rows.length<2?'<tr><td colspan="3" class="empty">Deux valorisations datées sont nécessaires.</td></tr>':
-  rows.slice(1).map((current,index)=>{
-   const previous=rows[index],period=snapshotFlowPeriod(previous,current);
-   const value=snapshotFlowConfirmed(previous,current)?String(current.netExternalFlow):'';
-   const audit=reconcileIntervalV371(previous,current,flows,pending);
-   const color=audit.status==='matched'?'#55e0bd':audit.status==='difference'?'#ff9999':'#e6bd73';
-   return '<tr><td>'+esc(period)+'</td><td><input type="text" inputmode="decimal" data-flow-from="'+previous.date+
-    '" data-flow-to="'+current.date+'" data-original="'+value+'" aria-label="Flux net du '+esc(period)+'" placeholder="À confirmer" value="'+value+'"></td><td style="color:'+color+';white-space:normal;min-width:150px">'+esc(journalReconciliationLabelV371(audit))+'</td></tr>';
-  }).join('');
+ document.getElementById('snapshotFlowsSave').disabled=true;
+ host.innerHTML=rows.length<2?'<tr><td colspan="3">Deux valorisations datées sont nécessaires.</td></tr>':rows.slice(1).map((current,i)=>{
+  const previous=rows[i],net=journalIntervalNetV3810(previous,current,operations,flows,isPendingDeposit,validMasiDate);
+  const count=flows.filter(f=>f.date>previous.date&&f.date<=current.date).length;
+  const old=snapshotFlowConfirmed(previous,current)?current.netExternalFlow:null;
+  const mismatch=net!==null&&old!==null&&Math.abs(old-net)>0.005;
+  const label=net===null?'Flux en attente ou Journal indisponible':(count?'Mouvements du Journal':'Aucun flux identifié')+(mismatch?' · Ancienne déclaration différente : '+fmt(old)+' DH':'');
+  return '<tr><td>'+esc(snapshotFlowPeriod(previous,current))+'</td><td>'+esc(net===null?'À vérifier':fmt(net)+' DH')+'</td><td>'+esc(label)+'</td></tr>';
+ }).join('');
 }
 function toggleSnapshotFlows(open,range){
  const form=document.getElementById('snapshotFlowsForm'),button=document.getElementById('snapshotFlowsToggle');
@@ -1677,9 +1675,17 @@ function journalSnapshotFlows(operations){
   return [];
  });
 }
+function journalIntervalNetV3810(previous,current,operations,flows,isPending,validDate){
+ if(!validDate(previous?.date)||!validDate(current?.date)||current.date<=previous.date||!Array.isArray(operations)||!operations.length)return null;
+ const inside=f=>f.date>previous.date&&f.date<=current.date;
+ if(operations.some(f=>f&&inside(f)&&isPending(f)))return null;
+ const entries=flows.filter(inside);
+ if(entries.some(f=>!Number.isFinite(f.net)))return null;
+ return entries.reduce((sum,f)=>sum+Math.round(f.net*100),0)/100;
+}
 function intervalExternalFlowV37(previous,current){
- // Journal entries alone do not establish inclusion in the valuation.
- return snapshotFlowConfirmed(previous,current)?current.netExternalFlow:null;
+ const operations=state.operations||[];
+ return journalIntervalNetV3810(previous,current,operations,journalSnapshotFlows(operations),isPendingDeposit,validMasiDate);
 }
 function chartPerformance(rows,dividends,withDividends,journalFlows){
  if(rows.length<2||rows.some(row=>!Number.isFinite(Number(row.total))||Number(row.total)<=0))return null;
@@ -1936,7 +1942,7 @@ function renderMasiComparison(rows){
  const chosen=candidates.sort((a,b)=>b.part.length-a.part.length||b.part.at(-1).date.localeCompare(a.part.at(-1).date))[0];
  const result=chosen?.result||{};
  const missing=[...new Set(rows.map(snapshotMasiSessionV36).filter(d=>d&&(!Number.isFinite(closes[d])||closes[d]<=0)))];
- const pending=[chosen&&chosen.part.length<rows.length?'Comparaison partielle : seules les périodes continues avec flux confirmés et clôtures disponibles sont incluses.':!chosen?'Comparaison suspendue : aucun intervalle confirmé avec clôtures disponibles. Vérifier les flux du Journal.':'',missing.length?'Clôtures MASI manquantes : '+missing.map(formatDate).join(', ')+'.':''].filter(Boolean).join(' ');
+ const pending=[chosen&&chosen.part.length<rows.length?'Comparaison partielle : seules les périodes continues avec flux calculables du Journal et clôtures disponibles sont incluses.':!chosen?'Comparaison suspendue : aucun intervalle calculable avec clôtures disponibles. Vérifier les flux du Journal.':'',missing.length?'Clôtures MASI manquantes : '+missing.map(formatDate).join(', ')+'.':''].filter(Boolean).join(' ');
  if(!result.points){
   host.textContent=[pending,masiArchiveStatusV362].filter(Boolean).join(' ');
   return;
@@ -1980,7 +1986,7 @@ function renderMasiComparison(rows){
  }).join('');
  const indicative=points.some(point=>point.indicative);
  const period='<p class="small">Du '+formatDate(points[0].date)+' au '+formatDate(last.date)+' · Base 100'+(indicative?' · Comparaison indicative (dates de valorisation et de cotation distinctes)':'')+'</p>'+
- '<p class="small">Flux externes nets confirmés par intervalle ; rendement indicatif si valorisations indicatives. '+(indicative?'Les VL et les espèces peuvent avoir des dates différentes ; écart non assimilable à une surperformance certifiée.':'')+'</p>';
+ '<p class="small">Flux externes calculés automatiquement depuis le Journal ; résultat indicatif, couverture du Journal et dates d’intégration non certifiées. '+(indicative?'Les VL et les espèces peuvent avoir des dates différentes ; écart non assimilable à une surperformance certifiée.':'')+'</p>';
  const sameSession=points.every(point=>point.session===last.session)?
   '<p class="small">Même clôture MASI pour toute la période ('+formatDate(last.session)+').</p>':'';
  host.innerHTML='<p class="small">'+esc(masiArchiveStatusV362)+'</p>'+(pending?'<p class="small">'+esc(pending)+'</p>':'')+period+'<p><strong class="masi-pea">PEA '+signed(last.pea-100)+' %</strong> · <strong class="masi-index">MASI '+signed(last.masi-100)+' %</strong> · Écart '+signed(last.pea-last.masi)+' points de pourcentage</p>'+sameSession+
@@ -2892,7 +2898,7 @@ function snapshotPeriodFlows(previous,latest){
 function snapshotFlowDetails(v){
  const flows=snapshotPeriodFlows(v.previous,v.latest);
  const signed=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n))+' DH';
- return 'Variation brute : '+signed(v.delta)+(flows.complete?' · Flux externes nets confirmés : '+signed(flows.net):' · Flux intégrés aux valorisations à confirmer');
+ return 'Variation brute : '+signed(v.delta)+(flows.complete?' · Flux externes nets selon Journal : '+signed(flows.net):' · Flux intégrés aux valorisations à confirmer');
 }
 function dashboardPerformanceV37(v){
  if(!v)return null;
