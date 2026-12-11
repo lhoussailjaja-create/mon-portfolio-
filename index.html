@@ -835,7 +835,7 @@ body{background:radial-gradient(900px 440px at 82% -12%,#49621b30,transparent 65
 </details></div><div class="card"><p class="small">Une annonce générale ne signifie pas que le PEA détient cette action. Les revenus personnels restent enregistrés séparément dans Dividendes.</p></div></section>
 <section class="page" id="parametres"><div class="pagehead"><div><h2>Paramètres</h2><p>Sauvegarde et gestion des données locales.</p></div><button type="button" class="btn" onclick="go('accueil')">← Retour au portefeuille</button></div><div class="sectiongrid"><div class="card"><h3>Sauvegarde</h3><p class="small">Exporter les données locales V2 dans un fichier JSON.</p><button class="btn primary" onclick="backup()">Télécharger la sauvegarde</button><div class="field"><label>Restaurer une sauvegarde JSON</label><input type="file" id="restoreFile" accept="application/json"></div><button class="btn" onclick="restoreBackup()">Restaurer</button><p id="backupMsg" class="small"></p></div><div class="card" id="sbAuthPanel"><h3>Synchronisation Supabase · Laptop · iPhone · Tablette</h3><p class="small" id="sbAuthStatus" role="status">Initialisation…</p><form id="sbLogin"><div class="field"><label for="sbEmail">Adresse e-mail</label><input id="sbEmail" type="email" autocomplete="username" required></div><div class="field"><label for="sbPassword">Mot de passe</label><input id="sbPassword" type="password" autocomplete="current-password" required></div><button class="btn primary" type="submit">Se connecter</button> <button class="btn" type="button" id="sbReset">Mot de passe oublié</button></form><form id="sbRecovery" hidden><div class="field"><label for="sbNewPassword">Nouveau mot de passe</label><input id="sbNewPassword" type="password" autocomplete="new-password" minlength="12" required></div><button class="btn primary" type="submit">Enregistrer le mot de passe</button></form><details id="sbAdvanced" hidden style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Commandes avancées</summary><div style="margin-top:10px"><button class="btn" type="button" id="sbLogout" hidden>Se déconnecter</button> <button class="btn" type="button" id="sbDriveTest" hidden>Tester la connexion Supabase</button><button class="btn" type="button" id="sbDriveLatest" hidden>Vérifier la dernière sauvegarde Supabase</button><button class="btn" type="button" id="sbDriveRestore" hidden>Restaurer via Supabase</button><button class="btn" type="button" id="sbDriveSave" hidden>Sauvegarder via Supabase</button><p class="small" id="sbSaveAt"></p><p class="small" id="sbRestoreAt"></p></div></details><p class="small" id="sbDriveTestStatus" role="status"></p></div><div class="card" id="gdPanel" style="display:none"><h3>Synchronisation Google Drive</h3><p class="small">Sauvegardes privées et datées. Utilisez le même compte Google sur vos appareils.</p><div class="field"><label>ID client OAuth (pas le code secret)</label><input id="gdClient" placeholder="…apps.googleusercontent.com" autocomplete="off"></div><button class="btn" onclick="gdConnect()">Connecter Google Drive</button> <button class="btn" onclick="gdSave()">Sauvegarder sur Google Drive</button> <button class="btn" onclick="gdRestore()">Restaurer depuis Google Drive</button><div class="field"><label><input type="checkbox" id="gdAuto"> Synchronisation automatique</label></div><p id="gdAutoStatus" class="small" role="status"></p><p id="gdCheckedAt" class="small"></p><p id="gdBackupAt" class="small"></p><p id="gdStatus" class="small" role="status"></p></div></div></section>
 </main></div><div class="footer">Mon portefeuille 2J · PEA</div></div>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 'use strict';
 const KEY='monPortfolioV2PEA';
@@ -5644,8 +5644,7 @@ renderMarketDividends();
 renderMarketNotifications();
 renderOfficialDividendHistory();
 renderDividendAnalytics();
-refreshAnalysisPublications();
-refreshAnalysisMarketBulletin();
+setTimeout(()=>{refreshAnalysisPublications();refreshAnalysisMarketBulletin();},1200);
 let lastVisiblePeaQuoteCheck=0;
 function refreshVisiblePeaQuotes(){
  if(document.hidden||document.getElementById('peaQuoteRefresh').disabled||
@@ -5668,7 +5667,7 @@ setInterval(refreshVisibleMasi,15000);
 window.addEventListener('online',refreshVisibleMasi);
 window.addEventListener('pageshow',refreshVisibleMasi);
 setTimeout(refreshVisibleMasi,0);
-refreshMarketOpportunities();
+setTimeout(()=>refreshMarketOpportunities(),1800);
 async function refreshFundamentalDiagnostic(button){
  button.disabled=true;
  try{await Promise.allSettled([refreshMarketOpportunities(true),refreshAnalysisPublications(),refreshMarketDividends()]);renderAnalysis();}finally{button.disabled=false;}
@@ -5682,7 +5681,7 @@ function refreshVisibleAnalysis(){
 document.querySelector('.nav[data-page="analyse"]')?.addEventListener('click',refreshVisibleAnalysis);
 document.addEventListener('visibilitychange',refreshVisibleAnalysis);
 setInterval(refreshVisibleAnalysis,5*60*1000);
-refreshMarketDividends().catch(e=>{console.error(e);const el=document.getElementById('marketDividendStatus');if(el)el.textContent='Actualisation interrompue : '+e.message});
+setTimeout(()=>refreshMarketDividends().catch(e=>{console.error(e);const el=document.getElementById('marketDividendStatus');if(el)el.textContent='Actualisation interrompue : '+e.message}),2400);
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -7100,7 +7099,7 @@ async function marketReadInternalA12(){
 client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpochA6++;outsideCloudPrevious.clear();outsideCloudPreviousDate=null;cloudMarketA6=null;cloudMarketReadAtA6=null;cloudMarketStatusA6='Connexion requise.';renderHoldingsTicker();renderPeaLiveStatusV34();}else setTimeout(marketReadA6,0);});
 setInterval(marketReadA6,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)marketReadA6();});
-setTimeout(marketReadA6,0);
+// La première lecture marché est pilotée par resumePortfolioSync.
 
 function planIndicativeSnapshotV35(snapshot,metrics,day,marketDay){
  if(!validMasiDate(day)||!validMasiDate(marketDay)||marketDay>day||(Date.parse(day)-Date.parse(marketDay))/86400000>4)return null;
@@ -7127,10 +7126,26 @@ function captureIndicativeSnapshotV35(){
  centralPortfolioHashConfirmed=false;render();
 }
 let resumeBusyV35=false;
-const resumePortfolioSync=async()=>{if(document.hidden||resumeBusyV35)return;resumeBusyV35=true;try{await syncPortfolioV3();if(portfolioFirstReadV3){await marketReadA6();await syncPortfolioV3();if(centralPortfolioHashConfirmed){captureIndicativeSnapshotV35();await syncPortfolioV3();}}}finally{resumeBusyV35=false;}};
+const resumePortfolioSync=async()=>{
+ if(document.hidden||resumeBusyV35)return;
+ resumeBusyV35=true;
+ try{
+  await syncPortfolioV3();
+  if(portfolioFirstReadV3){
+   const before=JSON.stringify(state);
+   await marketReadA6();
+   if(JSON.stringify(state)!==before||!centralPortfolioHashConfirmed)await syncPortfolioV3();
+   if(centralPortfolioHashConfirmed){
+    const count=state.snapshots.length;
+    captureIndicativeSnapshotV35();
+    if(state.snapshots.length!==count)await syncPortfolioV3();
+   }
+  }
+ }finally{resumeBusyV35=false;}
+};
 setTimeout(resumePortfolioSync,0);
 setInterval(resumePortfolioSync,30000);
-setInterval(resumePortfolioSync,60*60*1000);
+// Le cycle de 30 secondes couvre déjà la synchronisation horaire.
 document.addEventListener('visibilitychange',resumePortfolioSync);
 window.addEventListener('pageshow',resumePortfolioSync);
 window.addEventListener('online',resumePortfolioSync);
