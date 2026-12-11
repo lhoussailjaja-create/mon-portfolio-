@@ -923,7 +923,7 @@ function go(id){
   else button.removeAttribute('aria-current');
  });
  const returning=portfolioSubpages.has(current)&&id==='accueil';
- window.scrollTo({top:returning?portfolioReturnScroll:0,behavior:returning?'instant':'smooth'});
+ window.scrollTo({top:returning?portfolioReturnScroll:0,behavior:'instant'});
 }
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function parseWafaNumber(v){if(v===null||v===undefined||v==='')return null;if(typeof v==='number')return Number.isFinite(v)?v:null;let x=String(v).trim().replace(/\u00a0/g,' ').replace(/\s/g,'').replace(/DH|MAD|%/gi,'');if(!x)return null;if(x.includes(',')&&x.includes('.')){if(x.lastIndexOf(',')>x.lastIndexOf('.'))x=x.replace(/\./g,'').replace(',','.');else x=x.replace(/,/g,'')}else if(x.includes(','))x=x.replace(',','.');const n=Number(x);return Number.isFinite(n)?n:null}
@@ -5754,10 +5754,20 @@ function openOutsideAction(name,symbol,quote,previous){
  if(!d.open)d.showModal();
 }
 // V3.8.9 : rapprochement univoque des identités et priorité à la clôture officielle.
+let marketIdentityIndexV3810=null,marketIdentityRowsV3810=null;
 function marketIdentityV389(name,symbol=''){
- const key=closingStockKey(name), sk=closingStockKey(symbol);
- const matches=(marketScan?.rows||[]).filter(r=>[r.name,r.symbol,...(marketTickerAliases[r.symbol]||[]),...(marketPositionNames[r.symbol]||[])].filter(Boolean).map(closingStockKey).some(k=>k===key||(symbol&&k===sk)));
- return matches.length===1?closingStockKey(matches[0].name):key;
+ const key=closingStockKey(name),sk=closingStockKey(symbol),rows=marketScan?.rows;
+ if(!marketIdentityIndexV3810||marketIdentityRowsV3810!==rows){
+  marketIdentityRowsV3810=rows;
+  marketIdentityIndexV3810=new Map();
+  for(const r of rows||[]){
+   const keys=new Set([r.name,r.symbol,...(marketTickerAliases[r.symbol]||[]),...(marketPositionNames[r.symbol]||[])].filter(Boolean).map(closingStockKey));
+   for(const k of keys){if(!marketIdentityIndexV3810.has(k))marketIdentityIndexV3810.set(k,new Set());marketIdentityIndexV3810.get(k).add(r);}
+  }
+ }
+ const matches=new Set(marketIdentityIndexV3810.get(key)||[]);
+ if(symbol)for(const row of marketIdentityIndexV3810.get(sk)||[])matches.add(row);
+ return matches.size===1?closingStockKey(matches.values().next().value.name):key;
 }
 function officialMarketQuotesV389(){
  const out=new Map(),today=tradeEntryToday();
