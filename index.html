@@ -2395,6 +2395,20 @@ function fundQuoteStatus(published,date,value){
  if(Math.abs(value-published[1])>=0.005)return 'Écart à vérifier';
  return 'Conforme à la dernière VL disponible';
 }
+function asfimFreshnessV3811(fund,published,today){
+ if(!published)return 'Publication non disponible';
+ const check=fund?.asfim_check;
+ const expected=new Date(today+'T00:00:00Z');
+ expected.setUTCDate(expected.getUTCDate()-1);
+ const weekly=fund?.periodicity==='HEBDOMADAIRE';
+ while(weekly?expected.getUTCDay()!==5:[0,6].includes(expected.getUTCDay()))expected.setUTCDate(expected.getUTCDate()-1);
+ const required=expected.toISOString().slice(0,10);
+ if(!check||!Number.isFinite(Date.parse(check.checked_at)))return 'Archive conforme · fraîcheur ASFIM non vérifiée';
+ if(Date.now()-Date.parse(check.checked_at)>30*3600000)return 'Contrôle ASFIM ancien · nouvelle vérification requise';
+ if(check.status==='unavailable')return 'ASFIM indisponible · ancienne VL conservée';
+ if(check.status!=='verified'||!check.latest_verified_date||check.latest_verified_date<required||published[0]!==check.latest_verified_date)return 'En attente de publication ou de récupération ASFIM';
+ return 'Conforme à la dernière VL disponible';
+}
 function renderFundQuoteDetails(){
  const host=document.getElementById('peaFundQuoteDetails');
  const today=tradeEntryToday();
@@ -2410,7 +2424,9 @@ function renderFundQuoteDetails(){
   const currentDate=date?(isPublished?'VL du ':'Relevé du ')+formatPositionDate(date):'';
   const latest=published?fmt(published[1])+' DH':'—';
   const latestDate=published?'VL du '+formatPositionDate(published[0])+(' · '+(fundSourceV3810(publishedFundFor(position.name),published[0])?.label||'Source à vérifier')):'';
-  const status=published&&publishedFundFor(position.name)?.conflicts?.includes(published[0])?'Divergence à vérifier':fundQuoteStatus(published,date,value);
+  const fund=publishedFundFor(position.name);
+  const concordance=published&&fund?.conflicts?.includes(published[0])?'Divergence à vérifier':fundQuoteStatus(published,date,value);
+  const status=concordance==='Conforme à la dernière VL disponible'?asfimFreshnessV3811(fund,published,today):concordance;
   const stamp=Date.parse(position.marketUpdatedAt);
   const update=isPublished&&Number.isFinite(stamp)?'<br>Appliquée le '+esc(clock.format(new Date(stamp)))+' (heure du Maroc)':'';
   return '<tr><th scope="row">'+esc(position.name)+'</th><td>'+esc(current)+'<small>'+esc(currentDate)+'</small></td>'+
@@ -2467,13 +2483,13 @@ async function loadPublishedFundValues(automatic=true,report=null,preload=null){
    const current=funds.filter(position=>{
     const published=latestPublishedFundValue(publishedFundFor(position.name),today);
     const date=positionDateIso(position.marketQuoteDate)||positionDateIso(position.sourceDate);
-    return published&&!publishedFundFor(position.name)?.conflicts?.includes(published[0])&&fundQuoteStatus(published,date,parseWafaNumber(position.price))==='Conforme à la dernière VL disponible';
+    return published&&!publishedFundFor(position.name)?.conflicts?.includes(published[0])&&fundQuoteStatus(published,date,parseWafaNumber(position.price))==='Conforme à la dernière VL disponible'&&asfimFreshnessV3811(publishedFundFor(position.name),published,today)==='Conforme à la dernière VL disponible';
    }).length;
    if(!funds.length)status.textContent='Aucun OPCVM détenu dans le PEA.';
    else if(current===funds.length){
-    status.textContent=current+' OPCVM conformes aux dernières VL disponibles · Vérification le '+peaQuoteActionTime()+' (heure du Maroc).';
+    status.textContent=current+' OPCVM conformes aux VL vérifiées par ASFIM · Vérification le '+peaQuoteActionTime()+' (heure du Maroc).';
    }else{
-    status.textContent=current+' OPCVM conformes sur '+funds.length+
+    status.textContent=current+' OPCVM conformes et vérifiés sur '+funds.length+
      ' · Vérification le '+peaQuoteActionTime()+' (heure du Maroc).';
    }
   }
