@@ -5645,6 +5645,7 @@ function calculateDividendProjection(){
 // Initialisation déplacée après les constantes et fonctions du contrôleur de dividendes
 // pour éviter l'accès aux constantes avant leur initialisation (Temporal Dead Zone).
 // Premier affichage local, puis répartir les modules secondaires entre les frames.
+let marketIdentityIndexV3810=null,marketIdentityRowsV3810=null;
 render(true);
 const startupTasksV3810=[
  renderAnalysis,renderDividendCalendar,renderSnapshotManager,renderPortfolioJournal,populateDividendPositions,
@@ -5760,7 +5761,7 @@ function openOutsideAction(name,symbol,quote,previous){
  if(!d.open)d.showModal();
 }
 // V3.8.9 : rapprochement univoque des identités et priorité à la clôture officielle.
-let marketIdentityIndexV3810=null,marketIdentityRowsV3810=null;
+
 function marketIdentityV389(name,symbol=''){
  const key=closingStockKey(name),sk=closingStockKey(symbol),rows=marketScan?.rows;
  if(!marketIdentityIndexV3810||marketIdentityRowsV3810!==rows){
