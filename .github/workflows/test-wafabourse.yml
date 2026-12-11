@@ -61,5 +61,69 @@ jobs:
                   raise SystemExit(1)
               last = max(data, key=lambda x: datetime.datetime.strptime(x['Seance'], '%d/%m/%Y %H:%M:%S'))
               print(symbol, 'Date:', last['Seance'], 'Cours:', last['Cours'], 'Volume:', last.get('Volume'))
-          print('FIN TEST 2 - Aucune publication')
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          from decimal import Decimal, InvalidOperation
+          import time
+          today = datetime.datetime.now(ZoneInfo('Africa/Casablanca')).date()
+          def positive(v):
+              try:
+                  d = Decimal(str(v))
+                  return d.is_finite() and d > 0
+              except (InvalidOperation, ValueError):
+                  return False
+          def session_date(row):
+              return datetime.datetime.strptime(row['Seance'], '%d/%m/%Y %H:%M:%S').date()
+          def history(symbol):
+              payload = {'ACTIONS': [{'ACTION': {'NAME': 'VALEUR-GRAPH', 'TYPE': 'SELECT', 'VALUE': 'VALEUR-GRAPH'}, 'PARAMS': [{'NAME': 'Symbol_', 'TYPE': 'S', 'VALUE': symbol}]}]}
+              response = json.loads(request('/api/proxy/data/JNNJ', json.dumps(payload).encode(), {'Content-Type': 'application/json', 'x-proxy-token': token}))
+              block = response[0]['VALEUR-GRAPH']
+              if block.get('Valid') is not True or not isinstance(block.get('Data'), list) or not block['Data']:
+                  raise ValueError('Historique absent')
+              return sorted(block['Data'], key=session_date)
+          report = []
+          symbols = ['AKT', 'IAM', 'MSA', 'TMA', 'AGM']
+          for symbol in symbols:
+              entry = {'symbol': symbol, 'status': 'blocked', 'quote_date': None, 'price_mad': None, 'session_date': None, 'volume_mad': None}
+              try:
+                  matches = [q for q in quotes if q['Symbol'] == symbol]
+                  if len(matches) != 1:
+                      raise ValueError('Ticker absent ou ambigu')
+                  hist = history(symbol)
+                  last = hist[-1]
+                  date = session_date(last)
+                  entry.update(session_date=date.isoformat(), volume_mad=last.get('Volume'))
+                  if date > today:
+                      raise ValueError('Date future')
+                  traded = [x for x in hist if positive(x.get('Volume')) and positive(x.get('Cours')) and session_date(x) <= today]
+                  if not traded:
+                      raise ValueError('Aucune transaction historique verifiable')
+                  trade = traded[-1]
+                  entry.update(quote_date=session_date(trade).isoformat(), price_mad=trade['Cours'])
+                  if not positive(last.get('Volume')):
+                      entry['status'] = 'no_trade_confirmed'
+                  elif not positive(last.get('Cours')) or not positive(matches[0].get('Cours')) or Decimal(str(last['Cours'])) != Decimal(str(matches[0]['Cours'])):
+                      entry['reason'] = 'Divergence cours historique / ticker'
+                  elif date != today:
+                      entry['status'] = 'historical_trade'
+                  else:
+                      entry['status'] = 'dated_trade_today'
+              except Exception as exc:
+                  entry['reason'] = type(exc).__name__
+              report.append(entry)
+              print(json.dumps(entry, ensure_ascii=False), flush=True)
+              time.sleep(0.5)
+          output = {'schema_version': 1, 'source': 'Wafabourse', 'test_only': True, 'retrieved_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'local_date': today.isoformat(), 'quotes': report}
+          Path('wafabourse-test-03.json').write_text(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
+          if any(x['status'] == 'blocked' for x in report):
+              raise SystemExit('TEST 3: donnees bloquees, consulter artefact')
+          print('FIN TEST 3 - JSON de test uniquement, aucune publication')
           PY
+      - name: Conserver le JSON de test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wafabourse-test-03
+          path: wafabourse-test-03.json
+          if-no-files-found: warn
+          retention-days: 7
