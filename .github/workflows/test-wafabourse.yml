@@ -50,5 +50,16 @@ jobs:
           if not quotes: raise SystemExit('ECHEC: aucune cotation reconnue')
           for q in quotes[:10]: print({k:v for k,v in q.items() if k in ('Symbol','Cours','Variation','Seance','DateCours','DateCotation')})
           print('Champs disponibles:',sorted(set().union(*(q.keys() for q in quotes))))
-          print('SUCCES collecte anonyme; date de séance à valider séparément. Aucune publication.')
+          print('TEST 2 - Controle des dates')
+          for symbol in ['AKT', 'IAM', 'MSA', 'TMA', 'AGM']:
+              payload = {'ACTIONS': [{'ACTION': {'NAME': 'VALEUR-GRAPH', 'TYPE': 'SELECT', 'VALUE': 'VALEUR-GRAPH'}, 'PARAMS': [{'NAME': 'Symbol_', 'TYPE': 'S', 'VALUE': symbol}]}]}
+              result = json.loads(request('/api/proxy/data/JNNJ', json.dumps(payload).encode(), {'Content-Type': 'application/json', 'x-proxy-token': token}))
+              block = result[0]['VALEUR-GRAPH']
+              data = block.get('Data', [])
+              if not block.get('Valid') or not data:
+                  print(symbol, 'NON VALIDE')
+                  raise SystemExit(1)
+              last = max(data, key=lambda x: datetime.datetime.strptime(x['Seance'], '%d/%m/%Y %H:%M:%S'))
+              print(symbol, 'Date:', last['Seance'], 'Cours:', last['Cours'], 'Volume:', last.get('Volume'))
+          print('FIN TEST 2 - Aucune publication')
           PY
