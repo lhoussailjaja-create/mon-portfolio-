@@ -7113,6 +7113,30 @@ function planCloudValuationA13(quotes,day){
  for(const p of state.positions){const k=keyFor(p.name);if(candidates.has(k))reportQuotes.set(k,candidates.get(k));}
  return {changes,next,quotes:reportQuotes,keyFor};
 }
+// TEST: read-only snapshot display; never feeds undated prices into valuation.
+async function readMarketSnapshotTest(){
+ const panelId='marketSnapshotTestPanel';
+ let panel=document.getElementById(panelId);
+ if(!panel){panel=document.createElement('details');panel.id=panelId;panel.style.cssText='margin:12px;padding:12px;border:1px solid #168b91;border-radius:8px';document.getElementById('sbAuthPanel').after(panel);}
+ const summary=document.createElement('summary');summary.textContent='Wafabourse — cours indicatifs TEST';
+ const body=document.createElement('div');panel.replaceChildren(summary,body);
+ try{
+  const {data:{session}}=await client.auth.getSession();
+  if(!session){body.textContent='Connexion Supabase TEST requise.';return;}
+  const {data,error}=await client.from('market_quotes_test_snapshot').select('id,received_at,quotes').eq('test_only',true).order('id',{ascending:false}).limit(1).maybeSingle();
+  if(error||!data||!Array.isArray(data.quotes))throw Error('Snapshot indisponible');
+  const rows=data.quotes.filter(q=>typeof q.symbol==='string'&&/^[A-Z0-9]{1,12}$/.test(q.symbol)&&typeof q.price_mad==='number'&&Number.isFinite(q.price_mad)&&q.price_mad>0);
+  const info=document.createElement('p');info.textContent=rows.length+' cours · collecte '+new Date(data.received_at).toLocaleString('fr-FR',{timeZone:'Africa/Casablanca'})+' · date de cotation non confirmée pour les cours sans date. Aucun impact sur les valorisations.';body.append(info);
+  const table=document.createElement('table');const head=table.insertRow();for(const label of ['Symbole','Cours MAD','Date de cotation']){const th=document.createElement('th');th.textContent=label;head.append(th);}
+  for(const q of rows){const tr=table.insertRow();for(const v of [q.symbol,q.price_mad.toLocaleString('fr-FR'),q.quote_date||'Non confirmée'])tr.insertCell().textContent=v;}
+  body.append(table);
+ }catch(e){body.textContent='Lecture TEST indisponible. Valorisation inchangée.';}
+}
+let marketSnapshotTestBusy=false;
+async function refreshMarketSnapshotTest(){if(document.hidden||marketSnapshotTestBusy)return;marketSnapshotTestBusy=true;try{await readMarketSnapshotTest();}finally{marketSnapshotTestBusy=false;}}
+setTimeout(refreshMarketSnapshotTest,0);
+setInterval(refreshMarketSnapshotTest,60000);
+client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){document.getElementById('marketSnapshotTestPanel')?.remove();}else setTimeout(refreshMarketSnapshotTest,0);});
 async function marketReadInternalA12(){
  if(document.hidden||marketReadBusyA6)return;
  marketReadBusyA6=true;
