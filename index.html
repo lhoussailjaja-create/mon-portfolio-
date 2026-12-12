@@ -1425,7 +1425,7 @@ function commitPdfPositions(){
  const accounting=pendingWafaAccountingSummary;
  if(accounting){
   if(!confirm('Enregistrer la synthèse comptable du '+accounting.sourceDate+' et sa valorisation dans l’historique ?'))return;
-  const snapshots=upsertWafaSituationSnapshot(state.snapshots,{...accounting,source:'Wafabourse PDF'});
+  const snapshots=upsertWafaSituationSnapshot(recoverWafaSituationHistory(state.snapshots,state.wafaSyncHistory),{...accounting,source:'Wafabourse PDF'});
   const next={...state,wafaAccountingSummary:accounting,snapshots,portfolioUpdatedAt:new Date().toISOString()};
   try{
    localStorage.setItem(KEY+'_beforePdfImport_'+Date.now(),JSON.stringify(state));
@@ -1503,9 +1503,24 @@ function addDividend(){const val=id=>document.getElementById(id)?.value??'',posi
  state.dividends.push({id:String(Date.now()),positionId:String(position.id),name,date,amount,status,qty:Number(position.qty),perShare,exDate,gross,confirmationSource:source,confirmed:true,sourceType:'Annonce confirmée / saisie vérifiée'});save();document.getElementById('divForm').classList.add('hidden');['dName','dDate','dAmount','dQty','dPerShare','dExDate','dGross','dSource'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});document.getElementById('dPosition').value='';document.getElementById('dAmount').dataset.manual='';document.getElementById('dStatus').value='';document.getElementById('dConfirmed').checked=false;
 }
 function deleteDividend(id){if(!confirm('Supprimer cette entrée de dividende ?'))return;state.dividends=state.dividends.filter(d=>d.id!==id);save()}
+function recoverWafaSituationHistory(snapshots,history){
+ const rows=Array.isArray(snapshots)?snapshots.slice():[];
+ const days=new Set(rows.map(x=>x.date)),groups=new Map();
+ for(const h of Array.isArray(history)?history:[]){
+  if(!h||!validMasiDate(h.date)||typeof h.total!=='number'||!Number.isFinite(h.total)||h.total<=0||!Number.isFinite(Date.parse(h.capturedAt)))continue;
+  if(!groups.has(h.date))groups.set(h.date,[]);
+  groups.get(h.date).push(h);
+ }
+ for(const [date,items] of groups){
+  if(days.has(date)||new Set(items.map(h=>h.total)).size!==1)continue;
+  const latest=items.slice().sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0];
+  rows.push({date,total:latest.total,capturedAt:latest.capturedAt,source:'Wafabourse · historique de captures',valuationKind:'wafa_accounting'});days.add(date);
+ }
+ return rows.sort((a,b)=>a.date.localeCompare(b.date));
+}
 function chartSnapshots(){
  const byDate=new Map();
- for(const row of state.snapshots||[]){
+ for(const row of recoverWafaSituationHistory(state.snapshots,state.wafaSyncHistory)){
   if(row&&/^\d{4}-\d{2}-\d{2}$/.test(row.date)&&Number.isFinite(Number(row.total))&&Number(row.total)>0)byDate.set(row.date,row);
  }
  return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
@@ -3036,7 +3051,7 @@ function renderDashboardMetrics(received){
  const holdingsTitles=document.getElementById('dashHoldingsTitles');
  if(holdingsTitles)holdingsTitles.textContent='Valeur des titres : '+fmt(display.titles)+' DH';
  const updated=document.getElementById('dashPortfolioUpdatedAt');
- if(updated)updated.textContent=portfolioUpdateLabel(displayDate)+(observed&&!useAccounting?' · Valorisation indicative Supabase/Wafabourse (cours non certifiés).':'');
+ if(updated)updated.textContent=(useAccounting?displayDate+' · ':'')+portfolioUpdateLabel(displayDate)+(observed&&!useAccounting?' · Valorisation indicative Supabase/Wafabourse (cours non certifiés).':'');
  const invested=document.getElementById('dashHoldingsInvested');
  if(invested)invested.textContent='Montant investi : '+(useAccounting?'—':m.invested===null?'— (quantité ou PRMP manquant) ':fmt(m.invested)+' DH');
  if(holdingsMeta)holdingsMeta.textContent=`Espèces : ${fmt(display.cash)} DH`;
@@ -6568,8 +6583,8 @@ function validateWafaBridge(data){
  if(Math.abs(sum('Action')-s.actions)>.05||Math.abs(sum('OPCVM')-s.opcvm)>.05||Math.abs(rows.reduce((a,p)=>a+p.sourcePl,0)-s.latent)>.05)throw Error('Titres et Synthèse ne correspondent pas.');
  const existing=state.wafaAccountSummary;if(existing&&existing.account!==data.account)throw Error('Compte PEA différent du compte déjà synchronisé.');
  const wanted=new Set(rows.map(p=>key(p.name)));
- if(state.positions.some(p=>!wanted.has(key(p.name))))throw Error('Certaines positions locales sont absentes de Wafa. Rapprochement manuel requis avant synchronisation. Aucune ligne supprimée.');
- return {key,cash:Math.round((s.total-s.actions-s.opcvm)*100)/100};
+ const positionsConflict=state.positions.some(p=>!wanted.has(key(p.name)));
+ return {key,positionsConflict,cash:Math.round((s.total-s.actions-s.opcvm)*100)/100};
 }
 function displayWafaBridgeStatus(message){
  const status=document.getElementById('wafaBridgeStatus');
@@ -6581,8 +6596,10 @@ function applyWafaBridge(d){
  let persisted,journalStatus;
  try{
   if(localStorage.getItem(KEY))Object.assign(state,loadState());
-  const {key,cash}=validateWafaBridge(d);
-  const journal=planWafaBridgeJournal(d);
+  const {key,cash,positionsConflict}=validateWafaBridge(d);
+  if(!validMasiDate(d.sourceDate)||d.sourceDate>tradeEntryToday())throw Error('Date de situation invalide.');
+  let journal=null,historyWarning='';
+  try{journal=planWafaBridgeJournal(d);}catch(e){historyWarning=' Journal non rapproché : historique à vérifier.';}
   const currentSummary=state.wafaAccountSummary;
   if(latestWafaAccountingReference(state)?.sourceDate>d.sourceDate)throw Error('Une synthèse comptable Wafabourse plus récente est déjà enregistrée.');
   if(currentSummary&&(d.sourceDate<currentSummary.sourceDate||
@@ -6595,7 +6612,7 @@ function applyWafaBridge(d){
    displayWafaBridgeStatus('Cette lecture Wafa Bourse est déjà enregistrée.');
    return;
   }
-  const positions=d.positions.map(p=>{
+  const positions=positionsConflict?state.positions:d.positions.map(p=>{
    const old=state.positions.find(x=>key(x.name)===key(p.name));
    const sameHolding=old&&Number(old.qty)===p.qty&&Number(old.cmp)===p.cmp;
    return {...old,...p,buyFees:sameHolding?old.buyFees??null:null,
@@ -6610,18 +6627,19 @@ function applyWafaBridge(d){
   if(Math.abs(d.summary.actions+d.summary.opcvm+cash-d.summary.total)>.011)throw Error('Synthèse Wafabourse incohérente.');
   const wafaJournalSyncDate=journal&&validMasiDate(d.sourceDate)?d.sourceDate:wafaJournalDisplayDate(state);
   const reference=latestWafaAccountingReference({...state,wafaAccountSummary});
-  const snapshots=upsertWafaSituationSnapshot(state.snapshots,reference);
+  const snapshots=upsertWafaSituationSnapshot(recoverWafaSituationHistory(state.snapshots,history),reference);
   persisted={...state,positions,wafaAccountSummary,wafaJournalSyncDate,snapshots,operations:journal?.operations??state.operations,portfolioUpdatedAt:new Date().toISOString(),
    wafaSyncHistory:history.some(entry=>entry.capturedAt===d.capturedAt)?history:[...history,historyEntry]};
   localStorage.setItem(KEY+'_beforeLatestWafaBridge',JSON.stringify(state));
-  journalStatus=journal?' Journal : '+journal.added+' ajoutées, '+journal.reconciled+' rapprochées.':' Journal : '+(d.historyError||'historique absent de la lecture.');
+  journalStatus=(positionsConflict?' Situation enregistrée ; positions locales conservées, rapprochement requis.':'')+(historyWarning||(journal?' Journal : '+journal.added+' ajoutées, '+journal.reconciled+' rapprochées.':' Journal : '+(d.historyError||'historique absent de la lecture.')));
   localStorage.setItem(KEY,JSON.stringify(persisted));
  }catch(e){
   displayWafaBridgeStatus('Synchronisation Wafa Bourse non effectuée : '+e.message);
   return;
  }
  Object.assign(state,persisted);
- const message='Portefeuille et positions synchronisés avec Wafa Bourse le '+formatPositionDate(persisted.wafaAccountSummary.sourceDate)+'.'+journalStatus;
+ centralPortfolioHashConfirmed=false;
+ const message='Situation Wafa Bourse reçue le '+formatPositionDate(persisted.wafaAccountSummary.sourceDate)+'.'+journalStatus;
  try{render();}
  catch(error){
   displayWafaBridgeStatus('Lecture enregistrée. Rechargez Mon Portfolio pour actualiser l’affichage.');
@@ -6800,7 +6818,7 @@ function confirmCentralVersion(file){
  centralPortfolioHashConfirmed=!!centralPortfolioUpdatedAt;
  const label=portfolioUpdateLabel('');
  const host=el('dashPortfolioUpdatedAt');
- if(host)host.textContent=label+(state.positions.some(p=>p.marketUpdateMode==='supabase_observed'&&Number(p.qty)>0)?' · Valorisation indicative Supabase/Wafabourse (cours non certifiés).':'');
+ if(host){const ref=latestWafaAccountingReference(state);host.textContent=(ref?'Situation Wafabourse du '+formatPositionDate(ref.sourceDate)+' · ':'')+label;}
  const positionsHost=el('positionsTotalUpdatedAt');if(positionsHost)positionsHost.textContent=label;
  note('Synchronisé · '+centralStamp(centralPortfolioUpdatedAt));
 }
