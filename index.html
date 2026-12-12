@@ -7010,10 +7010,11 @@ window.addEventListener('hashchange',receiveWafaOpcvmLink);
 if(location.hash.startsWith('#wafa-opcvm='))setTimeout(receiveWafaOpcvmLink,0);
 
 let wafaActionsBusy=false;
+let wafaActionsImportBusy=false;
 async function receiveWafaActionsLink(raw){
  const prefix='#wafa-actions=';
  const pasted=typeof raw==='string';
- if((!pasted&&!location.hash.startsWith(prefix))||wafaActionsBusy)return;
+ if((!pasted&&!location.hash.startsWith(prefix))||wafaActionsBusy||wafaActionsImportBusy)return;
  wafaActionsBusy=true;
  const status=el('wafaActionsMessage'),panel=el('wafaActionsPanel'),button=el('wafaActionsConfirm');
  panel.hidden=false;button.hidden=true;button.onclick=null;status.textContent='Capture Wafabourse reçue. Vérification en cours…';
@@ -7031,6 +7032,7 @@ async function receiveWafaActionsLink(raw){
   if(d.schema!=='wafa-actions-v1'||d.source!=='Wafabourse Actions'||d.currency!=='MAD'||!Number.isFinite(t)||Math.abs(Date.now()-t)>1800000||!Array.isArray(d.quotes)||d.quotes.length<1||d.quotes.length>200||d.count!==d.quotes.length)throw Error('Capture invalide ou expirée.');
   const reference=await readPublishedMarketFile('opportunites-marche.json');
   const day=reference.date,today=tradeEntryToday();
+  if(validMasiDate(day)&&[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay()))throw Error('Date de séance en week-end.');
   if(!validMasiDate(day)||day>today||(Date.parse(today)-Date.parse(day))/86400000>10||!Array.isArray(reference.rows)||(d.session_date!=null&&d.session_date!==day))throw Error('Date de séance non corroborée.');
   const extras={EQD:['CREDIT EQDOM'],LHM:['LAFARGEHOLCIM MAROC'],DRI:['DARI COUSPATE'],DYT:['DISTY TECHNOLOGIES','DISTY TECH.'],TMA:['TOTALENERGIES'],GTM:['SGTM S.A'],SOT:['SOTHEMA','SOTHEMA VN10'],STR:['STROC IND.'],SNA:['STOCKVIS NORD AFRI','STOKVIS NORD AFRI'],LBV:['LABELVIE'],SAH:['SANLAM'],ZDJ:['ZELLIDJA S A']};
   const byKey=new Map();
@@ -7054,10 +7056,12 @@ async function receiveWafaActionsLink(raw){
   if(!quotes.length)throw Error('Aucun cours concordant avec le fichier de marché daté.');
   go('positions');
   status.textContent=quotes.length+' cours concordants avec le fichier du '+day+' ; '+excluded.length+' écartés.';
-  status.textContent+=' Confirmez que Wafabourse affichait la séance clôturée du '+day+' (date non fournie par le raccourci). '+(excluded.length?'Non importés : '+excluded.join(', '):'')+' Valorisation indicative.';
+  const automatic=d.session_date===day&&day===today&&excluded.length===0;
+  status.textContent+=(automatic?' Date de séance fournie et cours concordants : import automatique de la clôture.':d.session_date===day?' Date corroborée ; validation requise (capture antérieure ou lignes écartées).':' Confirmez la séance clôturée du '+day+' : date absente de la capture.')+' '+(excluded.length?'Non importés : '+excluded.join(', '):'')+' Valorisation indicative.';
   button.hidden=false;
   button.onclick=async()=>{
-   button.disabled=true;
+   if(wafaActionsImportBusy)return;
+   wafaActionsImportBusy=true;button.disabled=true;
    try{
     if(Math.abs(Date.now()-t)>1800000)throw Error('Capture expirée : relancez le raccourci.');
   const {data:{session}}=await client.auth.getSession();
@@ -7070,8 +7074,9 @@ async function receiveWafaActionsLink(raw){
   status.textContent=data.inserted+' cours enregistrés, '+data.duplicates+' déjà présents, '+excluded.length+' écartés. Séance '+day+' · Valorisation indicative.';
    button.hidden=true;
    }catch(e){status.textContent='Import actions suspendu : '+e.message;}
-   finally{button.disabled=false;}
+   finally{button.disabled=false;wafaActionsImportBusy=false;}
   };
+  if(automatic)await button.onclick();
  }catch(e){status.textContent='Import actions suspendu : '+e.message;}
  finally{wafaActionsBusy=false;}
 }
