@@ -7149,6 +7149,8 @@ async function marketReadInternalA12(){
   }
   if(!quotes.length)throw Error('Aucun cours Wafa admissible');
   if(cloudMarketA6&&day<cloudMarketA6.sessionDate)throw Error('Séance antérieure');
+  const weekday=new Date(day+'T12:00:00Z').getUTCDay();
+  if(weekday===0||weekday===6)throw Error('Date de séance en week-end');
   const previousMap=new Map();
   for(const row of (Array.isArray(data.previousQuotes)?data.previousQuotes:[])){
    if(row.source!=='Wafabourse marché'||!seen.has(row.symbol)||!validMasiDate(row.session_date)||row.session_date>=day||!Number.isFinite(row.price)||row.price<=0)continue;
@@ -7170,8 +7172,10 @@ client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){marketAuthEpoch
 // La première lecture marché est pilotée par resumePortfolioSync.
 
 function planIndicativeSnapshotV35(snapshot,metrics,day,marketDay){
- if(!validMasiDate(day)||!validMasiDate(marketDay)||marketDay>day||(Date.parse(day)-Date.parse(marketDay))/86400000>4)return null;
- if(snapshot.snapshots.some(row=>row.date>=day))return null;
+ if(!validMasiDate(day)||!validMasiDate(marketDay)||marketDay!==day)return null;
+ const weekday=new Date(day+'T12:00:00Z').getUTCDay();
+ if(weekday===0||weekday===6)return null;
+ if(snapshot.snapshots.some(row=>row.date>day||(row.date===day&&row.valuationKind!=='indicative')))return null;
  if(!Number.isFinite(snapshot.wafaAccountSummary?.cash)||!validMasiDate(snapshot.wafaAccountSummary.sourceDate)||snapshot.wafaAccountSummary.sourceDate>day)return null;
  if(snapshot.operations.some(row=>row.date>day||isPendingDeposit(row)))return null;
  const held=snapshot.positions.filter(p=>Number(p.qty)>0);
@@ -7189,7 +7193,9 @@ function captureIndicativeSnapshotV35(){
  if(!centralPortfolioHashConfirmed||!cloudMarketA6||!cloudMarketReadAtA6||Date.now()-cloudMarketReadAtA6>120000)return;
  const day=tradeEntryToday(),row=planIndicativeSnapshotV35(state,portfolioMetrics(),day,cloudMarketA6.sessionDate);
  if(!row)return;
- const next={...state,snapshots:[...state.snapshots,row]};
+ const prior=state.snapshots.find(x=>x.date===day&&x.valuationKind==='indicative');
+ if(prior&&['total','quoteDateMin','quoteDateMax','cashSourceDate','journalSourceDate'].every(k=>prior[k]===row[k]))return;
+ const next={...state,snapshots:[...state.snapshots.filter(x=>x.date!==day),row]};
  localStorage.setItem(KEY,JSON.stringify(next));Object.assign(state,next);
  centralPortfolioHashConfirmed=false;render();
 }
@@ -7206,9 +7212,9 @@ const resumePortfolioSync=async()=>{
    await marketReadA6();
    if(JSON.stringify(state)!==before||!centralPortfolioHashConfirmed)await syncPortfolioV3();
    if(centralPortfolioHashConfirmed){
-    const count=state.snapshots.length;
+    const beforeSnapshot=JSON.stringify(state.snapshots);
     captureIndicativeSnapshotV35();
-    if(state.snapshots.length!==count)await syncPortfolioV3();
+    if(JSON.stringify(state.snapshots)!==beforeSnapshot)await syncPortfolioV3();
    }
   }
  }catch(e){console.warn('Cycle de synchronisation interrompu; reprise automatique au prochain cycle.');}
