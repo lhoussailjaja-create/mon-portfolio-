@@ -1382,7 +1382,7 @@ function stageWafaPdfImport(raw,fileName,reportRows=[]){
   if(isWafaCtoStatement(raw,fileName))throw Error('Ce relevé concerne un CTO. Utilisez un relevé PEA.');
   if(/synth[eè]se\s+(?:du portefeuille|compte)/i.test(raw)&&/valorisation\s+OPCVM/i.test(raw)){
    const summary=parseWafaAccountingSummary(raw);
-   if(state.wafaAccountingSummary?.sourceDate>summary.sourceDate)throw Error('Une synthèse comptable plus récente est déjà enregistrée.');
+   if(latestWafaAccountingReference(state)?.sourceDate>summary.sourceDate)throw Error('Une synthèse comptable plus récente est déjà enregistrée.');
    pendingWafaAccountingSummary=summary;
    renderPdfPreview([]);
    document.getElementById('pdfPreviewSummary').textContent='Synthèse comptable du '+summary.sourceDate+' · Titres : '+fmt(summary.titles)+' DH · Espèces : '+fmt(summary.cash)+' DH · Total des avoirs : '+fmt(summary.total)+' DH. La validation enregistre aussi la valorisation à cette date.';
@@ -2850,6 +2850,14 @@ function portfolioInvestedAmount(rows){
  }
  return hasPositions?invested:null;
 }
+function latestWafaAccountingReference(s){
+ const p=s.wafaAccountingSummary,b=s.wafaAccountSummary;
+ const bridge=b&&validMasiDate(b.sourceDate)&&[b.total,b.actions,b.opcvm,b.cash,b.latent].every(Number.isFinite)
+ ?{sourceDate:b.sourceDate,capturedAt:b.capturedAt,cash:b.cash,titles:Math.round((b.actions+b.opcvm)*100)/100,total:b.total,latent:b.latent,realized:b.realizedSourceDate===b.sourceDate?b.realized:null,source:'Wafabourse navigateur'}:null;
+ const pdf=p&&validMasiDate(p.sourceDate)&&[p.total,p.titles,p.cash,p.latent].every(Number.isFinite)?{...p,source:'Wafabourse PDF'}:null;
+ const valid=x=>x&&Math.abs(x.titles+x.cash-x.total)<=.011;
+ return [pdf,bridge].filter(valid).sort((a,b)=>b.sourceDate.localeCompare(a.sourceDate))[0]||null;
+}
 function portfolioMetrics(){
  const rows=Array.isArray(state.positions)?state.positions:[];
  const allocation=portfolioAllocation(rows);
@@ -3008,10 +3016,10 @@ function renderDashboardMetrics(received){
  renderSnapshotVariation(renderDailyPerformance());
  const m=portfolioMetrics();
  renderPortfolioAllocation(m);
- const accounting=state.wafaAccountingSummary;
+ const accounting=latestWafaAccountingReference(state);
  const newerSource=positionDateIso(m.titlesSource.match(/\d{2}\/\d{2}\/\d{4}/g)?.at(-1));
  const observed=state.positions.some(p=>p.marketUpdateMode==='supabase_observed'&&Number(p.qty)>0);
- const useAccounting=accounting&&!observed&&(!newerSource||accounting.sourceDate>=newerSource);
+ const useAccounting=accounting&&!observed&&(!newerSource||accounting.sourceDate>=newerSource)&&!appliedPortfolioTrades().some(t=>t.date>accounting.sourceDate||(t.date===accounting.sourceDate&&accounting.capturedAt&&t.recordedAt>accounting.capturedAt));
  const display=useAccounting?accounting:m;
  const displayDate=useAccounting?'Synthèse comptable Wafa Bourse · '+formatPositionDate(accounting.sourceDate):m.titlesSource;
  const holdings=document.getElementById('dashHoldings');
@@ -6568,6 +6576,7 @@ function applyWafaBridge(d){
   const {key,cash}=validateWafaBridge(d);
   const journal=planWafaBridgeJournal(d);
   const currentSummary=state.wafaAccountSummary;
+  if(latestWafaAccountingReference(state)?.sourceDate>d.sourceDate)throw Error('Une synthèse comptable Wafabourse plus récente est déjà enregistrée.');
   if(currentSummary&&(d.sourceDate<currentSummary.sourceDate||
    (d.sourceDate===currentSummary.sourceDate&&Date.parse(d.capturedAt)<Date.parse(currentSummary.capturedAt)))){
    throw Error('Une lecture Wafa plus récente est déjà enregistrée.');
@@ -6590,6 +6599,7 @@ function applyWafaBridge(d){
    {realized:d.summary.realized,realizedSourceDate:d.sourceDate}:
    {realized:currentSummary?.realized,realizedSourceDate:currentSummary?.realizedSourceDate};
   const wafaAccountSummary={...d.summary,...latestRealized,account:d.account,cash,sourceDate:d.sourceDate,capturedAt:d.capturedAt};
+  if(Math.abs(d.summary.actions+d.summary.opcvm+cash-d.summary.total)>.011)throw Error('Synthèse Wafabourse incohérente.');
   const wafaJournalSyncDate=journal&&validMasiDate(d.sourceDate)?d.sourceDate:wafaJournalDisplayDate(state);
   persisted={...state,positions,wafaAccountSummary,wafaJournalSyncDate,operations:journal?.operations??state.operations,portfolioUpdatedAt:new Date().toISOString(),
    wafaSyncHistory:history.some(entry=>entry.capturedAt===d.capturedAt)?history:[...history,historyEntry]};
