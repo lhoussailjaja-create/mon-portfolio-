@@ -6540,7 +6540,7 @@ function planWafaBridgeJournal(data){
  if(!data.history)return null;
  return mergeJournalOperations(state.operations,validateWafaHistoryBridge({schema:'wafa-pea-history-v1',account:data.account,capturedAt:data.capturedAt,rows:data.history}));
 }
-function validateWafaBridge(data){
+function validateWafaBridge(data,transmissionOnly=false){
  const num=v=>typeof v==='number'&&Number.isFinite(v),key=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(!data||data.schema!=='wafa-pea-dom-v1'||!/^Portefeuille\(PEA\)\d+$/.test(data.account)||!/^\d{4}-\d{2}-\d{2}$/.test(data.sourceDate)||!Number.isFinite(Date.parse(data.capturedAt))||Math.abs(Date.now()-Date.parse(data.capturedAt))>30*60*1000||!Array.isArray(data.positions)||!data.positions.length||data.positions.length>500)throw Error('Lecture Wafa invalide ou trop ancienne.');
  const rows=data.positions;
@@ -6552,7 +6552,7 @@ function validateWafaBridge(data){
  if(Math.abs(sum('Action')-s.actions)>.05||Math.abs(sum('OPCVM')-s.opcvm)>.05||Math.abs(rows.reduce((a,p)=>a+p.sourcePl,0)-s.latent)>.05)throw Error('Titres et Synthèse ne correspondent pas.');
  const existing=state.wafaAccountSummary;if(existing&&existing.account!==data.account)throw Error('Compte PEA différent du compte déjà synchronisé.');
  const wanted=new Set(rows.map(p=>key(p.name)));
- if(state.positions.some(p=>!wanted.has(key(p.name))))throw Error('Certaines positions locales sont absentes de Wafa. Rapprochement manuel requis avant synchronisation. Aucune ligne supprimée.');
+ if(!transmissionOnly&&state.positions.some(p=>!wanted.has(key(p.name))))throw Error('Certaines positions locales sont absentes de Wafa. Rapprochement manuel requis avant synchronisation. Aucune ligne supprimée.');
  return {key,cash:Math.round((s.total-s.actions-s.opcvm)*100)/100};
 }
 function displayWafaBridgeStatus(message){
@@ -6614,6 +6614,33 @@ function applyWafaBridge(d){
  }
  displayWafaBridgeStatus(message);
 }
+const wafaSituationQueueKey=KEY+'_phase1SituationPending';
+function planWafaSituationTransmission(remote,incoming){
+ const old=remote.wafaAccountSummary;
+ if(!old?.account||old.account!==incoming.account)throw Error('Compte PEA central non concordant.');
+ if(old.sourceDate>incoming.sourceDate||remote.wafaAccountingSummary?.sourceDate>incoming.sourceDate||(old.sourceDate===incoming.sourceDate&&Date.parse(old.capturedAt)>Date.parse(incoming.capturedAt)))throw Error('Situation centrale plus récente.');
+ const fields=['total','actions','opcvm','cash','latent','available'];
+ if(old.capturedAt===incoming.capturedAt&&(!fields.every(k=>old[k]===incoming[k])||(Number.isFinite(incoming.realized)&&old.realized!==incoming.realized)))throw Error('Capture identique avec montants divergents.');
+ const summary={...old,...incoming};
+ if(!Number.isFinite(incoming.realized)){summary.realized=old.realized;summary.realizedSourceDate=old.realizedSourceDate;}
+ const history=Array.isArray(remote.wafaSyncHistory)?remote.wafaSyncHistory:[];
+ const entry={date:incoming.sourceDate,total:incoming.total,capturedAt:incoming.capturedAt};
+ const exists=history.some(x=>x.capturedAt===entry.capturedAt&&x.date===entry.date&&x.total===entry.total);
+ if(old.capturedAt===incoming.capturedAt&&exists)return remote;
+ return {...remote,wafaAccountSummary:summary,wafaSyncHistory:exists?history:[...history,entry]};
+}
+function enqueueWafaSituationPhase1(d){
+ const {cash}=validateWafaBridge(d,true);
+ if(!validMasiDate(d.sourceDate)||d.sourceDate>tradeEntryToday())throw Error('Date de situation invalide.');
+ const s=d.summary;
+ if(s.actions<0||s.opcvm<0||s.total<=0||Math.abs(s.actions+s.opcvm+cash-s.total)>.011)throw Error('Synthèse incohérente.');
+ const incoming={account:d.account,sourceDate:d.sourceDate,capturedAt:d.capturedAt,total:s.total,actions:s.actions,opcvm:s.opcvm,cash,available:s.available,latent:s.latent,...(Number.isFinite(s.realized)?{realized:s.realized,realizedSourceDate:d.sourceDate}:{})};
+ const pending=JSON.parse(localStorage.getItem(wafaSituationQueueKey)||'null');
+ if(pending&&(pending.account!==incoming.account||pending.sourceDate>incoming.sourceDate||Date.parse(pending.capturedAt)>Date.parse(incoming.capturedAt)))throw Error('Une situation plus récente ou un compte différent est en attente.');
+ localStorage.setItem(wafaSituationQueueKey,JSON.stringify(incoming));
+ displayWafaBridgeStatus('Situation reçue : transmission Supabase en attente de confirmation.');
+ window.flushWafaSituationPhase1?.();
+}
 window.addEventListener('monportfolio-wafa-preview',event=>{
  let data;
  try{
@@ -6623,7 +6650,7 @@ window.addEventListener('monportfolio-wafa-preview',event=>{
   displayWafaBridgeStatus('Liaison Wafa Bourse : '+error.message);
   return;
  }
- applyWafaBridge(data);
+ try{enqueueWafaSituationPhase1(data);}catch(e){displayWafaBridgeStatus('Transmission suspendue : '+e.message);}
 });
 
 
@@ -6765,6 +6792,33 @@ el('sbAuthPanel').insertBefore(pullButton,el('sbAdvanced'));
 const compareStatus=document.createElement('p');compareStatus.className='small';el('sbAuthPanel').insertBefore(compareStatus,el('sbAdvanced'));
 el('sbAuthPanel').insertBefore(autoLabel,el('sbAdvanced'));el('sbAuthPanel').insertBefore(autoStatus,el('sbAdvanced'));
 let autoBusy=false;
+let phase1Busy=false;
+window.flushWafaSituationPhase1=async()=>{
+ if(phase1Busy||autoBusy||navigator.onLine===false||document.hidden)return;
+ const raw=localStorage.getItem(wafaSituationQueueKey);if(!raw)return;
+ phase1Busy=true;
+ const status=el('wafaBridgeStatus');
+ try{
+  const incoming=JSON.parse(raw);
+  const {data:{session}}=await client.auth.getSession();
+  if(!session?.access_token)throw Error('Connexion Supabase requise.');
+  const invoke=async body=>{const {data,error}=await client.functions.invoke('portfolio-sync',{body,headers:{Authorization:'Bearer '+session.access_token}});if(error||data?.success!==true)throw Error('Transmission non confirmée; nouvelle tentative nécessaire.');return data;};
+  const central=await invoke({action:'latest'});
+  if(!central.file?.id||!valid(central.data))throw Error('Base centrale indisponible.');
+  const next=planWafaSituationTransmission(central.data,incoming);
+  if(next!==central.data)await invoke({action:'save',expectedId:central.file.id,data:next});
+  const check=await invoke({action:'latest'});
+  const received=check.data?.wafaAccountSummary;
+  if(received?.account!==incoming.account||received.sourceDate!==incoming.sourceDate||received.capturedAt!==incoming.capturedAt||!['total','actions','opcvm','cash','available','latent'].every(k=>received[k]===incoming[k])||(Number.isFinite(incoming.realized)&&received.realized!==incoming.realized))throw Error('Relecture centrale non concordante.');
+  if(localStorage.getItem(wafaSituationQueueKey)===raw)localStorage.removeItem(wafaSituationQueueKey);
+  status.hidden=false;status.textContent='Situation Wafabourse du '+incoming.sourceDate+' : transmission confirmée dans Supabase.';
+ }catch(e){status.hidden=false;status.textContent='Situation en attente : '+e.message;}
+ finally{phase1Busy=false;}
+};
+setInterval(()=>window.flushWafaSituationPhase1(),30000);
+window.addEventListener('online',()=>window.flushWafaSituationPhase1());
+window.addEventListener('focus',()=>window.flushWafaSituationPhase1());
+setTimeout(()=>window.flushWafaSituationPhase1(),0);
 const valid=x=>x&&['positions','operations','dividends','snapshots'].every(k=>Array.isArray(x[k]));
 const mark=(id,hash)=>localStorage.setItem(baseKey,JSON.stringify({id,hash}));
 const note=t=>{autoStatus.textContent=t;const dashboard=el('dashPortfolioSyncStatus');if(dashboard)dashboard.textContent='Portefeuille : '+t;};
@@ -6842,7 +6896,7 @@ async function canAdoptCentralV364(local,remote){
  return true;
 }
 async function sbAutoTick(){
- if(autoBusy||document.hidden)return;
+ if(autoBusy||phase1Busy||localStorage.getItem(wafaSituationQueueKey)||document.hidden)return;
  if(['sbDriveSave','sbDriveRestore','sbDriveLatest','sbDriveTest'].some(k=>el(k).disabled))return;
  if(document.getElementById('gdAuto')?.checked){note('Désactivez la synchronisation Google Drive directe.');return;}
  autoBusy=true;
