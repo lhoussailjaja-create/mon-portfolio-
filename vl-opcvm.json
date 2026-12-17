@@ -1,7 +1,7 @@
 {
   "AC SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -20,7 +20,7 @@
   },
   "AD BALANCED FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -39,7 +39,7 @@
   },
   "AD BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -58,7 +58,7 @@
   },
   "AD CAPITAL DYNAMIC BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -95,7 +95,7 @@
   },
   "AD CAPITAL MULTISTRATEGIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -132,7 +132,7 @@
   },
   "AD CAPITAL OBLIGATAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -169,7 +169,7 @@
   },
   "AD CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -206,7 +206,7 @@
   },
   "AD COMPACT OBLIGATAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -225,7 +225,7 @@
   },
   "AD FIXED INCOME FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -262,7 +262,7 @@
   },
   "AD HARMONIE DIVERSIFIÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -281,7 +281,7 @@
   },
   "AD MOROCCAN EQUITY FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -300,7 +300,7 @@
   },
   "AD SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -319,7 +319,7 @@
   },
   "AD SELECT BANQUES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -356,7 +356,7 @@
   },
   "AD YIELD FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -393,7 +393,7 @@
   },
   "AFAK CRP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -412,7 +412,7 @@
   },
   "AFG ACTIVE BOND FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -449,7 +449,7 @@
   },
   "AFG ALLOCATION FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -486,7 +486,7 @@
   },
   "AFG BALANCED FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -523,7 +523,7 @@
   },
   "AFG CASH MANAGEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -560,7 +560,7 @@
   },
   "AFG DYNAMIC FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -597,7 +597,7 @@
   },
   "AFG FLEXIBLE FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -634,7 +634,7 @@
   },
   "AFG GOV BOND FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -671,7 +671,7 @@
   },
   "AFG INCOME FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -708,7 +708,7 @@
   },
   "AFG LIQUIDITY FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -745,7 +745,7 @@
   },
   "AFG OPTIMAL FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -782,7 +782,7 @@
   },
   "AFG SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -801,7 +801,7 @@
   },
   "AFG T-BOND FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -838,7 +838,7 @@
   },
   "AFRICAPITAL BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -857,7 +857,7 @@
   },
   "AFRICAPITAL CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -894,7 +894,7 @@
   },
   "AFRICAPITAL EQUITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -913,7 +913,7 @@
   },
   "AFRICAPITAL LIQUIDITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -950,7 +950,7 @@
   },
   "AFRICAPITAL SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -969,7 +969,7 @@
   },
   "AL AMAL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1006,7 +1006,7 @@
   },
   "AL BADIL CHAABI ASSHOUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1025,7 +1025,7 @@
   },
   "AL BARID ISTITMAR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1044,7 +1044,7 @@
   },
   "AL BARID TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1081,7 +1081,7 @@
   },
   "AL IDDIKHAR CHAABI ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1114,7 +1114,7 @@
   },
   "AL IDDIKHAR CHAABI KASSIR AL MADA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1151,7 +1151,7 @@
   },
   "AL IDDIKHAR CHAABI MOUTAWASSIT AL MADA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1188,7 +1188,7 @@
   },
   "AL IDDIKHAR CHAABI TAWIL AL MADA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1225,7 +1225,7 @@
   },
   "AL IJTIMAI ADDAMANE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1244,7 +1244,7 @@
   },
   "AL IJTIMAI AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1263,7 +1263,7 @@
   },
   "AL IJTIMAI INMAA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1282,7 +1282,7 @@
   },
   "AL IJTIMAI PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1301,7 +1301,7 @@
   },
   "AL IJTIMAI PROTECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1320,7 +1320,7 @@
   },
   "AL IJTIMAI SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1339,7 +1339,7 @@
   },
   "AL IJTIMAI SOLIDARITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1358,7 +1358,7 @@
   },
   "AL IKRAM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1377,7 +1377,7 @@
   },
   "ALIF I": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1414,7 +1414,7 @@
   },
   "ALIF III": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1451,7 +1451,7 @@
   },
   "ALIF V": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1488,7 +1488,7 @@
   },
   "ALISTITMAR CHAABI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1507,7 +1507,7 @@
   },
   "ALISTITMAR CHAABI ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1526,7 +1526,7 @@
   },
   "ALISTITMAR CHAABI TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1563,7 +1563,7 @@
   },
   "ASSANAD CHAABI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1582,7 +1582,7 @@
   },
   "ATLANTA AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1601,7 +1601,7 @@
   },
   "ATLANTA OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1620,7 +1620,7 @@
   },
   "ATLANTA PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1639,7 +1639,7 @@
   },
   "ATLAS AMBITION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1658,7 +1658,7 @@
   },
   "ATLAS CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1677,7 +1677,7 @@
   },
   "ATLAS EQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1714,7 +1714,7 @@
   },
   "ATLAS HARMONIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1733,7 +1733,7 @@
   },
   "ATLAS LIQUIDITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1770,7 +1770,7 @@
   },
   "ATLAS MONEBANQUES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1807,7 +1807,7 @@
   },
   "ATLAS OBLIGBANCAIRES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1844,7 +1844,7 @@
   },
   "ATLAS OPTIMISATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1863,7 +1863,7 @@
   },
   "ATLAS PERENNITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1882,7 +1882,7 @@
   },
   "ATLAS PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1901,7 +1901,7 @@
   },
   "ATLAS PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1920,7 +1920,7 @@
   },
   "ATLAS SELECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1939,7 +1939,7 @@
   },
   "ATLAS SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -1958,7 +1958,7 @@
   },
   "ATLAS TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -1995,7 +1995,7 @@
   },
   "ATTAKAFOUL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2014,7 +2014,7 @@
   },
   "ATTIJARI ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2061,7 +2061,7 @@
   },
   "ATTIJARI AL MOUCHARAKA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2086,7 +2086,7 @@
   },
   "ATTIJARI CASH GARANTI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2123,7 +2123,7 @@
   },
   "ATTIJARI DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2160,7 +2160,7 @@
   },
   "ATTIJARI DIVIDEND FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2185,7 +2185,7 @@
   },
   "ATTIJARI FINANCES CORP RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2204,7 +2204,7 @@
   },
   "ATTIJARI FINANCES CORP VALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2223,7 +2223,7 @@
   },
   "ATTIJARI FIXED INCOME DISTRIBUTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2260,7 +2260,7 @@
   },
   "ATTIJARI LIQUIDITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2297,7 +2297,7 @@
   },
   "ATTIJARI MIXED DISTRIBUTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2334,7 +2334,7 @@
   },
   "ATTIJARI MONETAIRE JOUR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2371,7 +2371,7 @@
   },
   "ATTIJARI MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2408,7 +2408,7 @@
   },
   "ATTIJARI OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2427,7 +2427,7 @@
   },
   "ATTIJARI PATRIMOINE DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2446,7 +2446,7 @@
   },
   "ATTIJARI PATRIMOINE MULTIGESTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2465,7 +2465,7 @@
   },
   "ATTIJARI PATRIMOINE TAUX": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2484,7 +2484,7 @@
   },
   "ATTIJARI PATRIMOINE VALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2503,7 +2503,7 @@
   },
   "ATTIJARI PRIVATE FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2522,7 +2522,7 @@
   },
   "ATTIJARI RENDEMENT PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2555,7 +2555,7 @@
   },
   "ATTIJARI SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2574,7 +2574,7 @@
   },
   "ATTIJARI SELECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2593,7 +2593,7 @@
   },
   "ATTIJARI SOLIDARITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2612,7 +2612,7 @@
   },
   "ATTIJARI TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2649,7 +2649,7 @@
   },
   "ATTIJARI VALEURS ESG": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2668,7 +2668,7 @@
   },
   "AVENIR ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2687,7 +2687,7 @@
   },
   "AVENIR CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2706,7 +2706,7 @@
   },
   "AVENIR OBLIGATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2725,7 +2725,7 @@
   },
   "AVENIR PREMIERE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2744,7 +2744,7 @@
   },
   "AVENIR PREVOYANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2763,7 +2763,7 @@
   },
   "AWALI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2782,7 +2782,7 @@
   },
   "AWG CAPITAL CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2801,7 +2801,7 @@
   },
   "AXA AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2820,7 +2820,7 @@
   },
   "AXA CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2839,7 +2839,7 @@
   },
   "AXA EPARGNE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2858,7 +2858,7 @@
   },
   "AXA HORIZON": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2877,7 +2877,7 @@
   },
   "AXA MONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -2914,7 +2914,7 @@
   },
   "AXA OBLIG": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2933,7 +2933,7 @@
   },
   "AXA PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2952,7 +2952,7 @@
   },
   "AXA PERSPECTIVES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2971,7 +2971,7 @@
   },
   "AXA PÉRENNITÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -2990,7 +2990,7 @@
   },
   "AZ OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3009,7 +3009,7 @@
   },
   "AZ TAWFIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3046,7 +3046,7 @@
   },
   "BMCI CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3083,7 +3083,7 @@
   },
   "BMCI COSMOS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3102,7 +3102,7 @@
   },
   "BMCI EPARGNE CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3121,7 +3121,7 @@
   },
   "BMCI EPARGNE OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3140,7 +3140,7 @@
   },
   "BMCI INVEST": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3159,7 +3159,7 @@
   },
   "BMCI ISR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3178,7 +3178,7 @@
   },
   "BMCI MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3215,7 +3215,7 @@
   },
   "BMCI PREMIUM EQUITY GROWTH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3252,7 +3252,7 @@
   },
   "BMCI PREMIUM EQUITY INCOME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3271,7 +3271,7 @@
   },
   "BMCI PREMIUM LONG TERM BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3290,7 +3290,7 @@
   },
   "BMCI PREMIUM MEDIUM TERM BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3309,7 +3309,7 @@
   },
   "BMCI PREMIUM MONEY MARKET": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3346,7 +3346,7 @@
   },
   "BMCI PREMIUM OPPORTUNITY I": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3383,7 +3383,7 @@
   },
   "BMCI PREMIUM OPPORTUNITY II": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3402,7 +3402,7 @@
   },
   "BMCI PREMIUM SHORT BOND DIST": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3439,7 +3439,7 @@
   },
   "BMCI PREMIUM SHORT TERM BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3476,7 +3476,7 @@
   },
   "BMCI TRESO PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3513,7 +3513,7 @@
   },
   "BMCI TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3550,7 +3550,7 @@
   },
   "BOND OPTIMUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3569,7 +3569,7 @@
   },
   "C.I.M.R IDDIKHAR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3588,7 +3588,7 @@
   },
   "CAA RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3607,7 +3607,7 @@
   },
   "CAM ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3644,7 +3644,7 @@
   },
   "CAM OBLIBANQUES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3681,7 +3681,7 @@
   },
   "CAM OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3718,7 +3718,7 @@
   },
   "CAM OBLIRENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3755,7 +3755,7 @@
   },
   "CAP MONETAIRE PREMIERE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3792,7 +3792,7 @@
   },
   "CAP OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3829,7 +3829,7 @@
   },
   "CAP SECURICOURT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3848,7 +3848,7 @@
   },
   "CAP SECURIVALO": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -3867,7 +3867,7 @@
   },
   "CAPITAL DIVIDENDES PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3904,7 +3904,7 @@
   },
   "CAPITAL IMTIYAZ GARANTI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3941,7 +3941,7 @@
   },
   "CAPITAL IMTIYAZ LIQUIDITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -3978,7 +3978,7 @@
   },
   "CAPITAL PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4015,7 +4015,7 @@
   },
   "CAPITAL RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4052,7 +4052,7 @@
   },
   "CAPITAL RENDEMENT PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4089,7 +4089,7 @@
   },
   "CAPITAL TRESOR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4126,7 +4126,7 @@
   },
   "CAPITAL TRUST ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4145,7 +4145,7 @@
   },
   "CAPITAL TRUST ALLOCATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4164,7 +4164,7 @@
   },
   "CAPITAL TRUST BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4201,7 +4201,7 @@
   },
   "CAPITAL TRUST CASH PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4238,7 +4238,7 @@
   },
   "CAPITAL TRUST CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4275,7 +4275,7 @@
   },
   "CAPITAL TRUST DIVERSIFIÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4294,7 +4294,7 @@
   },
   "CAPITAL TRUST DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4313,7 +4313,7 @@
   },
   "CAPITAL TRUST EQUITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4350,7 +4350,7 @@
   },
   "CAPITAL TRUST HARMONIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4369,7 +4369,7 @@
   },
   "CAPITAL TRUST HORIZON": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4406,7 +4406,7 @@
   },
   "CAPITAL TRUST INSTITUTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4425,7 +4425,7 @@
   },
   "CAPITAL TRUST MONÉTAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4462,7 +4462,7 @@
   },
   "CAPITAL TRUST OBLIG COURT TERME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4499,7 +4499,7 @@
   },
   "CAPITAL TRUST OBLIG PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4536,7 +4536,7 @@
   },
   "CAPITAL TRUST OBLIG PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4573,7 +4573,7 @@
   },
   "CAPITAL TRUST OBLIGATAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4592,7 +4592,7 @@
   },
   "CAPITAL TRUST OPPORTUNITÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4629,7 +4629,7 @@
   },
   "CAPITAL TRUST PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4666,7 +4666,7 @@
   },
   "CAPITAL TRUST PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4685,7 +4685,7 @@
   },
   "CAPITAL TRUST RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4704,7 +4704,7 @@
   },
   "CAPITAL TRUST SECURIPLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4741,7 +4741,7 @@
   },
   "CAPITAL TRUST SÉRÉNITÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4778,7 +4778,7 @@
   },
   "CAPITAL TRUST TRÉSORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4815,7 +4815,7 @@
   },
   "CAPITAL TRUST ÉQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -4852,7 +4852,7 @@
   },
   "CASACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4871,7 +4871,7 @@
   },
   "CAT ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4890,7 +4890,7 @@
   },
   "CAT DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4909,7 +4909,7 @@
   },
   "CAT EQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4928,7 +4928,7 @@
   },
   "CAT EVOLUTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4947,7 +4947,7 @@
   },
   "CCM SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4966,7 +4966,7 @@
   },
   "CDG ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -4985,7 +4985,7 @@
   },
   "CDG BARID": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5004,7 +5004,7 @@
   },
   "CDG BONDS DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5023,7 +5023,7 @@
   },
   "CDG CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5060,7 +5060,7 @@
   },
   "CDG CITOYENNETE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5079,7 +5079,7 @@
   },
   "CDG CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5098,7 +5098,7 @@
   },
   "CDG DYNAMIC COURT TERME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5135,7 +5135,7 @@
   },
   "CDG HORIZONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5172,7 +5172,7 @@
   },
   "CDG IZDIHAR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5191,7 +5191,7 @@
   },
   "CDG MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5228,7 +5228,7 @@
   },
   "CDG MONEY PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5265,7 +5265,7 @@
   },
   "CDG MULTIGESTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5284,7 +5284,7 @@
   },
   "CDG OBLIG PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5303,7 +5303,7 @@
   },
   "CDG OBLIG PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5322,7 +5322,7 @@
   },
   "CDG OBLIG SELECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5341,7 +5341,7 @@
   },
   "CDG OBLIG SÉCURITÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5378,7 +5378,7 @@
   },
   "CDG OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5397,7 +5397,7 @@
   },
   "CDG OPTIMUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5434,7 +5434,7 @@
   },
   "CDG PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5453,7 +5453,7 @@
   },
   "CDG PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5472,7 +5472,7 @@
   },
   "CDG RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5491,7 +5491,7 @@
   },
   "CDG SECUR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5510,7 +5510,7 @@
   },
   "CDG SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5547,7 +5547,7 @@
   },
   "CDG SMALL & MID CAP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5566,7 +5566,7 @@
   },
   "CDG TAWFIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5603,7 +5603,7 @@
   },
   "CDG TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5640,7 +5640,7 @@
   },
   "CDM CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5677,7 +5677,7 @@
   },
   "CDM EXPANSION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5696,7 +5696,7 @@
   },
   "CDM GENERATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5733,7 +5733,7 @@
   },
   "CDM MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5770,7 +5770,7 @@
   },
   "CDM OBLIG PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5807,7 +5807,7 @@
   },
   "CDM OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5844,7 +5844,7 @@
   },
   "CDM OPTIMUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5881,7 +5881,7 @@
   },
   "CDM PROFIL DYNAMISME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5900,7 +5900,7 @@
   },
   "CDM PROFIL EQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5919,7 +5919,7 @@
   },
   "CDM PROFIL SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -5938,7 +5938,7 @@
   },
   "CDM SECURITE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -5975,7 +5975,7 @@
   },
   "CDM TRESOR PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6012,7 +6012,7 @@
   },
   "CFG AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -6031,7 +6031,7 @@
   },
   "CFG CASH SECURE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6068,7 +6068,7 @@
   },
   "CFG CONSTRUCTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -6087,7 +6087,7 @@
   },
   "CFG CORPORATE BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -6106,7 +6106,7 @@
   },
   "CFG CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6143,7 +6143,7 @@
   },
   "CFG DIVERSIFIÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6180,7 +6180,7 @@
   },
   "CFG EMERGENCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -6199,7 +6199,7 @@
   },
   "CFG INSTIBONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6236,7 +6236,7 @@
   },
   "CFG INSTICASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6273,7 +6273,7 @@
   },
   "CFG LIQUID BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6310,7 +6310,7 @@
   },
   "CFG LIQUIDITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6347,7 +6347,7 @@
   },
   "CFG OBLIGATAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6384,7 +6384,7 @@
   },
   "CFG OPPORTUNITÉS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6421,7 +6421,7 @@
   },
   "CFG PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6458,7 +6458,7 @@
   },
   "CFG PREVOYANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6495,7 +6495,7 @@
   },
   "CFG PROFIL CONSERVATEUR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6532,7 +6532,7 @@
   },
   "CFG PROFIL DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6569,7 +6569,7 @@
   },
   "CFG PROFIL EQUILIBRÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6606,7 +6606,7 @@
   },
   "CFG PROFIL OFFENSIF": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6643,7 +6643,7 @@
   },
   "CFG PROFIL PRUDENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6680,7 +6680,7 @@
   },
   "CFG RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6717,7 +6717,7 @@
   },
   "CFG RENTABILITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -6736,7 +6736,7 @@
   },
   "CFG SECURE BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6773,7 +6773,7 @@
   },
   "CFG SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6810,7 +6810,7 @@
   },
   "CFG SOVEREIGN BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6847,7 +6847,7 @@
   },
   "CFG TRADER": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6884,7 +6884,7 @@
   },
   "CFG TRESOCORP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6921,7 +6921,7 @@
   },
   "CFG VALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -6958,7 +6958,7 @@
   },
   "CIH ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -6977,7 +6977,7 @@
   },
   "CIH CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7014,7 +7014,7 @@
   },
   "CIH EPARGNE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7033,7 +7033,7 @@
   },
   "CIH MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7070,7 +7070,7 @@
   },
   "CIH OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7089,7 +7089,7 @@
   },
   "CIH PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7108,7 +7108,7 @@
   },
   "CIH TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7145,7 +7145,7 @@
   },
   "CIMR AJIAL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7164,7 +7164,7 @@
   },
   "CIMR ATTADAMOUN": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7183,7 +7183,7 @@
   },
   "CIMR CASH DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7220,7 +7220,7 @@
   },
   "CIMR MONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7257,7 +7257,7 @@
   },
   "CIMR MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7294,7 +7294,7 @@
   },
   "CIMR MOUBADARA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7313,7 +7313,7 @@
   },
   "CIMR PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7332,7 +7332,7 @@
   },
   "CIMR PREVOYANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7351,7 +7351,7 @@
   },
   "CIMR THARWA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7370,7 +7370,7 @@
   },
   "CIMR TRESO PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7407,7 +7407,7 @@
   },
   "CKG ACTIONS IDIKHAR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7426,7 +7426,7 @@
   },
   "CKG ISR SELECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7445,7 +7445,7 @@
   },
   "CMIM PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7482,7 +7482,7 @@
   },
   "CMIM SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7501,7 +7501,7 @@
   },
   "CMR ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7538,7 +7538,7 @@
   },
   "CMR ASHOUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7575,7 +7575,7 @@
   },
   "CMR BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7594,7 +7594,7 @@
   },
   "CMR OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7613,7 +7613,7 @@
   },
   "CMR SANADATE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7632,7 +7632,7 @@
   },
   "CNIA ASSURE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7651,7 +7651,7 @@
   },
   "CNIA AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7670,7 +7670,7 @@
   },
   "CT SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7689,7 +7689,7 @@
   },
   "DAILY EQUITY FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7726,7 +7726,7 @@
   },
   "DAR AD-DAMANE FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7745,7 +7745,7 @@
   },
   "EMERGENCE BOND FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7782,7 +7782,7 @@
   },
   "EMERGENCE CAPITAL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7801,7 +7801,7 @@
   },
   "EMERGENCE CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7820,7 +7820,7 @@
   },
   "EMERGENCE EQUITY FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7857,7 +7857,7 @@
   },
   "EMERGENCE FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7876,7 +7876,7 @@
   },
   "EMERGENCE MONEY MARKET FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7913,7 +7913,7 @@
   },
   "EMERGENCE MONÉTAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -7950,7 +7950,7 @@
   },
   "EMERGENCE OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7969,7 +7969,7 @@
   },
   "EMERGENCE PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -7988,7 +7988,7 @@
   },
   "EMERGENCE RENDEMENT BANQUES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8025,7 +8025,7 @@
   },
   "EMERGENCE RENDEMENT PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8062,7 +8062,7 @@
   },
   "EMERGENCE SÉRÉNITÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8081,7 +8081,7 @@
   },
   "EMERGENCE ÉQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8118,7 +8118,7 @@
   },
   "FCP AFRICAPITAL CASH PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8155,7 +8155,7 @@
   },
   "FCP AFRICAPITAL DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8174,7 +8174,7 @@
   },
   "FCP AFRICAPITAL DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8193,7 +8193,7 @@
   },
   "FCP AFRICAPITAL RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8230,7 +8230,7 @@
   },
   "FCP AFRICAPITAL TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8267,7 +8267,7 @@
   },
   "FCP AL IJTIMAI SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8286,7 +8286,7 @@
   },
   "FCP AL KHEIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8305,7 +8305,7 @@
   },
   "FCP ALIF II": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8342,7 +8342,7 @@
   },
   "FCP ALIF IV": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8379,7 +8379,7 @@
   },
   "FCP ALIF VI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8416,7 +8416,7 @@
   },
   "FCP ALLOCATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8453,7 +8453,7 @@
   },
   "FCP ALPHA BALANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8490,7 +8490,7 @@
   },
   "FCP ALPHA BANQUES FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8527,7 +8527,7 @@
   },
   "FCP ALPHA BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8564,7 +8564,7 @@
   },
   "FCP ALPHA DYNAMIC FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8583,7 +8583,7 @@
   },
   "FCP ALPHA EQUITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8620,7 +8620,7 @@
   },
   "FCP ALPHA GLOBAL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8657,7 +8657,7 @@
   },
   "FCP ALPHA INCOME FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8676,7 +8676,7 @@
   },
   "FCP ALPHA INVEST": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8713,7 +8713,7 @@
   },
   "FCP ALPHA MONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8750,7 +8750,7 @@
   },
   "FCP ALPHA MONETAIRE PROTECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8787,7 +8787,7 @@
   },
   "FCP ALPHA OBLIGATAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8824,7 +8824,7 @@
   },
   "FCP ALPHA OPPORTUNITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8861,7 +8861,7 @@
   },
   "FCP ALPHA PERFORMANCE FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8880,7 +8880,7 @@
   },
   "FCP ALPHA RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8899,7 +8899,7 @@
   },
   "FCP ALPHA SECURE FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8936,7 +8936,7 @@
   },
   "FCP ALPHAVEST SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -8973,7 +8973,7 @@
   },
   "FCP AMAN-FM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -8992,7 +8992,7 @@
   },
   "FCP ATLANTASANAD OBLITRESOR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9011,7 +9011,7 @@
   },
   "FCP ATTIJARI GOLD": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9030,7 +9030,7 @@
   },
   "FCP CAM DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9049,7 +9049,7 @@
   },
   "FCP CAM EPARGNE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9068,7 +9068,7 @@
   },
   "FCP CAM INVESTISSEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9087,7 +9087,7 @@
   },
   "FCP CAM LIQUIDITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9124,7 +9124,7 @@
   },
   "FCP CAM MONÉTAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9161,7 +9161,7 @@
   },
   "FCP CAM TRESO PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9198,7 +9198,7 @@
   },
   "FCP CAP INSTITUTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9235,7 +9235,7 @@
   },
   "FCP CAPITAL ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9272,7 +9272,7 @@
   },
   "FCP CAPITAL ACTIONS PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9291,7 +9291,7 @@
   },
   "FCP CAPITAL AFRIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9328,7 +9328,7 @@
   },
   "FCP CAPITAL BALANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9365,7 +9365,7 @@
   },
   "FCP CAPITAL CAT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9384,7 +9384,7 @@
   },
   "FCP CAPITAL COMBO": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9421,7 +9421,7 @@
   },
   "FCP CAPITAL DIVERSIFIES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9458,7 +9458,7 @@
   },
   "FCP CAPITAL DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9495,7 +9495,7 @@
   },
   "FCP CAPITAL EQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9514,7 +9514,7 @@
   },
   "FCP CAPITAL GLOBAL MACRO": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9551,7 +9551,7 @@
   },
   "FCP CAPITAL IMMOBILIER": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9588,7 +9588,7 @@
   },
   "FCP CAPITAL IMTIYAZ CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9625,7 +9625,7 @@
   },
   "FCP CAPITAL IMTIYAZ SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9662,7 +9662,7 @@
   },
   "FCP CAPITAL IMTIYAZ TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9699,7 +9699,7 @@
   },
   "FCP CAPITAL INDICE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -9718,7 +9718,7 @@
   },
   "FCP CAPITAL INSTITUTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9755,7 +9755,7 @@
   },
   "FCP CAPITAL ISR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9792,7 +9792,7 @@
   },
   "FCP CAPITAL LONG/SHORT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9829,7 +9829,7 @@
   },
   "FCP CAPITAL MAGHREB": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9866,7 +9866,7 @@
   },
   "FCP CAPITAL MONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9903,7 +9903,7 @@
   },
   "FCP CAPITAL MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9940,7 +9940,7 @@
   },
   "FCP CAPITAL MULTI-GESTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -9977,7 +9977,7 @@
   },
   "FCP CAPITAL OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10014,7 +10014,7 @@
   },
   "FCP CAPITAL OBLIGATIONS BANQUES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10051,7 +10051,7 @@
   },
   "FCP CAPITAL OBLIGATIONS BANQUES PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10088,7 +10088,7 @@
   },
   "FCP CAPITAL OBLIGATIONS PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10107,7 +10107,7 @@
   },
   "FCP CAPITAL OPPORTUNITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10144,7 +10144,7 @@
   },
   "FCP CAPITAL OPTIMISATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10163,7 +10163,7 @@
   },
   "FCP CAPITAL OPTIMUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10182,7 +10182,7 @@
   },
   "FCP CAPITAL PARTICIPATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10219,7 +10219,7 @@
   },
   "FCP CAPITAL PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10256,7 +10256,7 @@
   },
   "FCP CAPITAL PROTECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10293,7 +10293,7 @@
   },
   "FCP CAPITAL SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10312,7 +10312,7 @@
   },
   "FCP CAPITAL SELECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10349,7 +10349,7 @@
   },
   "FCP CAPITAL SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10368,7 +10368,7 @@
   },
   "FCP CAPITAL TAALIM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10387,7 +10387,7 @@
   },
   "FCP CAPITAL TERME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10424,7 +10424,7 @@
   },
   "FCP CAT VALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10443,7 +10443,7 @@
   },
   "FCP CDM LIQUIDITES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10480,7 +10480,7 @@
   },
   "FCP CIMR TANMYA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10499,7 +10499,7 @@
   },
   "FCP CKG BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10536,7 +10536,7 @@
   },
   "FCP CKG GARANTI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10573,7 +10573,7 @@
   },
   "FCP CMR EQUITIES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10610,7 +10610,7 @@
   },
   "FCP EDUCATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10629,7 +10629,7 @@
   },
   "FCP EMERGENCE ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10666,7 +10666,7 @@
   },
   "FCP EMERGENCE ALLOCATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10685,7 +10685,7 @@
   },
   "FCP EMERGENCE AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10722,7 +10722,7 @@
   },
   "FCP EMERGENCE BANCAIRES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10759,7 +10759,7 @@
   },
   "FCP EMERGENCE CASH PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10796,7 +10796,7 @@
   },
   "FCP EMERGENCE DIVERSIFIÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -10815,7 +10815,7 @@
   },
   "FCP EMERGENCE EQUITY INVEST": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10852,7 +10852,7 @@
   },
   "FCP EMERGENCE EXPANSION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10889,7 +10889,7 @@
   },
   "FCP EMERGENCE FLEXIBLE FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10926,7 +10926,7 @@
   },
   "FCP EMERGENCE GROWTH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -10963,7 +10963,7 @@
   },
   "FCP EMERGENCE HARMONY FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11000,7 +11000,7 @@
   },
   "FCP EMERGENCE INCOME SELECT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11037,7 +11037,7 @@
   },
   "FCP EMERGENCE LIQUIDITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11074,7 +11074,7 @@
   },
   "FCP EMERGENCE MONÉTAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11111,7 +11111,7 @@
   },
   "FCP EMERGENCE OBLIG COURT TERME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11148,7 +11148,7 @@
   },
   "FCP EMERGENCE OBLIHORIZON": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11185,7 +11185,7 @@
   },
   "FCP EMERGENCE OBLIRENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11222,7 +11222,7 @@
   },
   "FCP EMERGENCE OPTIMUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11259,7 +11259,7 @@
   },
   "FCP EMERGENCE PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11296,7 +11296,7 @@
   },
   "FCP EMERGENCE PERSPECTIVES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -11315,7 +11315,7 @@
   },
   "FCP EMERGENCE SELECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -11334,7 +11334,7 @@
   },
   "FCP EMERGENCE STOCK SELECT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11371,7 +11371,7 @@
   },
   "FCP EMERGENCE TRESOR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11408,7 +11408,7 @@
   },
   "FCP EMERGENCE TRESOR PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11445,7 +11445,7 @@
   },
   "FCP EMERGENCE TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11482,7 +11482,7 @@
   },
   "FCP EV CAT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -11501,7 +11501,7 @@
   },
   "FCP FH2 OBLIGATAIRE DP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11538,7 +11538,7 @@
   },
   "FCP HORIZON ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11575,7 +11575,7 @@
   },
   "FCP HORIZON DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11612,7 +11612,7 @@
   },
   "FCP INSTITUTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11649,7 +11649,7 @@
   },
   "FCP IRGAM ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11686,7 +11686,7 @@
   },
   "FCP IRGAM MONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11723,7 +11723,7 @@
   },
   "FCP IRGAM MONETAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11760,7 +11760,7 @@
   },
   "FCP IRGAM OBLIBANQUES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11797,7 +11797,7 @@
   },
   "FCP IRGAM OBLIGATAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11834,7 +11834,7 @@
   },
   "FCP LIQUIDITES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11871,7 +11871,7 @@
   },
   "FCP MAROC CREANCES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -11890,7 +11890,7 @@
   },
   "FCP MAROC INSTITUTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -11909,7 +11909,7 @@
   },
   "FCP MAROC RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -11928,7 +11928,7 @@
   },
   "FCP MAROGEST BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -11965,7 +11965,7 @@
   },
   "FCP MAROGEST CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12002,7 +12002,7 @@
   },
   "FCP MEDERSAT.COM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12021,7 +12021,7 @@
   },
   "FCP MONETAIRE DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12058,7 +12058,7 @@
   },
   "FCP MONETAIRE PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12095,7 +12095,7 @@
   },
   "FCP MOUSTAQBAL CRP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12114,7 +12114,7 @@
   },
   "FCP MSIN ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12133,7 +12133,7 @@
   },
   "FCP OBLIG COURT TERME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12170,7 +12170,7 @@
   },
   "FCP OBLIG LONG TERM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12189,7 +12189,7 @@
   },
   "FCP OBLIG OPPORTUNITES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12226,7 +12226,7 @@
   },
   "FCP OBLIG PERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12245,7 +12245,7 @@
   },
   "FCP OBLIGATIONS OPTIMUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12264,7 +12264,7 @@
   },
   "FCP OCT DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12301,7 +12301,7 @@
   },
   "FCP OPPORTUNITES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12320,7 +12320,7 @@
   },
   "FCP OPTIMA DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12357,7 +12357,7 @@
   },
   "FCP OPTIMA EQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12394,7 +12394,7 @@
   },
   "FCP OPTIMA MONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12431,7 +12431,7 @@
   },
   "FCP OPTIMA OBLIGATAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12468,7 +12468,7 @@
   },
   "FCP OPTIMA PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12505,7 +12505,7 @@
   },
   "FCP OPTIMA SOUVERAIN": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12542,7 +12542,7 @@
   },
   "FCP QUANTUM OPTIMUM DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12579,7 +12579,7 @@
   },
   "FCP QUANTUM OPTIMUM TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12616,7 +12616,7 @@
   },
   "FCP QUANTUM SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12653,7 +12653,7 @@
   },
   "FCP RM SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12672,7 +12672,7 @@
   },
   "FCP SANLAM OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12709,7 +12709,7 @@
   },
   "FCP SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12728,7 +12728,7 @@
   },
   "FCP SERENITE CT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12765,7 +12765,7 @@
   },
   "FCP STERLING CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12802,7 +12802,7 @@
   },
   "FCP STERLING DYNAMIC": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12839,7 +12839,7 @@
   },
   "FCP TRESORERIE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12876,7 +12876,7 @@
   },
   "FCP UPLINE BALANCED FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12895,7 +12895,7 @@
   },
   "FCP WG INVEST": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -12914,7 +12914,7 @@
   },
   "FH2 ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12951,7 +12951,7 @@
   },
   "FH2 ACTIONS II": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -12988,7 +12988,7 @@
   },
   "FH2 OBLIGATAIRE DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13007,7 +13007,7 @@
   },
   "FH2 OBLIGATAIRE DYNAMIQUE II": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13026,7 +13026,7 @@
   },
   "FH2 OBLIGATAIRE DYNAMIQUE III": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13045,7 +13045,7 @@
   },
   "FH2 OBLIGATAIRE DYNAMIQUE IV": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13064,7 +13064,7 @@
   },
   "FONDS CIH D'IMPACT SOCIAL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13101,7 +13101,7 @@
   },
   "FORCE MUTUELLE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13120,7 +13120,7 @@
   },
   "FRUCTI VALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13139,7 +13139,7 @@
   },
   "FSEC I CT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13176,7 +13176,7 @@
   },
   "FSEC II OMLT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13213,7 +13213,7 @@
   },
   "GENERATION PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13232,7 +13232,7 @@
   },
   "GROUPE MCMA-MAMDA OPTIMISATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13251,7 +13251,7 @@
   },
   "HORIZON AL BARAKA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13270,7 +13270,7 @@
   },
   "HORIZON AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13289,7 +13289,7 @@
   },
   "HORIZON BALANCED FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13326,7 +13326,7 @@
   },
   "HORIZON CAPITAL GARANTI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13363,7 +13363,7 @@
   },
   "HORIZON CASH PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13400,7 +13400,7 @@
   },
   "HORIZON COURT TERME": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13437,7 +13437,7 @@
   },
   "HORIZON CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13456,7 +13456,7 @@
   },
   "HORIZON DISTRIPERF": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13475,7 +13475,7 @@
   },
   "HORIZON EPARGNE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13512,7 +13512,7 @@
   },
   "HORIZON EQUITY VALUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13531,7 +13531,7 @@
   },
   "HORIZON EXPANSION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13568,7 +13568,7 @@
   },
   "HORIZON FLEXIBLE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13605,7 +13605,7 @@
   },
   "HORIZON LIQUIDITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13642,7 +13642,7 @@
   },
   "HORIZON MID & SMALL CAP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13661,7 +13661,7 @@
   },
   "HORIZON NOVA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13698,7 +13698,7 @@
   },
   "HORIZON OBLI BANQUES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13735,7 +13735,7 @@
   },
   "HORIZON OBLIG OPTIMAL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13754,7 +13754,7 @@
   },
   "HORIZON OBLIG PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13791,7 +13791,7 @@
   },
   "HORIZON OBLIG TRESOR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13810,7 +13810,7 @@
   },
   "HORIZON PERSPECTIVES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13829,7 +13829,7 @@
   },
   "HORIZON PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13866,7 +13866,7 @@
   },
   "HORIZON TREASURY FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13903,7 +13903,7 @@
   },
   "INSTIMONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -13940,7 +13940,7 @@
   },
   "INSTIOBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13959,7 +13959,7 @@
   },
   "INSTIOBLIGATIONS ETAT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13978,7 +13978,7 @@
   },
   "INTIMAE-FM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -13997,7 +13997,7 @@
   },
   "INVEST EQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14034,7 +14034,7 @@
   },
   "IRAD": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14071,7 +14071,7 @@
   },
   "IRG SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14090,7 +14090,7 @@
   },
   "IRGAM ALLOCATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14109,7 +14109,7 @@
   },
   "IRGAM BALANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14146,7 +14146,7 @@
   },
   "IRGAM DISTRIEQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14165,7 +14165,7 @@
   },
   "IRGAM DISTRIEQUITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14184,7 +14184,7 @@
   },
   "IRGAM OBLIRENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14203,7 +14203,7 @@
   },
   "IRGAM SECURIBANCAIRES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14222,7 +14222,7 @@
   },
   "IRGAM SECURIFINANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14259,7 +14259,7 @@
   },
   "IRGAM SECURIPLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14296,7 +14296,7 @@
   },
   "IRGAM STRATEGIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14315,7 +14315,7 @@
   },
   "KENZ ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14334,7 +14334,7 @@
   },
   "KENZ OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14367,7 +14367,7 @@
   },
   "KENZ PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14404,7 +14404,7 @@
   },
   "KENZ RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14441,7 +14441,7 @@
   },
   "LEGACY ACCUMULATION FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14460,7 +14460,7 @@
   },
   "LIBERIS SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14497,7 +14497,7 @@
   },
   "LMV EQUITY INVEST": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14516,7 +14516,7 @@
   },
   "MAROC OPPORTUNITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14535,7 +14535,7 @@
   },
   "MAROC VALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14572,7 +14572,7 @@
   },
   "MAROGEST SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14591,7 +14591,7 @@
   },
   "MBS RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14610,7 +14610,7 @@
   },
   "MUTUELLE PREVOYANCE PLUS - MPBP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14629,7 +14629,7 @@
   },
   "OBLIDYNAMIC": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14666,7 +14666,7 @@
   },
   "OBLIFUTUR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14685,7 +14685,7 @@
   },
   "OBLIG INSTITUTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14704,7 +14704,7 @@
   },
   "OBLIGATAIRE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14723,7 +14723,7 @@
   },
   "OBLIGATAIRE PREMIUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14742,7 +14742,7 @@
   },
   "OBLITOP": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14779,7 +14779,7 @@
   },
   "PALMARES FINANCIERES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14798,7 +14798,7 @@
   },
   "PATRIMOINE ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14835,7 +14835,7 @@
   },
   "PATRIMOINE AL MOUSSAHAMA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14854,7 +14854,7 @@
   },
   "PATRIMOINE AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14873,7 +14873,7 @@
   },
   "PATRIMOINE CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14892,7 +14892,7 @@
   },
   "PATRIMOINE MULTIVALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14911,7 +14911,7 @@
   },
   "PATRIMOINE OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -14948,7 +14948,7 @@
   },
   "PRESCOLAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14967,7 +14967,7 @@
   },
   "PROFIL DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -14986,7 +14986,7 @@
   },
   "PROFIL FLEXIBLE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15023,7 +15023,7 @@
   },
   "PROFIL HARMONIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15042,7 +15042,7 @@
   },
   "PROFIL SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15061,7 +15061,7 @@
   },
   "QUANTUM OBLIGATION PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15098,7 +15098,7 @@
   },
   "QUANTUM OPTIMUM CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15135,7 +15135,7 @@
   },
   "QUANTUM OPTIMUM CT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15172,7 +15172,7 @@
   },
   "R-MIXT COUVERTURE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15209,7 +15209,7 @@
   },
   "R-MIXT CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15246,7 +15246,7 @@
   },
   "R-MIXT OPTIMUM": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15283,7 +15283,7 @@
   },
   "R-MIXT PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15320,7 +15320,7 @@
   },
   "R-MIXT SELECTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15357,7 +15357,7 @@
   },
   "RMA CORPORATE BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15376,7 +15376,7 @@
   },
   "RMA DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15395,7 +15395,7 @@
   },
   "RMA DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15414,7 +15414,7 @@
   },
   "RMA EQUITY MARKET": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15433,7 +15433,7 @@
   },
   "RMA EXPANSION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15452,7 +15452,7 @@
   },
   "RMA MULTISTRATEGIES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15471,7 +15471,7 @@
   },
   "RMA OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15490,7 +15490,7 @@
   },
   "RMA PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15509,7 +15509,7 @@
   },
   "RMA RENDEMENT CT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15546,7 +15546,7 @@
   },
   "RMA RENDEMENT MT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15565,7 +15565,7 @@
   },
   "RMA RENDEMENT PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15584,7 +15584,7 @@
   },
   "RMA TRESO PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15621,7 +15621,7 @@
   },
   "SAFAE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15640,7 +15640,7 @@
   },
   "SANAD ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15659,7 +15659,7 @@
   },
   "SANAD OBLIGATAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15678,7 +15678,7 @@
   },
   "SANAD PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15697,7 +15697,7 @@
   },
   "SANAD SERENITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15716,7 +15716,7 @@
   },
   "SCR INTEGRALE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15735,7 +15735,7 @@
   },
   "SCR OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15754,7 +15754,7 @@
   },
   "SECURITE DEVELOPPEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15773,7 +15773,7 @@
   },
   "SECURITE RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15792,7 +15792,7 @@
   },
   "SECURITE TRESO PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15829,7 +15829,7 @@
   },
   "SICAV MAROC CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15848,7 +15848,7 @@
   },
   "SICAV OBLIGATIONS PÉRENNITÉ": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15885,7 +15885,7 @@
   },
   "SICAVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15922,7 +15922,7 @@
   },
   "SMART FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -15941,7 +15941,7 @@
   },
   "SN ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -15978,7 +15978,7 @@
   },
   "SOCIAL IMPACT FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16015,7 +16015,7 @@
   },
   "STAFF ACTION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16052,7 +16052,7 @@
   },
   "STERLING BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16089,7 +16089,7 @@
   },
   "STERLING EQUITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16126,7 +16126,7 @@
   },
   "STERLING SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16163,7 +16163,7 @@
   },
   "STERLING SHORT TERM BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16200,7 +16200,7 @@
   },
   "TWIN BOND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": null,
       "status": "pending"
@@ -16219,7 +16219,7 @@
   },
   "TWIN BOND TRESOR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": null,
       "status": "pending"
@@ -16238,7 +16238,7 @@
   },
   "TWIN CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16275,7 +16275,7 @@
   },
   "TWIN LIQUID BANK": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16312,7 +16312,7 @@
   },
   "TWIN OPPORTUNITY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": null,
       "status": "pending"
@@ -16331,7 +16331,7 @@
   },
   "TWIN PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16368,7 +16368,7 @@
   },
   "TWIN SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16405,7 +16405,7 @@
   },
   "TWIN TREASURY": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16442,7 +16442,7 @@
   },
   "UNIVERS DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -16461,7 +16461,7 @@
   },
   "UNIVERS OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16498,7 +16498,7 @@
   },
   "UPLINE ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16535,7 +16535,7 @@
   },
   "UPLINE AVENIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -16554,7 +16554,7 @@
   },
   "UPLINE BONDS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16591,7 +16591,7 @@
   },
   "UPLINE CAPITAL GARANTI": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16628,7 +16628,7 @@
   },
   "UPLINE CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16665,7 +16665,7 @@
   },
   "UPLINE CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16702,7 +16702,7 @@
   },
   "UPLINE DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -16721,7 +16721,7 @@
   },
   "UPLINE EQUILIBRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16758,7 +16758,7 @@
   },
   "UPLINE HORIZON": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16795,7 +16795,7 @@
   },
   "UPLINE HORIZON DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16832,7 +16832,7 @@
   },
   "UPLINE OBLIG": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16869,7 +16869,7 @@
   },
   "UPLINE OBLIG DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -16888,7 +16888,7 @@
   },
   "UPLINE OBLIG PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16925,7 +16925,7 @@
   },
   "UPLINE OPPORTUNITES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16962,7 +16962,7 @@
   },
   "UPLINE PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -16999,7 +16999,7 @@
   },
   "UPLINE PERENNITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17036,7 +17036,7 @@
   },
   "UPLINE PROTECTION DYNAMIQUE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17055,7 +17055,7 @@
   },
   "UPLINE RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17092,7 +17092,7 @@
   },
   "UPLINE RENDEMENT PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17111,7 +17111,7 @@
   },
   "UPLINE RETAIL SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17148,7 +17148,7 @@
   },
   "UPLINE RETAIL SERENITE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17185,7 +17185,7 @@
   },
   "UPLINE SECURE PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17204,7 +17204,7 @@
   },
   "UPLINE SECURITIES PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17223,7 +17223,7 @@
   },
   "UPLINE TRESORERIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17260,7 +17260,7 @@
   },
   "UPLINE VALEURS PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17297,7 +17297,7 @@
   },
   "WAFA ASSURANCE EXPANSION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17316,7 +17316,7 @@
   },
   "WAFA ASSURANCE OPTIMISATION": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17335,7 +17335,7 @@
   },
   "WAFA ASSURANCE SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17354,7 +17354,7 @@
   },
   "WAFA ASSURANCE STRATEGIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17373,7 +17373,7 @@
   },
   "WG ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17392,7 +17392,7 @@
   },
   "WG BALANCED": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17411,7 +17411,7 @@
   },
   "WG BOND FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17448,7 +17448,7 @@
   },
   "WG CAPITAL": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17467,7 +17467,7 @@
   },
   "WG CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17486,7 +17486,7 @@
   },
   "WG DIVERSIFIE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17505,7 +17505,7 @@
   },
   "WG DYNAMIC": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17524,7 +17524,7 @@
   },
   "WG EPARGNE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17543,7 +17543,7 @@
   },
   "WG EQUITY FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17562,7 +17562,7 @@
   },
   "WG FRUCTI PATRIMOINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17581,7 +17581,7 @@
   },
   "WG HORIZON": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17600,7 +17600,7 @@
   },
   "WG LOW VOLATILITY FACTOR FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17625,7 +17625,7 @@
   },
   "WG MOMENTUM FACTOR FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17644,7 +17644,7 @@
   },
   "WG MONETAIRE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17681,7 +17681,7 @@
   },
   "WG OBLIGATIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17718,7 +17718,7 @@
   },
   "WG OPPORTUNITES": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17737,7 +17737,7 @@
   },
   "WG PERFORMANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17756,7 +17756,7 @@
   },
   "WG RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17793,7 +17793,7 @@
   },
   "WG SERENITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17812,7 +17812,7 @@
   },
   "WG TAYSSIR": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17831,7 +17831,7 @@
   },
   "WG VALEURS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17868,7 +17868,7 @@
   },
   "WG VALUE FACTOR FUND": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17887,7 +17887,7 @@
   },
   "WINEO ACTIONS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17906,7 +17906,7 @@
   },
   "WINEO AL AMINE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17943,7 +17943,7 @@
   },
   "WINEO AMANA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -17962,7 +17962,7 @@
   },
   "WINEO CASH": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -17999,7 +17999,7 @@
   },
   "WINEO DELTA": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -18018,7 +18018,7 @@
   },
   "WINEO DIVIDENDES ET CROISSANCE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -18037,7 +18037,7 @@
   },
   "WINEO EQUINOXE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -18074,7 +18074,7 @@
   },
   "WINEO OBLIG": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -18093,7 +18093,7 @@
   },
   "WINEO OBLIG CT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -18130,7 +18130,7 @@
   },
   "WINEO OBLIG SECURITE": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
@@ -18149,7 +18149,7 @@
   },
   "WINEO OCT PLUS": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-16",
       "latest_verified_date": "2026-12-16",
       "status": "verified"
@@ -18186,7 +18186,7 @@
   },
   "WINEO SECUR RENDEMENT": {
     "asfim_check": {
-      "checked_at": "2026-12-17T15:19:35.898244+00:00",
+      "checked_at": "2026-12-17T21:27:44.495466+00:00",
       "expected_date": "2026-12-11",
       "latest_verified_date": "2026-12-11",
       "status": "verified"
