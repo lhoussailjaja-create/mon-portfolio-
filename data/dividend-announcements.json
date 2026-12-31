@@ -1,28 +1,7 @@
 {
-  "updatedAt": "2026-12-28T18:25:14.558266+00:00",
+  "updatedAt": "2026-12-31T15:55:40.904455+00:00",
   "source": "https://www.casablanca-bourse.com/en/emetteurs/calendrier-financier",
-  "announcements": [
-    {
-      "company": "IMMORENTE INVEST",
-      "exDate": "21/12/2026",
-      "paymentDate": "30/12/2026",
-      "type": "Ordinary",
-      "amount": "1,00 MAD",
-      "source": "https://www.casablanca-bourse.com/en/emetteurs/calendrier-financier",
-      "sourceName": "Bourse de Casablanca",
-      "url": "https://github.com/lhoussailjaja-create/mon-portfolio-/issues/1",
-      "eventId": "18175191157bcc88934d7fc1fc4a79b994a561820e52b4b4bf8675d709f20d78",
-      "firstSeenAt": "2026-11-16T13:29:32.295228+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
-      "verifiedDistribution": {
-        "gross": "1,00 MAD",
-        "ordinary": "1,00 MAD",
-        "exceptional": null,
-        "notice": "https://www.casablanca-bourse.com/sites/default/files/bulletins/2026-11/fr/Instructions_20261124.pdf",
-        "verifiedOn": "2026-11-24"
-      }
-    }
-  ],
+  "announcements": [],
   "history": [
     {
       "eventId": "d85aa432b99984ef32f7f940090d0cf35371a78aa97ae267540f491990204f67",
@@ -35,7 +14,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -49,7 +28,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -63,7 +42,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -77,7 +56,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -91,7 +70,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -105,7 +84,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -119,7 +98,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -133,7 +112,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only",
       "verifiedDistribution": {
         "gross": "30,00 MAD",
@@ -154,7 +133,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -168,7 +147,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only",
       "verifiedDistribution": {
         "gross": "3,50 MAD",
@@ -189,7 +168,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only",
       "verifiedDistribution": {
         "gross": "127,00 MAD",
@@ -211,7 +190,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -225,7 +204,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -239,7 +218,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -253,7 +232,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -267,7 +246,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only",
       "verifiedDistribution": {
         "gross": "23,00 MAD",
@@ -289,7 +268,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -303,7 +282,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -317,7 +296,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -331,7 +310,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -345,7 +324,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -359,7 +338,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -373,7 +352,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -387,7 +366,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -401,7 +380,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -415,7 +394,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -429,7 +408,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -443,7 +422,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -457,7 +436,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -471,7 +450,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -485,7 +464,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -499,7 +478,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -513,7 +492,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -527,7 +506,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -541,7 +520,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -555,7 +534,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -569,7 +548,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only",
       "verifiedDistribution": {
         "gross": "55,00 MAD",
@@ -590,7 +569,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -604,7 +583,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -618,7 +597,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -632,7 +611,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -646,7 +625,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -660,7 +639,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -674,7 +653,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -688,7 +667,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -702,7 +681,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only",
       "verifiedDistribution": {
         "gross": "10,00 MAD",
@@ -724,7 +703,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -738,7 +717,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -752,7 +731,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -766,7 +745,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -780,7 +759,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -798,6 +777,20 @@
       "notificationStatus": "historical_only"
     },
     {
+      "eventId": "f5995c2c4cb62574c6322930e20e7a8b7880373341d20ecc17b90aaed3b7a049",
+      "company": "SANLAMALLIANZ MAROC",
+      "exDate": "19/08/2026",
+      "paymentDate": "03/09/2026",
+      "type": "Ordinary",
+      "amount": "98,00 MAD",
+      "source": "https://www.casablanca-bourse.com/en/emetteurs/calendrier-financier",
+      "sourceName": "Bourse de Casablanca",
+      "url": "",
+      "firstSeenAt": "2026-12-31T15:55:40.904455+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
+      "notificationStatus": "historical_only"
+    },
+    {
       "eventId": "a61bd60359a5e0cc62a054afe7ce8af035dc461e6cf0643477b758aab4257d6e",
       "company": "MAGHREBAIL",
       "exDate": "28/08/2026",
@@ -808,7 +801,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -822,7 +815,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -836,7 +829,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -850,7 +843,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -864,7 +857,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -878,7 +871,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -892,7 +885,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -906,7 +899,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -920,7 +913,7 @@
       "sourceName": "Bourse de Casablanca",
       "url": "",
       "firstSeenAt": "2026-11-16T16:29:58.500828+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "notificationStatus": "historical_only"
     },
     {
@@ -934,7 +927,7 @@
       "url": "https://github.com/lhoussailjaja-create/mon-portfolio-/issues/1",
       "eventId": "18175191157bcc88934d7fc1fc4a79b994a561820e52b4b4bf8675d709f20d78",
       "firstSeenAt": "2026-11-16T13:29:32.295228+00:00",
-      "lastSeenAt": "2026-12-28T18:25:14.558266+00:00",
+      "lastSeenAt": "2026-12-31T15:55:40.904455+00:00",
       "verifiedDistribution": {
         "gross": "1,00 MAD",
         "ordinary": "1,00 MAD",
